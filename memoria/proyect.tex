@@ -1,0 +1,87 @@
+% !TEX encoding = UTF-8 Unicode
+\documentclass{pclass}
+\usepackage[utf8]{inputenc} % para linux y mac 
+%\usepackage[latin1]{inputenc} % para windows
+  
+
+%DIFERENTES TIPOS DE LETRA
+%\usepackage{palatino}
+\usepackage{times}
+
+\usepackage{pgfgantt} % cronograma de la planificación
+\usetikzlibrary{babel} % evita el conflicto de TikZ con los caracteres activos de babel
+\usepackage{placeins} % \FloatBarrier: impide que un cuadro pase a la sección siguiente
+
+% Lenguajes que listings no trae y caracteres UTF-8 dentro de los listados
+\lstdefinelanguage{TypeScript}{
+  morekeywords={const,let,function,return,if,else,throw,new,import,export,from,
+    type,interface,as,satisfies,async,await,true,false,null,undefined},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]"
+}
+\lstdefinelanguage{YAML}{
+  sensitive=true,
+  morecomment=[l]{\#},
+  morestring=[b]",
+  morestring=[b]'
+}
+\lstset{literate=
+  {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+  {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+  {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+}
+
+\begin{document}
+\tipo{Grado}   % Grado o M\'aster
+\titulopro{Desarrollo de un sistema de autoevaluación académica tipo ``juez virtual'' para prácticas y ejercicios universitarios}
+\tutor{Antonio Manuel Gutiérrez Fernández}
+\departamento{Lenguajes y Sistemas Informáticos}
+%\autores{Nombre 1}{Nombre 2}  % Dos autores
+\autores{Adrián Díaz Vázquez}{{\ }}   % Un autor
+\dia{junio de 2027}
+\titulacion{Grado en Ingeniería Informática -- Ingeniería del Software}
+
+\hacerportada
+
+	\input{tocdef}
+\frontmatter
+        
+    \input{resumen}
+    \input{agradecimientos}	
+
+	\tableofcontents % Índice de contenidos
+ 	\listoftables % Índice de cuadros
+ 	\listoffigures % Índice de figuras
+ 	\lstlistoflistings %Índice de códigos
+
+ \mainmatter  
+    
+%     \input{Capitulos/capitulo1}   % Normativa de formato de la ETSII (referencia)
+%     \input{Capitulos/capitulo2}
+     \input{Capitulos/introduccion}
+     \input{Capitulos/planificacion}
+     \input{Capitulos/ejecucion}
+     \input{Capitulos/resultados}
+     \input{Capitulos/conclusiones}
+%     \input{Capitulos/defobjetivos}
+%     \input{Capitulos/requisitos}
+%     \input{Capitulos/analanteced}
+%     \input{Capitulos/analtemporal}
+%     \input{Capitulos/alternativas}
+%     \input{Capitulos/pruebas}
+%     \input{Capitulos/manual}
+
+\backmatter
+
+% \input{Capitulos/apendices}
+%\bibliographystyle{sousa5}
+
+\bibliographystyle{apacite}
+\renewcommand{\bibname}{Bibliograf\'{\i}a} % la guía de evaluación lo llama así, no «Referencias»
+
+\bibliography{pfcbib}
+
+\end{document}

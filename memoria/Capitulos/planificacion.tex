@@ -1,0 +1,904 @@
+% !TEX root = ../proyect.tex
+
+\chapter{Planificaci\'on del proyecto}\label{planificacion}
+
+La planificación del proyecto sigue el PMBOK, tal como se vio en la asignatura de PGPI, adaptado a un
+proyecto en el que trabaja una sola persona. Este capítulo es el plan para la dirección
+del proyecto: los documentos de inicio, un plan por cada área y las tres líneas base (alcance,
+cronograma y costes).
+
+Las líneas base se fijaron el 01/11/2026 (hito H1), antes del primer sprint. A partir de ese día solo
+se cambian siguiendo el procedimiento de cambios (apartado~\ref{sec:plan-cambios}). En el
+capítulo~\ref{ejecucion} se compara lo realizado con lo planificado.
+
+%==================================================================================================
+\section{Inicio del proyecto}\label{sec:plan-inicio}
+
+\subsection{Acta de constitución}\label{sec:plan-acta}
+
+El cuadro~\ref{tab:plan-acta} resume el acta de constitución y el cuadro~\ref{tab:plan-objetivos},
+los objetivos con los que se mide si el proyecto ha salido bien.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{3.2cm}|p{10.6cm}|}
+    \hline
+    \textbf{Campo} & \textbf{Contenido} \\
+    \hline
+    Proyecto & Sistema de autoevaluación académica tipo «juez virtual» para prácticas y ejercicios
+    universitarios. \\
+    \hline
+    Justificación & Corregir a mano las prácticas de programación y seguir los intentos de cada
+    estudiante lleva mucho tiempo al profesorado y no siempre da resultados homogéneos. \\
+    \hline
+    Descripción & Aplicación web con tres roles (administrador, profesor y estudiante). El profesor crea
+    actividades con casos de prueba, el estudiante entrega su solución y el sistema la ejecuta de forma
+    aislada y devuelve un veredicto. \\
+    \hline
+    Resultados & MVP con las historias HU-01 a HU-41, ampliaciones planificadas, sistema en producción
+    y memoria del TFG. \\
+    \hline
+    Requisitos de alto nivel & RQG-001 a RQG-006 en el MVP; RQG-007 a RQG-011 como ampliaciones. \\
+    \hline
+    Recursos & Un desarrollador (300 horas), un portátil y servicios en la nube gratuitos. \\
+    \hline
+    Riesgos principales & Que la ejecución aislada no funcione, subestimar el esfuerzo y tener menos
+    tiempo en épocas de prácticas y estudios. \\
+    \hline
+    Cronograma & Inicio en octubre de 2026, ocho sprints de tres semanas (02/11/2026 -- 18/04/2027),
+    MVP el 07/03/2027 y defensa en la convocatoria de junio de 2027. \\
+    \hline
+    Presupuesto & 7.178,35~€, con las reservas de contingencia y de gestión. \\
+    \hline
+    Criterios de éxito & El cliente acepta el MVP; las horas y el coste no se desvían más de un 10~\%; la
+    memoria se entrega y se defiende a tiempo. \\
+    \hline
+    Director & Adrián Díaz Vázquez. \\
+    \hline
+    Cliente & Antonio Manuel Gutiérrez Fernández, tutor del TFG. \\
+    \hline
+    Patrocinador & No hay financiación externa: el proyecto se autoriza con la asignación del TFG. \\
+    \hline
+  \end{tabular}
+  \caption{Acta de constitución del proyecto}
+  \label{tab:plan-acta}
+\end{table}
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|p{6.4cm}|p{6cm}|}
+    \hline
+    \textbf{ID} & \textbf{Objetivo} & \textbf{Cómo se mide} \\
+    \hline
+    OBJ-01 & Gestionar en un solo sitio participantes, actividades, pruebas y colaboración docente &
+    RQG-001 a RQG-003 aceptados \\
+    OBJ-02 & Reducir la corrección manual evaluando las soluciones automáticamente & RQG-005 aceptado \\
+    OBJ-03 & Diferenciar práctica y examen con reglas de disponibilidad e intentos & RQG-004 aceptado \\
+    OBJ-04 & Guardar el historial de entregas y resultados & RQG-005 y RQG-006 aceptados \\
+    OBJ-05 & Entregar el MVP a tiempo & RQF-001 a RQF-041 cumplidos el 07/03/2027 (H4) \\
+    OBJ-06 & No pasarse del esfuerzo ni del presupuesto & Desviación $\leq$ 10~\% \\
+    OBJ-07 & Defender el TFG en junio de 2027 & Memoria entregada y defendida \\
+    \hline
+  \end{tabular}
+  \caption{Objetivos del proyecto}
+  \label{tab:plan-objetivos}
+\end{table}
+
+Los cuatro primeros objetivos son del producto y los tres últimos, de la gestión del proyecto.
+
+\FloatBarrier
+\subsection{Registro de supuestos y restricciones}\label{sec:plan-supuestos}
+
+Si un supuesto del cuadro~\ref{tab:plan-supuestos} resulta ser falso, se trata como una solicitud de
+cambio.
+
+% PENDIENTE: confirmar los créditos del TFG (SUP-01) y el precio del portátil (SUP-04).
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|p{7.6cm}|p{2.2cm}|p{2.1cm}|}
+    \hline
+    \textbf{ID} & \textbf{Supuesto o restricción} & \textbf{Se revisa} & \textbf{Estado} \\
+    \hline
+    SUP-01 & La dedicación total es de 300 horas & --- & Vigente \\
+    SUP-02 & Un punto de historia equivale a una hora & Fin sprint 2 & Por confirmar \\
+    SUP-03 & El coste de personal es el de un desarrollador junior (18~€/h) & --- & Vigente \\
+    SUP-04 & El portátil es personal, vale 1.500~€ y dura 4 años & --- & Vigente \\
+    SUP-05 & go-judge permite ejecutar las soluciones de forma aislada & Fin sprint 2 & Por confirmar \\
+    SUP-06 & El plan gratuito de Neon es suficiente para la base de datos & Fin sprint 4 & Por confirmar \\
+    SUP-07 & El crédito de estudiante de Azure cubre la máquina de go-judge & Fin sprint 4 & Por confirmar \\
+    SUP-08 & Hay una plataforma gratuita para alojar backend y frontend & Fin sprint 4 & Por confirmar \\
+    \hline
+    RES-01 & El proyecto termina en la convocatoria de junio de 2027 & --- & Vigente \\
+    RES-02 & Hay un único desarrollador, que también dirige el proyecto & --- & Vigente \\
+    RES-03 & La memoria sigue la normativa de la ETSII & --- & Vigente \\
+    RES-04 & No se gasta dinero: solo servicios gratuitos o con crédito educativo & --- & Vigente \\
+    \hline
+  \end{tabular}
+  \caption{Registro de supuestos y restricciones}
+  \label{tab:plan-supuestos}
+\end{table}
+
+\FloatBarrier
+\subsection{Registro de interesados}\label{sec:plan-interesados}
+
+El cuadro~\ref{tab:plan-interesados} recoge los interesados y, en la última columna, cómo se gestiona
+cada uno según su poder y su interés. Mientras se desarrolla no hay usuarios reales, así que el cliente
+representa sus intereses.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{3.2cm}|p{2.4cm}|p{4.6cm}|p{3cm}|}
+    \hline
+    \textbf{Interesado} & \textbf{Rol} & \textbf{Expectativas} & \textbf{Poder / interés} \\
+    \hline
+    Adrián Díaz Vázquez & Director y desarrollador & Terminar el TFG en junio de 2027 & --- \\
+    \hline
+    Antonio Manuel Gutiérrez Fernández (Dpto. LSI) & Cliente (tutor) & Un sistema útil para evaluar
+    prácticas & Alto / alto: gestionar de cerca \\
+    \hline
+    Tribunal & Evaluador & Memoria conforme a la normativa y buena defensa & Alto / bajo: mantener
+    satisfecho \\
+    \hline
+    ETSII & Organización & Que se cumplan la normativa y el calendario & Alto / bajo: mantener
+    satisfecha \\
+    \hline
+    Profesores y administradores & Usuarios & Crear actividades y evaluar de forma fiable & Bajo / alto:
+    mantener informados \\
+    \hline
+    Estudiantes & Usuarios & Resultados rápidos y claros & Bajo / alto: mantener informados \\
+    \hline
+  \end{tabular}
+  \caption{Registro de interesados}
+  \label{tab:plan-interesados}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Ciclo de vida y metodología}\label{sec:plan-metodologia}
+
+El proyecto tiene tres fases:
+
+\begin{enumerate}
+  \item \textbf{Inicio y planificación} (07/10/2026 -- 01/11/2026): historias de usuario, requisitos,
+    diseño, prototipo y este plan.
+  \item \textbf{Desarrollo} (02/11/2026 -- 18/04/2027): ocho sprints de tres semanas. Los seis primeros
+    construyen el MVP y los dos últimos, las ampliaciones y el paso a producción.
+  \item \textbf{Cierre} (19/04/2027 -- junio de 2027): memoria, informe de cierre y defensa.
+\end{enumerate}
+
+El desarrollo sigue Scrum adaptado a una persona, que hace a la vez de propietario del producto y de
+equipo. El backlog son las issues de GitHub Projects y cada sprint termina con un incremento integrado en
+la rama principal. No hay reunión diaria (el tablero la sustituye); al final de cada sprint se revisa el
+incremento y se hace una retrospectiva, y cada dos sprints la revisión es con el cliente.
+
+Una issue está terminada cuando cumple sus criterios de aceptación y la {definición de
+hecho} (\textit{Definition of Done}):
+
+\begin{itemize}
+  \item los permisos se comprueban en el servidor, con pruebas del caso válido y del rechazado;
+  \item la vista es como en el prototipo, incluidos sus estados alternativos;
+  \item los mensajes de validación dicen qué hay que corregir;
+  \item la integración continua está en verde y, desde el sprint 4, el cambio está en preproducción.
+\end{itemize}
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|p{8.2cm}|p{3.8cm}|}
+    \hline
+    \textbf{ID} & \textbf{Entregable} & \textbf{Fecha} \\
+    \hline
+    E-01 & Plan para la dirección del proyecto (este capítulo) & 01/11/2026 (H1) \\
+    E-02 & Historias de usuario y especificación de requisitos & 01/11/2026 (H1) \\
+    E-03 & Diseño del sistema y prototipo en Penpot & 01/11/2026 (H1) \\
+    E-04 & Incremento y apartado de la memoria de cada sprint & Final de cada sprint \\
+    E-05 & MVP en preproducción & 07/03/2027 (H4) \\
+    E-06 & Sistema en producción & 18/04/2027 (H5) \\
+    E-07 & Memoria, presentación y defensa & Junio de 2027 (H6) \\
+    \hline
+  \end{tabular}
+  \caption{Entregables del proyecto}
+  \label{tab:plan-entregables}
+\end{table}
+
+%==================================================================================================
+\section{Gestión del alcance}\label{sec:plan-alcance}
+
+\subsection{Plan de gestión del alcance y de los requisitos}\label{sec:plan-requisitos}
+
+El alcance sale del análisis del dominio y del prototipo, y se revisó con el cliente. Está en tres
+niveles: las historias de usuario (qué necesita cada rol), la especificación de requisitos (casos de
+uso, requisitos y reglas de negocio) y las issues, que agrupan historias en unidades que se implementan
+en una misma rama. Cada requisito tiene un identificador con el prefijo de su tipo
+(cuadro~\ref{tab:plan-catalogo}), y así se puede citar desde las issues, el código y esta memoria.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|p{8.6cm}|r|}
+    \hline
+    \textbf{Prefijo} & \textbf{Tipo} & \textbf{Número} \\
+    \hline
+    HU & Historias de usuario: 41 del MVP y 31 de ampliación & 72 \\
+    RQG & Requisitos generales, uno por área funcional & 11 \\
+    CU & Casos de uso & 54 \\
+    RQF & Requisitos funcionales & 73 \\
+    RQNF & Requisitos no funcionales & 15 \\
+    REGN & Reglas de negocio & 33 \\
+    RINT & Requisitos de integración & 6 \\
+    RT & Restricciones técnicas & 7 \\
+    \hline
+  \end{tabular}
+  \caption{Catálogo de requisitos}
+  \label{tab:plan-catalogo}
+\end{table}
+
+Los requisitos se priorizan con MoSCoW:
+
+\begin{itemize}
+  \item \textit{Must have}: las historias del MVP (HU-01 a HU-41), en los sprints 1 a 6.
+  \item \textit{Should have}: las ampliaciones de los sprints 7 y 8 (errores en modo estudio, borradores,
+    tiempo adicional, calificación, análisis estático y detección de similitud) y la HU-45, que se
+    adelanta al sprint 5 porque va junto a las entregas.
+  \item \textit{Could have}: el resto de ampliaciones (13 issues, 88 puntos), solo si sobra tiempo.
+  \item \textit{Won't have}: las exclusiones del enunciado del alcance.
+\end{itemize}
+
+Lo que entra o sale del alcance pasa por el procedimiento de cambios. Para ver a qué afecta un cambio se
+usa la matriz de trazabilidad (apartado~\ref{sec:plan-trazabilidad}).
+
+\subsection{Enunciado del alcance}\label{sec:plan-enunciado}
+
+El proyecto desarrolla y despliega la plataforma del acta: el MVP completo y las ampliaciones
+\textit{Should have}. El MVP se acepta cuando se cumplen los criterios de aceptación de RQF-001 a
+RQF-041 y sus reglas de negocio y requisitos no funcionales. El acceso con la cuenta de la universidad
+(RINT-001) es opcional.
+
+Quedan fuera del proyecto: las ampliaciones que no quepan en los sprints, las entregas de varios
+archivos (RT-005), las aplicaciones de escritorio o móvil (RT-001), la migración de datos desde otras
+plataformas y el soporte a usuarios en explotación.
+
+\FloatBarrier
+\subsection{Estructura de desglose del trabajo}\label{sec:plan-edt}
+
+La EDT (cuadro~\ref{tab:plan-edt}) separa en el segundo nivel la gestión, el análisis, el desarrollo y
+la memoria. Cada sprint es un paquete de trabajo y sus actividades son las issues del
+cuadro~\ref{tab:plan-actividades}. Todos los paquetes tienen entre 8 y 80 horas y entre todos suman el
+100~\% del trabajo. El cuadro incluye también el diccionario de la EDT: qué se entrega en cada paquete y
+cuándo se da por aceptado. El responsable de todos es el director del proyecto.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|p{5.6cm}|p{4.8cm}|r|l|}
+    \hline
+    \textbf{ID} & \textbf{Paquete} & \textbf{Criterio de aceptación} & \textbf{h} & \textbf{Hito} \\
+    \hline
+    1 & \textbf{Juez virtual} & & \textbf{300} & \\
+    \hline
+    1.1 & \textbf{Gestión del proyecto} & & \textbf{34} & \\
+    1.1.1 & Plan para la dirección del proyecto & Líneas base fijadas & 10 & H1 \\
+    1.1.2 & Seguimiento: informe por sprint y revisión con el cliente cada dos & Un informe por sprint y
+    un acta por revisión & 16 & H2--H5 \\
+    1.1.3 & Cierre: informe final y lecciones aprendidas & Aceptación del cliente & 8 & H6 \\
+    \hline
+    1.2 & \textbf{Análisis y diseño} & & \textbf{28} & \\
+    1.2.1 & Historias de usuario y requisitos & Revisados por el cliente & 16 & H1 \\
+    1.2.2 & Diseño y prototipo en Penpot & Vistas del MVP prototipadas & 12 & H1 \\
+    \hline
+    1.3 & \textbf{Desarrollo} & Cada issue cumple sus criterios y la definición de hecho &
+    \textbf{212} & H2--H5 \\
+    1.3.1 & Sprint 1: fundamentos y acceso & & 30 & \\
+    1.3.2 & Sprint 2: cuentas y gestión académica & & 29 & \\
+    1.3.3 & Sprint 3: gestión de actividades & & 25 & \\
+    1.3.4 & Sprint 4: casos de prueba y motor de evaluación & & 29 & \\
+    1.3.5 & Sprint 5: asignación y entregas & & 29 & \\
+    1.3.6 & Sprint 6: equipos y seguimiento de entregas & & 29 & \\
+    1.3.7 & Sprint 7: ampliaciones de valor medio & & 21 & \\
+    1.3.8 & Sprint 8: análisis del código y despliegue & & 20 & \\
+    \hline
+    1.4 & \textbf{Memoria y defensa} & & \textbf{26} & \\
+    1.4.1 & Memoria final & Revisada por el cliente & 18 & H6 \\
+    1.4.2 & Presentación y defensa & Defensa realizada & 8 & H6 \\
+    \hline
+  \end{tabular}
+  \caption{EDT y diccionario de la EDT}
+  \label{tab:plan-edt}
+\end{table}
+
+\FloatBarrier
+\subsection{Matriz de trazabilidad}\label{sec:plan-trazabilidad}
+
+El cuadro~\ref{tab:plan-trazabilidad} relaciona cada objetivo con sus requisitos generales, las historias
+que los desarrollan y los paquetes donde se implementan. Los objetivos del producto se validan con las
+pruebas automáticas de cada issue, las revisiones con el cliente y las pruebas de aceptación finales
+(T-10). La trazabilidad completa está en la especificación de requisitos.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|l|p{4.2cm}|p{3.4cm}|}
+    \hline
+    \textbf{Objetivo} & \textbf{RQG} & \textbf{Historias} & \textbf{Paquetes} \\
+    \hline
+    OBJ-01 & RQG-001 & HU-01 a HU-07 & 1.3.1, 1.3.2 \\
+    & RQG-002 & HU-08 a HU-13, HU-39 & 1.3.2, 1.3.5, 1.3.6 \\
+    & RQG-003 & HU-14 a HU-22, HU-38 & 1.3.3 a 1.3.5 \\
+    \hline
+    OBJ-02 & RQG-005 & HU-28 a HU-32, HU-40, HU-41 & 1.3.5, 1.3.6 \\
+    & RQG-007 & HU-42 a HU-44 & 1.3.8 \\
+    \hline
+    OBJ-03 & RQG-004 & HU-23 a HU-27, HU-45 & 1.3.3, 1.3.5 \\
+    & RQG-008 & HU-46 a HU-49 & 1.3.7 \\
+    \hline
+    OBJ-04 & RQG-006 & HU-33 a HU-37 & 1.3.5, 1.3.6 \\
+    & RQG-009 & HU-57, HU-67 & 1.3.7 \\
+    \hline
+    OBJ-05 & RQG-001 a 006 & HU-01 a HU-41 & 1.3.1 a 1.3.6 (H4) \\
+    OBJ-06 & --- & --- & 1.1.2 \\
+    OBJ-07 & --- & --- & 1.4.1, 1.4.2 (H6) \\
+    \hline
+  \end{tabular}
+  \caption{Matriz de trazabilidad de los objetivos}
+  \label{tab:plan-trazabilidad}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión del cronograma}\label{sec:plan-cronograma}
+
+\subsection{Plan de gestión del cronograma}\label{sec:plan-gestion-cronograma}
+
+\begin{itemize}
+  \item \textbf{Actividades.} Son las issues. Se identifican como en GitHub, por su tipo: F para las
+    funcionalidades, T para las tareas técnicas y MEM para los apartados de la memoria.
+  \item \textbf{Estimación.} Puntos de historia con la escala de Fibonacci. Se supone que un punto es una
+    hora (SUP-02) y se comprueba con las horas reales del sprint 2.
+  \item \textbf{Herramientas.} GitHub Projects para el backlog y los sprints, y Clockify para las horas.
+  \item \textbf{Reserva y tolerancia.} No se añade margen a cada estimación. La reserva son las ampliaciones
+    de los sprints 7 y 8: si el MVP se retrasa, se recortan antes que mover un hito. La tolerancia es del
+    10~\% sobre las horas planificadas.
+  \item \textbf{Avance.} Una issue solo cuenta cuando cumple la definición de hecho. El avance de un
+    sprint es el porcentaje de puntos terminados.
+\end{itemize}
+
+\subsection{Lista de actividades}\label{sec:plan-lista-actividades}
+
+El cuadro~\ref{tab:plan-actividades} reparte las issues entre los sprints. Dentro de cada sprint están
+ordenadas por dependencias y cada sprint tiene además una issue de memoria (MEM-01 a MEM-08) de 2 puntos.
+Los sprints 3 (Navidad) y 7 (Semana Santa) tienen menos puntos.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{2.3cm}|p{9.2cm}|r|}
+    \hline
+    \textbf{Sprint} & \textbf{Issues (origen y puntos)} & \textbf{Puntos} \\
+    \hline
+    1. 02/11 -- 22/11 & Repositorio y entorno local (T-01, 5); integración continua (T-04, 3); sistema
+    de diseño (T-02, 5); autenticación y control de acceso (F-01, 02, 06; 9); activación y
+    restablecimiento de contraseña (F-04, 05; 6) & 30 \\
+    \hline
+    2. 23/11 -- 13/12 & Prueba de concepto de la ejecución aislada (T-03, 3); gestión de profesores
+    (F-03, 07; 8); gestión de alumnos (F-08, 09, 12; 11); grupos del profesor (F-10, 5) & 29 \\
+    \hline
+    3. 14/12 -- 03/01 & Gestión de actividades (F-14, 15, 20, 23, 24, 25, 27, 38; 20); colaboradores
+    docentes (F-18, 3) & 25 \\
+    \hline
+    4. 04/01 -- 24/01 & Casos de prueba (F-16, 17, 21; 8); motor de evaluación (F-22, T-05, T-06; 16);
+    despliegue continuo a preproducción (T-09, 3) & 29 \\
+    \hline
+    5. 25/01 -- 14/02 & Asignación y participantes (F-19, 39; 7); actividades del estudiante (F-33, 34,
+    35; 8); entrega y evaluación (F-26, 28, 29, 37, 45; 12) & 29 \\
+    \hline
+    6. 15/02 -- 07/03 & Resultado e historial (F-30, 36; 5); equipos (F-11, 13; 7); grupos del
+    estudiante (F-10, 3); seguimiento y reevaluación (F-31, 32, 40, 41; 9); cierre del MVP (T-08, 3)
+    & 29 \\
+    \hline
+    7. 08/03 -- 28/03 & Errores en modo estudio (F-46, 3); borradores y duplicación (F-47, 48; 5);
+    tiempo adicional (F-49, 3); calificación y exportación (F-57, 67; 6); inicio del estudiante (2) &
+    21 \\
+    \hline
+    8. 29/03 -- 18/04 & Análisis estático (F-42, 43; 8); detección de similitud (F-44, 5); despliegue en
+    producción (T-11, 2); pruebas de aceptación (T-10, 3) & 20 \\
+    \hline
+    \multicolumn{2}{|r|}{\textbf{Total}} & \textbf{212} \\
+    \hline
+  \end{tabular}
+  \caption{Actividades de cada sprint (incluyen la issue de memoria)}
+  \label{tab:plan-actividades}
+\end{table}
+
+\FloatBarrier
+\subsection{Secuenciación y camino crítico}\label{sec:plan-secuenciacion}
+
+Las dependencias son de tipo fin-comienzo y siguen el orden lógico del producto: no se pueden gestionar
+actividades sin cuentas, ni evaluar entregas sin el motor de evaluación:
+
+\begin{center}
+  autenticación (S1) $\rightarrow$ profesores y alumnos (S2) $\rightarrow$ actividades (S3)
+  $\rightarrow$ casos de prueba y motor (S4) $\rightarrow$ entregas (S5) $\rightarrow$ seguimiento (S6)
+  $\rightarrow$ ampliaciones (S7, S8)
+\end{center}
+
+Además, el motor del sprint 4 depende de la prueba de concepto del sprint 2, y el despliegue en
+producción (S8) del despliegue a preproducción (S4).
+
+Como solo hay una persona, todo se hace en serie y la duración la marca la capacidad de cada sprint. El
+camino crítico es el que lleva a evaluar entregas: prueba de concepto (S2), motor (S4), entregas (S5) y
+seguimiento (S6). Si se retrasa, se retrasa el MVP. Por eso la prueba de concepto va dos sprints antes
+del motor, para tener margen si hay que cambiar de alternativa. Las ampliaciones de los sprints 7 y 8 no
+son críticas: se pueden recortar sin mover la fecha de fin.
+
+\FloatBarrier
+\subsection{Hitos y cronograma}\label{sec:plan-hitos}
+
+El cuadro~\ref{tab:plan-hitos} recoge los hitos y la figura~\ref{fig:plan-gantt}, el cronograma por
+semanas.
+
+% PENDIENTE: fijar la fecha de H6 cuando se publique el calendario de la convocatoria.
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|p{8.8cm}|p{3cm}|}
+    \hline
+    \textbf{ID} & \textbf{Hito} & \textbf{Fecha} \\
+    \hline
+    H0 & Inicio del proyecto & 07/10/2026 \\
+    H1 & Plan aprobado y líneas base fijadas & 01/11/2026 \\
+    H2 & Prueba de concepto validada. Revisión 1 con el cliente & 13/12/2026 \\
+    H3 & Preproducción disponible. Revisión 2 & 24/01/2027 \\
+    H4 & Entrega del MVP. Revisión 3 & 07/03/2027 \\
+    H5 & Fin del desarrollo y sistema en producción. Revisión 4 & 18/04/2027 \\
+    H6 & Entrega de la memoria y defensa & Junio de 2027 \\
+    \hline
+  \end{tabular}
+  \caption{Hitos del proyecto}
+  \label{tab:plan-hitos}
+\end{table}
+
+\begin{figure}[hbtp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \begin{ganttchart}[
+        hgrid, vgrid={*1{draw=black!10}},
+        x unit=0.32cm, y unit chart=0.55cm, y unit title=0.5cm,
+        title label font=\scriptsize, bar label font=\small, group label font=\small\bfseries,
+        milestone label font=\small\itshape,
+        bar/.append style={fill=black!35}, group/.append style={fill=black!70},
+        milestone/.append style={fill=black}
+      ]{1}{39}
+      \gantttitle{2026}{13} \gantttitle{2027}{26} \\
+      \gantttitle{oct}{4} \gantttitle{nov}{5} \gantttitle{dic}{4} \gantttitle{ene}{4}
+      \gantttitle{feb}{4}
+      \gantttitle{mar}{5} \gantttitle{abr}{4} \gantttitle{may}{5} \gantttitle{jun}{4} \\
+      \ganttbar{Inicio, análisis y planificación}{1}{4} \\
+      \ganttmilestone{H1 Líneas base}{4} \\
+      \ganttgroup{Desarrollo}{5}{28} \\
+      \ganttbar{Sprint 1}{5}{7} \\
+      \ganttbar{Sprint 2}{8}{10} \\
+      \ganttmilestone{H2 Revisión 1}{10} \\
+      \ganttbar{Sprint 3}{11}{13} \\
+      \ganttbar{Sprint 4}{14}{16} \\
+      \ganttmilestone{H3 Revisión 2}{16} \\
+      \ganttbar{Sprint 5}{17}{19} \\
+      \ganttbar{Sprint 6}{20}{22} \\
+      \ganttmilestone{H4 MVP. Revisión 3}{22} \\
+      \ganttbar{Sprint 7}{23}{25} \\
+      \ganttbar{Sprint 8}{26}{28} \\
+      \ganttmilestone{H5 Producción. Revisión 4}{28} \\
+      \ganttbar{Cierre}{29}{39} \\
+      \ganttmilestone{H6 Memoria y defensa}{39}
+  \end{ganttchart}}
+  \caption{Cronograma del proyecto}
+  \label{fig:plan-gantt}
+\end{figure}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión de los recursos}\label{sec:plan-recursos}
+
+Hay dos perfiles, ocupados por la misma persona: el \textbf{director del proyecto}, que planifica, hace el seguimiento y
+habla con los interesados, y el \textbf{desarrollador}, que analiza, diseña, implementa y prueba. El
+cliente no es un recurso del proyecto: revisa y propone ideas.
+
+El desarrollador dispone de unas 12 horas a la semana, pero se planifican unas 10 (30 puntos y 2 horas
+de seguimiento por sprint) para dejar margen a sus prácticas y estudios. En el cierre la
+dedicación baja a unas 3 horas por semana. Aprender las tecnologías nuevas, como go-judge o el despliegue
+en la nube, va incluido en la estimación de la issue que las usa. Al ser un equipo de una persona, no
+aplican el acta de constitución del equipo ni el plan de reconocimiento.
+
+Los recursos son: el desarrollador; un portátil MacBook; para desarrollar, Visual Studio Code, Docker,
+Python, Node.js, PostgreSQL y Mailpit; para gestionar, GitHub (repositorio, Actions y Projects),
+Clockify, Penpot, PlantUML y LaTeX; y en la nube, Neon, Azure y una plataforma gratuita para el backend
+y el frontend (apartado~\ref{sec:plan-adquisiciones}). El cuadro~\ref{tab:plan-raci} es la matriz RACI.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{6.8cm}|c|c|c|}
+    \hline
+    \textbf{Actividad} & \textbf{Director} & \textbf{Desarrollador} & \textbf{Cliente} \\
+    \hline
+    Elaborar el plan para la dirección del proyecto & R/A & & C \\
+    Especificar los requisitos & A & R & C \\
+    Diseñar el sistema y el prototipo & A & R & C \\
+    Implementar, probar y desplegar cada sprint & A & R & I \\
+    Elaborar los informes de desempeño y de estado & R/A & & I \\
+    Revisar el incremento cada dos sprints & R & C & A \\
+    Aprobar los cambios que afectan a las líneas base & R & C & A \\
+    Redactar la memoria y preparar la defensa & R/A & & C \\
+    \hline
+  \end{tabular}
+  \caption{Matriz RACI (R: responsable, A: aprobador, C: consultado, I: informado)}
+  \label{tab:plan-raci}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión de los costes}\label{sec:plan-costes}
+
+\subsection{Plan de gestión de los costes}\label{sec:plan-gestion-costes}
+
+\begin{itemize}
+  \item \textbf{Técnica.} Estimación ascendente: horas de cada paquete de la EDT por la tarifa, más el
+    equipo y los costes indirectos.
+  \item \textbf{Tipos de coste.} El personal es el único coste directo (y variable). Son
+    indirectos la amortización del portátil, que es personal y no se usa solo para el proyecto (fija por
+    periodo), y los gastos generales: luz, internet y espacio de trabajo. El software y los servicios son
+    gratuitos.
+  \item \textbf{Unidades.} Euros con dos decimales, sin IVA.
+  \item \textbf{Herramienta.} Una hoja de cálculo a la que, al cerrar cada sprint, se pasan las horas de
+    Clockify.
+  \item \textbf{Reservas.} Contingencia del 10~\% de los costes de cada periodo, dentro de la línea base
+    y por tanto del BAC, para errores de estimación y para los riesgos del registro; la gestiona el director del proyecto.
+    Reserva de gestión del 5~\% de la línea
+    base, fuera de ella, para riesgos no identificados; solo la puede usar el cliente.
+  \item \textbf{Umbral.} Si la desviación supera el 10~\% del valor planificado, se avisa al cliente y se
+    abre una solicitud de cambio.
+\end{itemize}
+
+\subsection{Estimación de los costes}\label{sec:plan-estimacion-costes}
+
+\begin{itemize}
+  \item \textbf{Personal.} Un desarrollador junior cobra unos 24.000~€ brutos al año. Con la Seguridad
+    Social de la empresa (un 32~\%) son 31.680~€, que entre 1.760 horas al año dan 18~€/hora. Las 300
+    horas suman 5.400~€.
+  \item \textbf{Amortización.} El portátil (1.500~€) se amortiza en 4 años, el mínimo que permite el
+    25~\% anual máximo para equipos informáticos. Se imputa la parte de las semanas que dura el proyecto:
+    unos 7,21~€ por semana y 275,04~€ en total.
+  \item \textbf{Gastos generales.} El 10~\% de los costes de personal.
+\end{itemize}
+
+% PENDIENTE: ajustar la amortización si el precio del portátil no es 1.500 €.
+
+\FloatBarrier
+\subsection{Línea base de costes y presupuesto}\label{sec:plan-linea-base-costes}
+
+El cuadro~\ref{tab:plan-linea-base-costes} reparte los costes por periodo. Como dice el PMBOK, la
+línea base es el coste de los paquetes de trabajo más la reserva de contingencia. Su acumulado es el
+valor planificado (PV), que se compara con el coste real en el seguimiento, y su gráfica es la curva S. El
+último valor, 6.836,52~€, es el BAC. La reserva de gestión queda fuera de la línea base, así que no entra
+en el análisis del valor ganado (cuadro~\ref{tab:plan-presupuesto}).
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|p{2.4cm}|r|r|r|r|r|r|r|}
+    \hline
+    \textbf{Periodo} & \textbf{h} & \textbf{Personal} & \textbf{Amort.} & \textbf{Generales}
+    & \textbf{Conting.} & \textbf{Total} & \textbf{PV acum.} \\
+    \hline
+    Inicio y planificación & 38 & 684,00 & 26,79 & 68,40 & 77,92 & 857,11 & 857,11 \\
+    Sprint 1 & 32 & 576,00 & 21,63 & 57,60 & 65,52 & 720,75 & 1.577,86 \\
+    Sprint 2 & 31 & 558,00 & 21,63 & 55,80 & 63,54 & 698,97 & 2.276,83 \\
+    Sprint 3 & 27 & 486,00 & 21,63 & 48,60 & 55,62 & 611,85 & 2.888,68 \\
+    Sprint 4 & 31 & 558,00 & 21,63 & 55,80 & 63,54 & 698,97 & 3.587,65 \\
+    Sprint 5 & 31 & 558,00 & 21,63 & 55,80 & 63,54 & 698,97 & 4.286,62 \\
+    Sprint 6 & 31 & 558,00 & 21,63 & 55,80 & 63,54 & 698,97 & 4.985,59 \\
+    Sprint 7 & 23 & 414,00 & 21,63 & 41,40 & 47,70 & 524,73 & 5.510,32 \\
+    Sprint 8 & 22 & 396,00 & 21,63 & 39,60 & 45,72 & 502,95 & 6.013,27 \\
+    Cierre & 34 & 612,00 & 75,21 & 61,20 & 74,84 & 823,25 & 6.836,52 \\
+    \hline
+    \textbf{Total} & \textbf{300} & \textbf{5.400,00} & \textbf{275,04} & \textbf{540,00}
+    & \textbf{621,48} & \textbf{6.836,52} & \\
+    \hline
+  \end{tabular}
+  \caption{Línea base de costes por periodo, en euros (cada sprint incluye 2 horas de seguimiento)}
+  \label{tab:plan-linea-base-costes}
+\end{table}
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|r|}
+    \hline
+    \textbf{Concepto} & \textbf{Importe (€)} \\
+    \hline
+    Costes directos (personal) & 5.400,00 \\
+    Costes indirectos (amortización y gastos generales) & 815,04 \\
+    Reserva de contingencia & 621,48 \\
+    \hline
+    \textbf{Línea base de costes (BAC)} & \textbf{6.836,52} \\
+    Reserva de gestión (5~\%) & 341,83 \\
+    \hline
+    \textbf{Presupuesto del proyecto} & \textbf{7.178,35} \\
+    \hline
+  \end{tabular}
+  \caption{Presupuesto del proyecto}
+  \label{tab:plan-presupuesto}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión de la calidad}\label{sec:plan-calidad}
+
+\begin{itemize}
+  \item \textbf{Estándares.} En el backend, Ruff y Pyright en modo estricto; en el frontend, oxlint,
+    Prettier y la comprobación de tipos de TypeScript. Los commits indican su tipo (\texttt{feat},
+    \texttt{fix}, \texttt{test}, \texttt{docs}, \texttt{chore}) y la memoria sigue la normativa de la
+    ETSII.
+  \item \textbf{Revisión.} Todo el código entra por \emph{pull request} y tiene que pasar la integración
+    continua. Antes de cerrar una issue se comprueba que cumple sus criterios de aceptación y la definición
+    de hecho, que tiene pruebas del caso válido y del rechazado, y que su apartado de la memoria está
+    escrito. El incremento y la memoria los revisa el cliente cada dos sprints.
+  \item \textbf{Errores.} Un fallo encontrado después de cerrar una issue se abre como issue con la
+    etiqueta \texttt{bug} y se mete en el sprint siguiente.
+  \item \textbf{Mejora continua.} En la retrospectiva se aplica el ciclo de Deming: se decide qué mejorar,
+    se prueba en el sprint siguiente, se comprueba en su informe y, si funciona, se mantiene.
+\end{itemize}
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{5.4cm}|p{2.6cm}|p{3.6cm}|p{1.8cm}|}
+    \hline
+    \textbf{Métrica} & \textbf{Objetivo} & \textbf{Medición} & \textbf{Cuándo} \\
+    \hline
+    \emph{Pull requests} con la integración continua en verde & 100~\% & GitHub Actions & Cada cambio \\
+    Errores de análisis estático y de tipos & 0 & Ruff, Pyright, oxlint, \texttt{tsc} & Cada cambio \\
+    Cobertura de líneas del backend & $\geq$ 80~\% & pytest-cov & Cada sprint \\
+    Fallos encontrados tras cerrar una issue & Corregidos en el sprint siguiente & Issues \texttt{bug} &
+    Cada sprint \\
+    Requisitos del MVP que pasan las pruebas de aceptación & 100~\% & T-10 & Sprint 8 \\
+    \hline
+  \end{tabular}
+  \caption{Métricas de calidad}
+  \label{tab:plan-metricas}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión de los riesgos}\label{sec:plan-riesgos}
+
+\subsection{Plan de gestión de los riesgos}\label{sec:plan-gestion-riesgos}
+
+Los riesgos se clasifican en técnicos, de gestión, de recursos y externos. Cada uno se valora con su
+probabilidad ($P$) y su impacto en alcance, tiempo y coste, con las escalas del
+cuadro~\ref{tab:plan-escalas}. El tiempo pesa más porque el plazo es lo más rígido del proyecto:
+\[
+  \textit{valor} = P \times (0{,}2\, I_{\textit{alcance}} + 0{,}5\, I_{\textit{tiempo}} +
+  0{,}3\, I_{\textit{coste}})
+\]
+Un riesgo es bajo si su valor es menor que 1,5; medio, entre 1,5 y 3,5; y alto, si pasa de 3,5. El director
+del proyecto se encarga de identificarlos, seguirlos y aplicar las respuestas. El registro se revisa al cerrar cada
+sprint y en cada revisión con el cliente. Los riesgos conocidos los cubre la reserva de contingencia y
+los no identificados, la reserva de gestión.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \begin{tabular}{|l|p{2.1cm}|p{2.1cm}|p{2.1cm}|p{2.1cm}|p{2.1cm}|}
+    \hline
+    & \textbf{Muy bajo (1)} & \textbf{Bajo (3)} & \textbf{Moderado (5)} & \textbf{Alto (7)} &
+    \textbf{Muy alto (9)} \\
+    \hline
+    \textbf{Probabilidad} & $\leq$ 1~\% & 1--10~\% & 10--50~\% & 50--80~\% & $>$ 80~\% \\
+    \hline
+    \textbf{Alcance} & $<$ 5~\% de los paquetes & 5--10~\% & 10--20~\% & 20--30~\% & $>$ 30~\% \\
+    \hline
+    \textbf{Tiempo} & No afecta al camino crítico & Afecta al camino crítico sin alargar el proyecto &
+    Alarga $<$ 2~\% & Alarga $<$ 5~\% & Alarga $>$ 5~\% \\
+    \hline
+    \textbf{Coste} & $+$ $<$ 1~\% & $+$ $<$ 3~\% & $+$ $<$ 5~\% & $+$ $<$ 7~\% & $+$ $>$ 7~\% \\
+    \hline
+  \end{tabular}
+  \caption{Escalas de probabilidad e impacto}
+  \label{tab:plan-escalas}
+\end{table}
+
+\FloatBarrier
+\subsection{Registro de riesgos}\label{sec:plan-registro-riesgos}
+
+El cuadro~\ref{tab:plan-registro-riesgos} valora cada riesgo y su respuesta. La estrategia aparece entre
+paréntesis: \textit{Mi} (mitigar), \textit{Ev} (evitar) o \textit{Ac} (aceptar).
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|l|p{4.2cm}|r|c|c|c|r|p{5.4cm}|}
+    \hline
+    \textbf{ID} & \textbf{Riesgo (categoría)} & \textbf{P} & \textbf{IA} & \textbf{IT} & \textbf{IC} &
+    \textbf{Valor} & \textbf{Respuesta} \\
+    \hline
+    R01 & go-judge no permite aislar la ejecución como piden los requisitos (técnico) & 30~\% & 7 & 7 & 5 &
+    1,92 & (Mi) Prueba de concepto en el sprint 2; si falla, contenedores efímeros sin red y con límites \\
+    \hline
+    R02 & El esfuerzo real supera lo estimado, al no haber datos previos (gestión) & 50~\% & 3 & 7 & 7 &
+    3,10 & (Mi) Revisar puntos/horas tras el sprint 2; recortar ampliaciones antes que mover hitos \\
+    \hline
+    R03 & Menos tiempo disponible por las prácticas y los estudios (recursos) & 70~\% & 3 & 5 & 3 & 2,80
+    & (Mi) Sprints más cortos en Navidad y Semana Santa y planificar por debajo de lo disponible \\
+    \hline
+    R04 & El código de un usuario compromete el servidor o los datos de otros (técnico) & 10~\% & 5 & 5 &
+    3 & 0,44 & (Ev) Ejecutar en go-judge, sin red, con límites y en otra máquina \\
+    \hline
+    R05 & Se pierde código o la memoria por un fallo del portátil (recursos) & 3~\% & 9 & 7 & 5 & 0,20 &
+    (Mi) Subir los cambios al repositorio remoto al acabar cada sesión \\
+    \hline
+    R06 & Cambian las condiciones o se agota un plan gratuito (externo) & 30~\% & 1 & 3 & 7 & 1,14 & (Mi)
+    Vigilar el consumo y desplegar con Docker para poder cambiar de proveedor \\
+    \hline
+    R07 & Las ideas nuevas del cliente amplían el alcance sin control (gestión) & 50~\% & 5 & 5 & 5 & 2,50
+    & (Ev) Toda idea entra como solicitud de cambio y, si se acepta, va al backlog como \textit{Could
+    have} \\
+    \hline
+    R08 & Baja larga del único desarrollador (recursos) & 10~\% & 3 & 9 & 5 & 0,66 & (Ac) Reserva de
+    contingencia y recorte de ampliaciones \\
+    \hline
+    R09 & La memoria se deja para el final (gestión) & 50~\% & 1 & 7 & 3 & 2,30 & (Mi) Una issue de
+    memoria en cada sprint \\
+    \hline
+    R10 & Una funcionalidad sin terminar bloquea a las que dependen de ella (gestión) & 30~\% & 3 & 5 & 3
+    & 1,20 & (Mi) No empezar una issue hasta terminar las que necesita \\
+    \hline
+  \end{tabular}
+  \caption{Registro de riesgos (IA, IT, IC: impacto en alcance, tiempo y coste)}
+  \label{tab:plan-registro-riesgos}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión de las comunicaciones}\label{sec:plan-comunicaciones}
+
+Todas las comunicaciones las hace el director del proyecto (cuadro~\ref{tab:plan-comunicaciones}).
+El acta de cada revisión recoge la fecha, los sprints revisados, lo que se ha enseñado, las observaciones
+del cliente, las decisiones, las solicitudes de cambio y lo que queda pendiente, y se le envía al cliente
+para que la confirme.
+
+% PENDIENTE: confirmar el medio de las reuniones con el cliente.
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{2cm}|p{4.4cm}|p{3.4cm}|p{3.6cm}|}
+    \hline
+    \textbf{Interesado} & \textbf{Información} & \textbf{Formato y medio} & \textbf{Frecuencia} \\
+    \hline
+    Cliente & Demostración, informe de estado, riesgos y cambios & Reunión y acta por correo & Cada dos
+    sprints (H2 a H5) \\
+    \hline
+    Cliente & Dudas sobre requisitos o decisiones & Correo electrónico & Cuando surgen \\
+    \hline
+    Cliente & Borradores de la memoria & PDF & En cada revisión y antes de entregar \\
+    \hline
+    Tribunal & Memoria, presentación y demostración & PDF y defensa & Una vez \\
+    \hline
+    ETSII & Trámites del TFG & Según su normativa & Según su calendario \\
+    \hline
+  \end{tabular}
+  \caption{Plan de comunicaciones}
+  \label{tab:plan-comunicaciones}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión de las adquisiciones}\label{sec:plan-adquisiciones}
+
+No se compra nada ni se contratan servicios profesionales. Lo único que se adquiere son los servicios en
+la nube de preproducción y producción, que se dan de alta en el sprint 4 junto con el despliegue continuo
+(T-09). Se usan con las condiciones de su plan gratuito o del crédito de estudiante, así que no hay
+contrato propio. Sus condiciones se revisan en cada informe de desempeño (riesgo R06).
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{3cm}|p{2.2cm}|p{6.6cm}|l|}
+    \hline
+    \textbf{Servicio} & \textbf{Proveedor} & \textbf{Qué se necesita} & \textbf{Coste} \\
+    \hline
+    Base de datos & Neon & PostgreSQL gestionado en la UE, plan gratuito & 0~€ \\
+    Máquina de go-judge & Azure & Máquina virtual para ejecutar go-judge, crédito de estudiante & 0~€ \\
+    Backend y frontend & Por decidir & Plan gratuito, despliegue desde GitHub, HTTPS, app Python ASGI
+    y web estática, datos en la UE & 0~€ \\
+    \hline
+  \end{tabular}
+  \caption{Adquisiciones del proyecto}
+  \label{tab:plan-adquisiciones}
+\end{table}
+
+\FloatBarrier
+%==================================================================================================
+\section{Gestión de los cambios}\label{sec:plan-cambios}
+
+Un cambio es cualquier modificación del alcance, el cronograma, los costes o la tecnología de este plan;
+esas son también sus categorías. Lo puede pedir el cliente o el director del proyecto, a raíz de un informe de desempeño
+o de un supuesto que resulta falso. El procedimiento es:
+
+\begin{enumerate}
+  \item \textbf{Solicitud.} Se abre una issue con la etiqueta \texttt{cambio}: quién la pide, fecha,
+    categoría, motivo, descripción y coste si se conoce.
+  \item \textbf{Evaluación.} El director del proyecto analiza el impacto en alcance, plazos, costes, recursos y riesgos con la
+    matriz de trazabilidad.
+  \item \textbf{Quién decide.} El director del proyecto decide los cambios que no mueven hitos, no tocan el MVP y no se desvían
+    más de un 10~\% en horas o coste (por ejemplo, reordenar issues). El resto los decide el cliente, que
+    hace de comité de control de cambios.
+  \item \textbf{Aprobación o rechazo}, indicando el impacto.
+  \item \textbf{Registro.} Se anota en el registro de cambios (identificador, fecha, solicitante,
+    descripción, impacto, decisión y versión del plan). Si cambia una línea base, sale una nueva versión
+    del plan.
+  \item \textbf{Implantación} como issue en el sprint que toque.
+  \item \textbf{Seguimiento} en el informe de desempeño del sprint.
+\end{enumerate}
+
+%==================================================================================================
+\section{Gestión de la configuración}\label{sec:plan-configuracion}
+
+Todos los elementos de configuración (cuadro~\ref{tab:plan-configuracion}) los modifica el desarrollador.
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|p{4.4cm}|p{3.4cm}|p{3cm}|p{2.6cm}|}
+    \hline
+    \textbf{Elemento} & \textbf{Ubicación} & \textbf{Versionado} & \textbf{Desde} \\
+    \hline
+    Código del backend y migraciones & \texttt{backend/} & git & Sprint 1 \\
+    Código del frontend & \texttt{frontend/} & git & Sprint 1 \\
+    Integración y despliegue continuos & \texttt{.github/} & git & Sprint 1 \\
+    Requisitos, diseño e issues & \texttt{docs/} & git & H1 \\
+    Plan para la dirección y líneas base & \texttt{memoria/} & v1.0 en H1; nueva versión por cambio
+    aprobado & H1 \\
+    Memoria & \texttt{memoria/} & git & H1 \\
+    Prototipo & Penpot & Historial de Penpot & H1 \\
+    Backlog y horas & GitHub Projects, Clockify & Historial del servicio & H1 \\
+    \hline
+  \end{tabular}
+  \caption{Elementos de configuración}
+  \label{tab:plan-configuracion}
+\end{table}
+
+Cada issue se hace en su propia rama (\texttt{feat/}, \texttt{fix/}, \texttt{chore/} o \texttt{docs/}
+más el título) y entra en la rama principal por \emph{pull request}, solo si pasa la integración
+continua. Los ficheros de bloqueo fijan las versiones de las dependencias, las migraciones versionan el
+esquema de la base de datos y Dependabot propone cada semana las actualizaciones. El MVP (H4) y la
+versión de producción (H5) se marcan con una etiqueta en el repositorio.
+
+%==================================================================================================
+\section{Seguimiento y control}\label{sec:plan-seguimiento}
+
+Al cerrar cada sprint se elabora un \textbf{informe de desempeño} con: puntos planificados y terminados, horas
+planificadas y reales (Clockify), coste real, indicadores del valor ganado, fallos, cambios y riesgos
+nuevos o que han ocurrido, y las conclusiones de la retrospectiva. Cada dos sprints, el \textbf{informe de
+estado} para el cliente resume esos informes, el estado de los hitos y la previsión.
+
+El \textbf{análisis del valor ganado} usa tres valores acumulados al final de cada sprint:
+
+\begin{itemize}
+  \item \textbf{PV} (valor planificado): la columna «PV acum.» del cuadro~\ref{tab:plan-linea-base-costes}.
+  \item \textbf{EV} (valor ganado): el total planificado de cada periodo por la fracción de sus puntos
+    terminados (una issue cuenta al 0~\% o al 100~\%), acumulado.
+  \item \textbf{AC} (coste real): las horas de Clockify por la tarifa, más la amortización y los gastos
+    generales, más lo que se haya gastado de la contingencia.
+\end{itemize}
+
+Con ellos se calculan $SV = EV - PV$, $CV = EV - AC$, $SPI = EV / PV$ y $CPI = EV / AC$. Si un índice baja
+de 0,9 (más del 10~\% de desviación), toca una acción correctiva o una solicitud de cambio. Para prever
+el coste final se usa $EAC = AC + (BAC - EV) / CPI$, es decir, se supone que la desviación actual se
+mantiene.
+El avance dentro del sprint se ve en la gráfica de trabajo pendiente (\textit{burndown}).

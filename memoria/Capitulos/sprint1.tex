@@ -1,0 +1,247 @@
+% !TEX root = ../proyect.tex
+
+\subsection{Sprint 1: fundamentos y acceso}\label{sec:sprint1}
+
+El primer sprint fue del 2 al 22 de noviembre de 2026. El objetivo era dejar lista la base del resto del
+sistema: el entorno de desarrollo, la comprobación automática de cada cambio, los componentes de la
+interfaz y el inicio de sesión con roles. El cuadro~\ref{tab:sprint1-issues} recoge las issues del
+sprint. La prueba de concepto de la ejecución aislada se dejó para el sprint 2, porque solo la
+necesita el motor de evaluación del sprint 4.
+
+\begin{table}[hbtp]
+  \centering
+  \begin{tabular}{|l|p{7.5cm}|c|}
+    \hline
+    \textbf{Origen} & \textbf{Issue} & \textbf{Puntos} \\
+    \hline
+    T-01 & Configurar el repositorio y el entorno local & 5 \\
+    T-04 & Crear los workflows de integración continua & 3 \\
+    T-02 & Componentes básicos y diseño & 5 \\
+    F-01, F-02, F-06 & Autenticación y control de acceso por rol & 9 \\
+    F-04, F-05 & Activación de cuentas y restablecimiento de contraseña & 6 \\
+    \hline
+  \end{tabular}
+  \caption{Trabajo realizado en el sprint 1}
+  \label{tab:sprint1-issues}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\subsubsection{Repositorio y entorno local}\label{sec:sprint1-entorno}
+
+El repositorio tiene dos aplicaciones: \texttt{backend/}, la API, y \texttt{frontend/}, la aplicación
+web. Cada una tiene su gestor de dependencias con fichero de bloqueo, así que en cualquier máquina se
+instalan las mismas versiones. Las tecnologías de cada parte están en el cuadro~\ref{tab:tecnologias}.
+
+El backend se organiza por funcionalidades (\texttt{auth}, \texttt{user}\dots) y no por capas. Dentro de
+cada módulo, las rutas solo traducen la petición HTTP y llaman a un \emph{servicio}, que tiene las reglas
+de negocio y usa \emph{repositorios} para acceder a la base de datos. Así las reglas se pueden probar sin
+arrancar el servidor. Cada petición abre su propia transacción, que se confirma si todo va bien o se
+deshace si hay un error, para que nada quede a medias.
+
+Con \texttt{docker compose up -d} se levantan la base de datos y Mailpit, un servidor de correo de
+pruebas que captura los mensajes sin enviarlos de verdad. Las contraseñas y demás credenciales no están
+en el repositorio: van en un fichero \texttt{.env} que se crea a partir de \texttt{.env.example}. El
+esquema de la base de datos se versiona con migraciones de Alembic.
+
+Un script de datos semilla crea cinco cuentas de prueba: un administrador, un profesor, un estudiante
+activo, uno pendiente de activación y uno desactivado. Gracias a la cuenta pendiente se pudo probar la
+activación antes de que existiera el alta de cuentas.
+
+En las pruebas del backend, cada prueba de integración se ejecuta dentro de una transacción que se deshace
+al terminar, así que todas empiezan con la base de datos limpia. El envío de correo se sustituye por un
+doble que guarda los mensajes.
+
+%--------------------------------------------------------------------------------------------------
+\subsubsection{Integración continua}\label{sec:sprint1-ci}
+
+Cada cambio se comprueba con GitHub Actions. Hay un workflow para el backend y otro para el
+frontend, y cada uno solo se ejecuta cuando cambian los ficheros de su aplicación. Las comprobaciones del
+cuadro~\ref{tab:sprint1-ci} se ejecutan en paralelo y un fallo no oculta el resultado de las demás. En el
+backend, el workflow levanta PostgreSQL y aplica las migraciones antes de las pruebas, con lo que también
+se comprueba que el esquema se construye desde cero.
+
+\begin{table}[hbtp]
+  \centering
+  \begin{tabular}{|l|l|l|}
+    \hline
+    \textbf{Comprobación} & \textbf{Backend} & \textbf{Frontend} \\
+    \hline
+    Análisis estático & \texttt{ruff check} & \texttt{oxlint} \\
+    Formato & \texttt{ruff format --check} & \texttt{prettier --check} \\
+    Tipos & \texttt{pyright} (estricto) & \texttt{tsc -b} \\
+    Pruebas y cobertura & \texttt{pytest --cov} & \texttt{vitest run --coverage} \\
+    Construcción & \texttt{uv build} & \texttt{vite build} \\
+    \hline
+  \end{tabular}
+  \caption{Comprobaciones de la integración continua}
+  \label{tab:sprint1-ci}
+\end{table}
+
+Además, las dependencias se instalan exactamente desde el fichero de bloqueo (si no está actualizado, la
+ejecución falla), un nuevo push cancela la ejecución anterior de la misma rama y Dependabot propone cada
+semana las actualizaciones de dependencias.
+
+%--------------------------------------------------------------------------------------------------
+\subsubsection{Componentes básicos y diseño}\label{sec:sprint1-diseno}
+
+Esta tarea pasa al frontend la página «00 Sistema de diseño» del prototipo de Penpot. Los componentes
+salen de shadcn/ui, que copia el código de cada componente en el proyecto para poder adaptarlo al
+prototipo, y se apoyan en Base UI para la accesibilidad (foco, teclado y atributos ARIA).
+
+Los colores del esquema «Académico» se definen como variables CSS, con un valor para el modo claro y otro
+para el oscuro, y los componentes siempre usan estas variables en lugar de colores sueltos. Se añadieron
+los componentes que usan las vistas del prototipo: botones, campos de formulario, tarjetas, tablas,
+pestañas, diálogos, menús, avisos, estados de carga y la barra lateral. El \emph{badge} de los veredictos
+lleva siempre icono y texto, para que el significado no dependa solo del color. Todos
+se pueden ver juntos en la ruta \texttt{/components}, que sirve para compararlos con el prototipo.
+
+El componente \texttt{AppShell} es la estructura común de las vistas con sesión: barra lateral, cabecera
+y contenido. La barra lateral cambia según el rol y, en el móvil, se oculta y se abre desde un botón.
+
+%--------------------------------------------------------------------------------------------------
+\subsubsection{Autenticación y control de acceso por rol}\label{sec:sprint1-auth}
+
+Esta funcionalidad incluye el modelo de usuario, el inicio y cierre de sesión y la autorización por rol.
+
+Cada cuenta tiene un identificador, un nombre de usuario y un correo, los tres únicos; un rol
+(administrador, profesor o estudiante); y un estado: pendiente de activación, activa o desactivada. Las reglas importantes, como que una cuenta activa siempre tiene contraseña, también se
+declaran en la base de datos con restricciones \texttt{CHECK}. Una cuenta desactivada no puede entrar y, al reactivarla, vuelve al estado que tenía. Las contraseñas se guardan con Argon2, que es
+lento de romper por fuerza bruta.
+
+El usuario entra con su identificador, nombre de usuario o correo y su contraseña
+(código~\ref{lst:authenticate}). Si los datos no son válidos, la respuesta es la misma exista o no la
+cuenta, para no revelar qué cuentas hay. Para que tampoco se note en el tiempo de respuesta, cuando la
+cuenta no existe se comprueba la contraseña contra un hash ficticio. Una cuenta pendiente se rechaza
+antes de mirar la contraseña (todavía no tiene), y una desactivada solo se indica como tal si la
+contraseña es correcta.
+
+\begin{lstlisting}[language=Python,caption={Comprobación de las credenciales (\texttt{modules/auth/service.py})},label={lst:authenticate}]
+async def authenticate(self, credential: str, password: str) -> User:
+    user = await self.users.get_by_credential(credential.strip())
+    if user and user.status is AccountStatus.PENDING:
+        raise AccountPending()
+    stored_hash = user.password_hash if user and user.password_hash else None
+    is_valid = verify_password(password, stored_hash or DUMMY_HASH)
+
+    if user is None or stored_hash is None or not is_valid:
+        raise InvalidCredentials()
+    if user.status is AccountStatus.DISABLED:
+        raise AccountDisabled()
+    return user
+\end{lstlisting}
+
+Se eligieron sesiones guardadas en el servidor en lugar de JWT, porque al pulsar Salir o al desactivar una
+cuenta hay que poder cortar el acceso en el momento. La sesión es un token aleatorio que va en una cookie
+\texttt{HttpOnly} (el JavaScript de la página no la puede leer) con \texttt{SameSite=Lax}, y en la base de
+datos solo se guarda su hash, así que si se filtrara la tabla no serviría para suplantar a nadie. Una
+sesión caduca a las 8 horas o en cuanto se desactiva la cuenta.
+
+Los permisos se comprueban siempre en el servidor. Cada ruta declara qué roles admite con la
+dependencia \texttt{require\_role} de FastAPI (código~\ref{lst:require-role}), que responde 401 si no hay
+sesión y 403 si el rol no es el correcto.
+
+\begin{lstlisting}[language=Python,caption={Dependencia de autorización por rol (\texttt{modules/auth/dependencies.py})},label={lst:require-role}]
+def require_role(*roles: Role) -> Callable[..., Awaitable[User]]:
+    async def dependency(user: Annotated[User, Depends(get_current_user)]) -> User:
+        if user.role not in roles:
+            raise Forbidden()
+        return user
+
+    return dependency
+\end{lstlisting}
+
+En el frontend, el cliente de la API lo genera orval a partir del esquema OpenAPI de FastAPI, así que si
+la API cambia y rompe algo, se ve al compilar. Antes de cargar una vista con sesión, el enrutador
+comprueba que hay sesión y que el rol es el de esa sección; si no, redirige. Esto solo mejora la
+experiencia, porque la protección de verdad está en el servidor. Si la sesión caduca mientras se usa la
+aplicación, la siguiente petición recibe un 401 y se vuelve al inicio de sesión.
+
+%--------------------------------------------------------------------------------------------------
+\subsubsection{Activación de cuentas y restablecimiento de contraseña}\label{sec:sprint1-activacion}
+
+Un enlace enviado por correo permite poner la contraseña, tanto al activar la cuenta como al
+recuperarla.
+
+El correo se envía a través de una interfaz, \texttt{EmailSender}, así que el servicio no depende de un
+proveedor concreto. Ahora se envía por SMTP: en desarrollo a Mailpit y en las pruebas a un
+doble. Si el envío falla, se registra el error pero la operación no se deshace.
+
+Los dos enlaces usan el mismo mecanismo: un token de un solo uso del que, como en las sesiones, solo se
+guarda el hash. Un enlace vale si no ha caducado, no se ha usado y no se ha sustituido por otro más
+nuevo. Al usarlo se bloquea su fila en la base de datos (\texttt{SELECT \dots{} FOR UPDATE}), para que dos
+peticiones a la vez no puedan usar el mismo enlace (código~\ref{lst:consume}). Cualquier fallo devuelve
+el mismo error, sin decir si el enlace no existe, ha caducado o ya se usó.
+
+\begin{lstlisting}[language=Python,caption={Consumo de un enlace de un solo uso (\texttt{modules/auth/service.py})},label={lst:consume}]
+async def _consume_token(self, token: str, type: TokenType, status: AccountStatus) -> User:
+    now = datetime.now(UTC)
+    account_token = await self.sessions.get_valid_token(hash_token(token), type, now)
+    user = await self.users.get(account_token.user_id) if account_token else None
+    if account_token is None or user is None or user.status is not status:
+        raise InvalidLink()
+    account_token.used_at = now
+    return user
+\end{lstlisting}
+
+El enlace de activación dura 72 horas y el de restablecimiento, 30 minutos. Al pedir el restablecimiento
+la respuesta es siempre la misma, exista o no la cuenta, y el correo se envía después de responder para
+que el tiempo tampoco lo delate. Al poner la nueva contraseña se cierran todas las sesiones abiertas de la
+cuenta. La contraseña debe tener entre 8 y 128 caracteres; se valida en el formulario y otra
+vez en el servidor, porque la validación del navegador se puede saltar.
+
+\begin{table}[hbtp]
+  \centering
+  \begin{tabular}{|l|l|p{5.6cm}|}
+    \hline
+    \textbf{Método} & \textbf{Ruta} & \textbf{Descripción} \\
+    \hline
+    POST & \texttt{/auth/login} & Inicia sesión y entrega la cookie \\
+    POST & \texttt{/auth/logout} & Cierra la sesión \\
+    GET & \texttt{/auth/me} & Devuelve el usuario en sesión \\
+    GET & \texttt{/auth/activation} & Comprueba un enlace de activación \\
+    POST & \texttt{/auth/activation} & Activa la cuenta con la contraseña \\
+    POST & \texttt{/auth/password-reset} & Pide el enlace de restablecimiento \\
+    POST & \texttt{/auth/password-reset/confirm} & Pone la nueva contraseña \\
+    \hline
+  \end{tabular}
+  \caption{Operaciones de la API de autenticación}
+  \label{tab:sprint1-endpoints}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\FloatBarrier
+\subsubsection{Pruebas del sprint}\label{sec:sprint1-pruebas}
+
+Cada funcionalidad tiene pruebas del caso válido y del rechazado, también para los permisos. En total
+hay 45 pruebas en el backend y 13 en el frontend (cuadro~\ref{tab:sprint1-pruebas}), y todas se ejecutan
+en la integración continua.
+
+\begin{table}[hbtp]
+  \centering
+  \begin{tabular}{|l|c|p{6.8cm}|}
+    \hline
+    \textbf{Fichero} & \textbf{Pruebas} & \textbf{Qué comprueba} \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Backend, unitarias}} \\
+    \hline
+    \texttt{test\_models.py} & 7 & Correo, cambios de estado y validez de los enlaces \\
+    \texttt{test\_auth\_service.py} & 7 & Inicio de sesión según el estado de la cuenta \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Backend, integración}} \\
+    \hline
+    \texttt{test\_auth.py} & 9 & Inicio y cierre de sesión, misma respuesta ante datos erróneos, contraseña
+    guardada como hash \\
+    \texttt{test\_authorization.py} & 2 & Cada rol solo accede a sus rutas \\
+    \texttt{test\_activation.py} & 7 & Activación y enlaces usados, caducados o sustituidos \\
+    \texttt{test\_password\_reset.py} & 5 & Restablecimiento, respuesta neutra y cierre de sesiones \\
+    Repositorios, BD y app & 8 & Búsquedas, sesiones, conexión y esquema OpenAPI \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Frontend}} \\
+    \hline
+    \texttt{auth.test.tsx} & 7 & Redirecciones por sesión y rol, Salir y respuestas 401 \\
+    \texttt{account.test.tsx} & 6 & Vistas de activación y restablecimiento con sus errores \\
+    \hline
+  \end{tabular}
+  \caption{Pruebas automatizadas del sprint 1}
+  \label{tab:sprint1-pruebas}
+\end{table}
