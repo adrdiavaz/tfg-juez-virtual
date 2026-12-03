@@ -43,6 +43,12 @@ async def seed() -> None:
                 )
             )
         await db.flush()
+        teacher = await db.scalar(select(User).where(User.username == "teacher"))
+        unowned = await db.scalars(
+            select(User).where(User.role == Role.STUDENT, User.registered_by_id.is_(None))
+        )
+        for student in unowned:
+            student.registered_by_id = teacher.id if teacher else None
         pending = await db.scalar(select(User).where(User.status == AccountStatus.PENDING))
         if pending:
             service = AuthService(UserRepository(db), AuthRepository(db), get_email_sender())
