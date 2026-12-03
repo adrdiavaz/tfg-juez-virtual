@@ -6,16 +6,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.database import get_session
 from app.modules.auth.dependencies import get_auth_service, require_role
 from app.modules.auth.service import AuthService
-from app.modules.teacher.schemas import (
-    InvitationResult,
-    TeacherIn,
-    TeacherOut,
-    TeacherPage,
-    TeacherSaved,
-)
+from app.modules.teacher.schemas import TeacherIn, TeacherOut, TeacherPage, TeacherSaved
 from app.modules.teacher.service import TeacherService
 from app.modules.user.models import AccountStatus, Role, User
 from app.modules.user.repository import UserRepository
+from app.modules.user.schemas import InvitationResult
 
 require_admin = require_role(Role.ADMIN)
 
