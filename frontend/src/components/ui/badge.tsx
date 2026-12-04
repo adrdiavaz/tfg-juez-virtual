@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 // «Badge de estado» y «Badge de veredicto» en Penpot. El color nunca va solo (DD-11):
 // quien use el badge debe incluir icono y texto.
 const badgeVariants = cva(
-  'inline-flex min-h-[22px] w-fit shrink-0 items-center gap-1 rounded-full border border-transparent px-2 py-[3px] text-xs font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3',
+  'inline-flex min-h-[22px] w-fit shrink-0 items-center gap-1 rounded-sm border border-transparent px-2 py-[3px] text-xs font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3',
   {
     variants: {
       variant: {

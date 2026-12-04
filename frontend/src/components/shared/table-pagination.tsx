@@ -21,7 +21,7 @@ export function TablePagination({
   return (
     <nav
       aria-label="Paginación"
-      className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 text-sm text-muted-foreground"
+      className="flex flex-wrap items-center justify-between gap-3 border-t py-3 text-sm text-muted-foreground"
     >
       <p>
         Mostrando {from}–{to} de {total}
