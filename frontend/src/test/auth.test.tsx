@@ -147,7 +147,12 @@ describe('autenticación', () => {
   it('Salir invalida la sesión en el servidor y vuelve al inicio de sesión', async () => {
     session = student
     renderAt('/student')
-    await userEvent.click(await screen.findByRole('button', { name: /salir/i }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Estudiante/ }),
+    )
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: /salir/i }),
+    )
 
     expect(
       await screen.findByRole('heading', { name: 'Inicia sesión' }),
@@ -159,7 +164,12 @@ describe('autenticación', () => {
     session = student
     logoutFails = true
     const router = renderAt('/student')
-    await userEvent.click(await screen.findByRole('button', { name: /salir/i }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Estudiante/ }),
+    )
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: /salir/i }),
+    )
 
     expect(
       await screen.findByText(/No se pudo cerrar la sesión/),

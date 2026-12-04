@@ -1,50 +1,31 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import {
-  CodeXml,
-  GraduationCap,
-  House,
-  LayoutDashboard,
-  LogOut,
-  Users,
-  type LucideIcon,
-} from 'lucide-react'
+import { ChevronDown, CodeXml, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useLogoutAuthLogoutPost } from '@/api/generated/auth/auth'
 import type { Role, UserPublic } from '@/api/generated/model'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
-} from '@/components/ui/sidebar'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { homeByRole, roleLabel } from '@/lib/auth'
 
 type NavItem = {
   to: (typeof homeByRole)[Role] | '/teacher/students'
   label: string
-  icon: LucideIcon
 }
 
 const navByRole: Record<Role, NavItem[]> = {
-  student: [{ to: '/student', label: 'Inicio', icon: House }],
+  student: [{ to: '/student', label: 'Inicio' }],
   teacher: [
-    { to: '/teacher', label: 'Panel', icon: LayoutDashboard },
-    { to: '/teacher/students', label: 'Alumnos', icon: Users },
+    { to: '/teacher', label: 'Panel' },
+    { to: '/teacher/students', label: 'Alumnos' },
   ],
-  admin: [{ to: '/admin/teachers', label: 'Profesores', icon: GraduationCap }],
+  admin: [{ to: '/admin/teachers', label: 'Profesores' }],
 }
 
 export function AppShell({
@@ -73,64 +54,57 @@ export function AppShell({
   })
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader className="flex-row items-center gap-3 p-4">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <CodeXml className="size-4" />
-          </span>
-          <span className="font-semibold">Juez virtual</span>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel className="uppercase">
-              Navegación
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {items.map((item) => (
-                  <SidebarMenuItem key={item.to}>
-                    <SidebarMenuButton
-                      render={<Link to={item.to} />}
-                      isActive={item === current}
-                    >
-                      <item.icon />
-                      {item.label}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-        <SidebarFooter className="flex-row items-center gap-3 border-t p-4">
-          <Avatar>
-            <AvatarFallback>
-              {user.username.slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1 leading-tight">
-            <div className="truncate text-sm font-medium">{user.username}</div>
-            <div className="text-xs text-muted-foreground">
-              {roleLabel[user.role]}
-            </div>
+    <>
+      <header className="border-b bg-card">
+        <div className="mx-auto flex h-14 max-w-360 items-center gap-10 px-6 md:px-16">
+          <div className="flex items-center gap-2.5 text-base font-bold">
+            <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <CodeXml className="size-4.5" />
+            </span>
+            Juez virtual
           </div>
-          <Button
-            variant="ghost"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            <LogOut /> Salir
-          </Button>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-15 items-center gap-2 border-b bg-card px-6">
-          <SidebarTrigger className="md:hidden" />
-          <span className="text-sm font-medium">{current?.label}</span>
-        </header>
-        <div className="p-8">{children}</div>
-      </SidebarInset>
-    </SidebarProvider>
+          <nav aria-label="Navegación" className="flex h-full gap-7">
+            {items.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                // el router marca activo por prefijo: solo la entrada más específica
+                activeOptions={{ exact: item !== current }}
+                className="flex items-center border-b-2 border-transparent text-[15px] font-medium text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <DropdownMenu>
+            <DropdownMenuTrigger className="-mr-2 ml-auto flex items-center gap-2.5 rounded-lg p-2 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted">
+              <Avatar className="size-7">
+                <AvatarFallback className="bg-avatar text-xs font-semibold text-primary">
+                  {user.username.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="leading-tight">
+                <div className="text-[13px] font-semibold">{user.username}</div>
+                <div className="text-xs text-muted-foreground">
+                  {roleLabel[user.role]}
+                </div>
+              </div>
+              <ChevronDown className="size-4 text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto min-w-40">
+              <DropdownMenuItem
+                disabled={logout.isPending}
+                onClick={() => logout.mutate()}
+              >
+                <LogOut /> Salir
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </header>
+      <main className="mx-auto max-w-360 px-6 pt-10 pb-12 md:px-16">
+        {children}
+      </main>
+    </>
   )
 }
