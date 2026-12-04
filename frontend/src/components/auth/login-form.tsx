@@ -71,13 +71,7 @@ export function LoginForm() {
       noValidate
       className={authCardClass}
     >
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Inicia sesión</h1>
-        <p className="text-sm text-muted-foreground">
-          Accede con tu identificador institucional, tu nombre de usuario o tu
-          correo electrónico.
-        </p>
-      </div>
+      <h1 className="text-title font-bold">Inicia sesión</h1>
 
       {error && style && (
         <Alert

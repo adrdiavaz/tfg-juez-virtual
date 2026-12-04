@@ -26,7 +26,7 @@ export function InvalidLink({ kind }: { kind: keyof typeof content }) {
   return (
     <div className={authCardClass}>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Enlace no válido</h1>
+        <h1 className="text-title font-bold">Enlace no válido</h1>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       <Alert className="border-primary/30 bg-primary-soft text-primary">

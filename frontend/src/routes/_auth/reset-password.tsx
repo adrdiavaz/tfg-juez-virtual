@@ -23,7 +23,6 @@ function ResetPassword() {
   return (
     <SetPasswordForm
       title="Nueva contraseña"
-      description="Introduce la nueva contraseña de tu cuenta."
       passwordLabel="Nueva contraseña"
       submitLabel="Guardar contraseña"
       isPending={reset.isPending}

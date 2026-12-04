@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Mail } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import {
@@ -8,7 +7,6 @@ import {
 } from '@/api/generated/auth/auth'
 import { InvalidLink } from '@/components/auth/invalid-link'
 import { SetPasswordForm } from '@/components/auth/set-password-form'
-import { Badge } from '@/components/ui/badge'
 import { isInvalidLink } from '@/lib/auth'
 
 export const Route = createFileRoute('/_auth/activate')({
@@ -43,13 +41,7 @@ function Activate() {
 
   return (
     <SetPasswordForm
-      badge={
-        <Badge variant="warning" className="self-start">
-          <Mail /> Pendiente de activación
-        </Badge>
-      }
       title="Activa tu cuenta"
-      description="Establece una contraseña para empezar a usar la plataforma."
       email={info.email}
       submitLabel="Activar cuenta"
       isPending={activate.isPending}
