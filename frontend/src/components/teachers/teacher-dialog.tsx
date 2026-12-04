@@ -25,7 +25,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { apiErrorCode, statusUi } from '@/lib/teachers'
+import { apiErrorCode, statusUi } from '@/lib/accounts'
 
 const schema = z.object({
   first_name: z.string().trim().min(1, 'Introduce el nombre.').max(255),

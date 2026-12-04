@@ -6,6 +6,7 @@ import {
   House,
   LayoutDashboard,
   LogOut,
+  Users,
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -32,14 +33,17 @@ import {
 import { homeByRole, roleLabel } from '@/lib/auth'
 
 type NavItem = {
-  to: (typeof homeByRole)[Role]
+  to: (typeof homeByRole)[Role] | '/teacher/students'
   label: string
   icon: LucideIcon
 }
 
 const navByRole: Record<Role, NavItem[]> = {
   student: [{ to: '/student', label: 'Inicio', icon: House }],
-  teacher: [{ to: '/teacher', label: 'Panel', icon: LayoutDashboard }],
+  teacher: [
+    { to: '/teacher', label: 'Panel', icon: LayoutDashboard },
+    { to: '/teacher/students', label: 'Alumnos', icon: Users },
+  ],
   admin: [{ to: '/admin/teachers', label: 'Profesores', icon: GraduationCap }],
 }
 
@@ -54,7 +58,9 @@ export function AppShell({
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const items = navByRole[user.role]
-  const current = items.find((item) => pathname.startsWith(item.to))
+  const current = items
+    .filter((item) => pathname.startsWith(item.to))
+    .sort((a, b) => b.to.length - a.to.length)[0]
   const logout = useLogoutAuthLogoutPost({
     mutation: {
       onSuccess: () => {

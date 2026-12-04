@@ -44,7 +44,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { apiErrorCode, statusUi } from '@/lib/teachers'
+import { apiErrorCode, statusUi } from '@/lib/accounts'
 
 const PAGE_SIZE = 10
 

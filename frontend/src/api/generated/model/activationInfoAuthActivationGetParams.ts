@@ -6,5 +6,5 @@
  */
 
 export type ActivationInfoAuthActivationGetParams = {
-token: string;
+  token: string;
 };
