@@ -1,8 +1,8 @@
-import { Pencil, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import type { StudentOut } from '@/api/generated/model'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { RowActions } from '@/components/shared/row-actions'
 import {
   Table,
   TableBody,
@@ -20,17 +20,15 @@ type Props = {
   onResend: (student: StudentOut) => void
 }
 
-const actionClass = 'h-7 px-2.5'
-
 export function StudentsTable({ students, busy, onEdit, onResend }: Props) {
   return (
     <Table>
       <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          <TableHead className="px-5">Alumno</TableHead>
+        <TableRow>
+          <TableHead>Alumno</TableHead>
           <TableHead>Identificador</TableHead>
           <TableHead>Estado</TableHead>
-          <TableHead className="px-5">
+          <TableHead>
             <span className="sr-only">Acciones</span>
           </TableHead>
         </TableRow>
@@ -41,10 +39,10 @@ export function StudentsTable({ students, busy, onEdit, onResend }: Props) {
           const status = statusUi[student.status]
           return (
             <TableRow key={student.id}>
-              <TableCell className="px-5 py-3">
+              <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar>
-                    <AvatarFallback className="bg-primary-soft text-xs font-semibold text-primary">
+                    <AvatarFallback className="bg-avatar text-xs font-semibold text-primary">
                       {initials(student)}
                     </AvatarFallback>
                   </Avatar>
@@ -64,29 +62,23 @@ export function StudentsTable({ students, busy, onEdit, onResend }: Props) {
                   <status.icon aria-hidden /> {status.label}
                 </Badge>
               </TableCell>
-              <TableCell className="px-5">
-                <div className="flex justify-end gap-2">
-                  <Button
-                    variant="secondary"
-                    className={actionClass}
-                    disabled={busy}
-                    aria-label={`Editar ${name}`}
-                    onClick={() => onEdit(student)}
-                  >
-                    <Pencil /> Editar
-                  </Button>
-                  {student.status === 'pending' && (
-                    <Button
-                      variant="secondary"
-                      className={actionClass}
-                      disabled={busy}
-                      aria-label={`Reenviar invitación a ${name}`}
-                      onClick={() => onResend(student)}
-                    >
-                      <Send /> Reenviar invitación
-                    </Button>
-                  )}
-                </div>
+              <TableCell className="pr-0">
+                <RowActions
+                  name={name}
+                  busy={busy}
+                  onEdit={() => onEdit(student)}
+                  actions={
+                    student.status === 'pending'
+                      ? [
+                          {
+                            label: 'Reenviar invitación',
+                            icon: Send,
+                            onSelect: () => onResend(student),
+                          },
+                        ]
+                      : []
+                  }
+                />
               </TableCell>
             </TableRow>
           )

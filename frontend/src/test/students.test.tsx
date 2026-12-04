@@ -160,15 +160,26 @@ beforeEach(() => {
 
 describe('gestión de alumnos', () => {
   it('lista a los alumnos y ofrece reenviar la invitación solo a los pendientes', async () => {
+    const user = userEvent.setup()
     renderPage()
 
     expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Reenviar invitación a Luis Gómez' }),
-    ).toBeVisible()
-    expect(
-      screen.queryByRole('button', { name: 'Reenviar invitación a Ana Pérez' }),
-    ).not.toBeInTheDocument()
+    const actionsOf = async (name: string) => {
+      await user.click(
+        screen.getByRole('button', { name: `Acciones de ${name}` }),
+      )
+      const items = await screen.findAllByRole('menuitem')
+      const labels = items.map((item) => item.textContent?.trim())
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+      return labels
+    }
+
+    expect(await actionsOf('Ana Pérez')).toEqual(['Editar'])
+    expect(await actionsOf('Luis Gómez')).toEqual([
+      'Editar',
+      'Reenviar invitación',
+    ])
   })
 
   it('busca en el servidor', async () => {
@@ -188,9 +199,10 @@ describe('gestión de alumnos', () => {
     renderPage()
 
     await user.click(
-      await screen.findByRole('button', {
-        name: 'Reenviar invitación a Luis Gómez',
-      }),
+      await screen.findByRole('button', { name: 'Acciones de Luis Gómez' }),
+    )
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Reenviar invitación' }),
     )
 
     expect(
@@ -204,8 +216,9 @@ describe('gestión de alumnos', () => {
     renderPage()
 
     await user.click(
-      await screen.findByRole('button', { name: 'Editar Ana Pérez' }),
+      await screen.findByRole('button', { name: 'Acciones de Ana Pérez' }),
     )
+    await user.click(await screen.findByRole('menuitem', { name: 'Editar' }))
     const name = await screen.findByLabelText('Nombre')
     await user.clear(name)
     await user.type(name, 'Anabel')
@@ -317,7 +330,9 @@ describe('gestión de alumnos', () => {
       )
 
       expect(
-        await screen.findByRole('heading', { name: 'Importar alumnos' }),
+        await screen.findByRole('heading', {
+          name: 'Importar alumnos desde CSV',
+        }),
       ).toBeVisible()
     })
 
@@ -332,8 +347,9 @@ describe('gestión de alumnos', () => {
     it('lista cada error con su fila y su alumno cuando rechaza el archivo', async () => {
       await upload('malo.csv')
 
-      expect(await screen.findByText('Archivo rechazado')).toBeVisible()
-      expect(screen.getByText('alu7 · roto')).toBeVisible()
+      expect(await screen.findByText(/Archivo rechazado/)).toBeVisible()
+      expect(screen.getByText('alu7')).toBeVisible()
+      expect(screen.getByText('roto')).toBeVisible()
       expect(screen.getByText('El correo no es válido.')).toBeVisible()
       expect(
         screen.getByText(/La primera línea debe ser: identificador/),

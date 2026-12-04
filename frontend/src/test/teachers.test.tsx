@@ -166,18 +166,24 @@ describe('gestión de profesores', () => {
 
     expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByText('Pendiente de activación')).toBeVisible()
-    expect(
-      screen.getByRole('button', { name: 'Desactivar Ana Pérez' }),
-    ).toBeVisible()
-    expect(
-      screen.getByRole('button', { name: 'Reenviar invitación a Luis Gómez' }),
-    ).toBeVisible()
-    expect(
-      screen.getByRole('button', { name: 'Reactivar Marta Ruiz' }),
-    ).toBeVisible()
-    expect(
-      screen.queryByRole('button', { name: 'Desactivar Luis Gómez' }),
-    ).not.toBeInTheDocument()
+    const user = userEvent.setup()
+    const actionsOf = async (name: string) => {
+      await user.click(
+        screen.getByRole('button', { name: `Acciones de ${name}` }),
+      )
+      const items = await screen.findAllByRole('menuitem')
+      const labels = items.map((item) => item.textContent?.trim())
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+      return labels
+    }
+
+    expect(await actionsOf('Ana Pérez')).toEqual(['Editar', 'Desactivar'])
+    expect(await actionsOf('Luis Gómez')).toEqual([
+      'Editar',
+      'Reenviar invitación',
+    ])
+    expect(await actionsOf('Marta Ruiz')).toEqual(['Editar', 'Reactivar'])
   })
 
   it('busca en el servidor, ignorando mayúsculas', async () => {
@@ -259,11 +265,17 @@ describe('gestión de profesores', () => {
     renderPage()
 
     await user.click(
-      await screen.findByRole('button', { name: 'Desactivar Ana Pérez' }),
+      await screen.findByRole('button', { name: 'Acciones de Ana Pérez' }),
+    )
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Desactivar' }),
     )
 
+    await user.click(
+      await screen.findByRole('button', { name: 'Acciones de Ana Pérez' }),
+    )
     expect(
-      await screen.findByRole('button', { name: 'Reactivar Ana Pérez' }),
+      await screen.findByRole('menuitem', { name: 'Reactivar' }),
     ).toBeVisible()
     expect(posted('/teachers/1/deactivate')?.method).toBe('post')
   })
@@ -273,8 +285,9 @@ describe('gestión de profesores', () => {
     renderPage()
 
     await user.click(
-      await screen.findByRole('button', { name: 'Editar Ana Pérez' }),
+      await screen.findByRole('button', { name: 'Acciones de Ana Pérez' }),
     )
+    await user.click(await screen.findByRole('menuitem', { name: 'Editar' }))
     const name = await screen.findByLabelText('Nombre')
     expect(name).toHaveValue('Ana')
     await user.clear(name)
@@ -376,8 +389,9 @@ describe('gestión de profesores', () => {
     renderPage()
 
     await user.click(
-      await screen.findByRole('button', { name: 'Editar Luis Gómez' }),
+      await screen.findByRole('button', { name: 'Acciones de Luis Gómez' }),
     )
+    await user.click(await screen.findByRole('menuitem', { name: 'Editar' }))
     const email = await screen.findByLabelText('Correo electrónico')
     await user.clear(email)
     await user.type(email, 'luis.bien@ejemplo.es')
@@ -393,8 +407,9 @@ describe('gestión de profesores', () => {
     const user = userEvent.setup()
     renderPage()
     await user.click(
-      await screen.findByRole('button', { name: 'Editar Luis Gómez' }),
+      await screen.findByRole('button', { name: 'Acciones de Luis Gómez' }),
     )
+    await user.click(await screen.findByRole('menuitem', { name: 'Editar' }))
     const email = await screen.findByLabelText('Correo electrónico')
     await user.clear(email)
     await user.type(email, 'luis.bien@ejemplo.es')
