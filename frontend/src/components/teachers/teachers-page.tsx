@@ -173,13 +173,8 @@ export function TeachersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-semibold">Gestión de profesores</h1>
-          <p className="text-sm text-muted-foreground">
-            Da de alta al profesorado y gestiona el estado de sus cuentas.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-title font-bold">Gestión de profesores</h1>
         <Button onClick={() => setDialog('create')}>
           <UserPlus /> Dar de alta profesor
         </Button>
@@ -265,7 +260,7 @@ export function TeachersPage() {
       ) : (
         <div
           aria-busy={teachersQuery.isPlaceholderData}
-          className="overflow-hidden rounded-xl border bg-card transition-opacity aria-busy:opacity-60"
+          className="transition-opacity aria-busy:opacity-60"
         >
           {teachersQuery.isPending ? (
             <div

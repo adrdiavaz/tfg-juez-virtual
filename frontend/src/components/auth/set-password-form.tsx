@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlert, Lock, Mail } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { authCardClass } from '@/components/auth/auth-card'
@@ -8,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -26,10 +26,8 @@ type Values = z.infer<typeof schema>
 
 type Props = {
   title: string
-  description: string
   submitLabel: string
   passwordLabel?: string
-  badge?: ReactNode
   email?: string
   isPending: boolean
   isError: boolean
@@ -38,10 +36,8 @@ type Props = {
 
 export function SetPasswordForm({
   title,
-  description,
   submitLabel,
   passwordLabel = 'Contraseña',
-  badge,
   email,
   isPending,
   isError,
@@ -59,11 +55,7 @@ export function SetPasswordForm({
       noValidate
       className={authCardClass}
     >
-      <div className="flex flex-col gap-2">
-        {badge}
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
+      <h1 className="text-title font-bold">{title}</h1>
 
       {isError && (
         <Alert variant="destructive" className="bg-destructive-soft">
@@ -102,7 +94,13 @@ export function SetPasswordForm({
               {...register('password')}
             />
           </div>
-          <FieldError errors={[errors.password]} />
+          {errors.password ? (
+            <FieldError errors={[errors.password]} />
+          ) : (
+            <FieldDescription className="text-xs">
+              Al menos 8 caracteres.
+            </FieldDescription>
+          )}
         </Field>
         <Field data-invalid={!!errors.confirm}>
           <FieldLabel htmlFor="confirm">Repite la contraseña</FieldLabel>

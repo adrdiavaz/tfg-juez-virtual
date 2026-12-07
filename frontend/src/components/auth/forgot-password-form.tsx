@@ -47,13 +47,7 @@ export function ForgotPasswordForm() {
       >
         <ArrowLeft className="size-4" /> Volver a iniciar sesión
       </Link>
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Restablece tu contraseña</h1>
-        <p className="text-sm text-muted-foreground">
-          Indica tu identificador o tu correo electrónico y te enviaremos un
-          enlace.
-        </p>
-      </div>
+      <h1 className="text-title font-bold">Restablece tu contraseña</h1>
 
       <FieldGroup>
         <Field data-invalid={!!errors.credential}>

@@ -156,13 +156,8 @@ export function StudentsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-semibold">Alumnos</h1>
-          <p className="text-sm text-muted-foreground">
-            Registra a tus alumnos y consulta el estado de sus cuentas.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-title font-bold">Alumnos</h1>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
@@ -256,7 +251,7 @@ export function StudentsPage() {
       ) : (
         <div
           aria-busy={studentsQuery.isPlaceholderData}
-          className="overflow-hidden rounded-xl border bg-card transition-opacity aria-busy:opacity-60"
+          className="transition-opacity aria-busy:opacity-60"
         >
           {studentsQuery.isPending ? (
             <div

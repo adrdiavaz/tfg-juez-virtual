@@ -148,15 +148,17 @@
 
 /* inline: las utilidades (bg-primary, text-warning…) leen la variable y cambian con el modo */
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
 
-  --text-title: 1.75rem; /* Título 28/600 */
+  --text-title: 2rem; /* Título 32/700 */
+  --text-title--line-height: 1.25;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-sm: 4px; /* etiquetas y celdas de caso */
+  --radius-md: 6px; /* controles */
+  --radius-lg: 8px; /* avisos */
   --radius-xl: 14px;
 
   --color-background: var(--background);
