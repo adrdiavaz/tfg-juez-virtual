@@ -34,15 +34,15 @@ class UserRepository:
         *,
         search: str | None,
         status: AccountStatus | None,
-        registered_by_id: int | None = None,
+        scope: ColumnElement[bool] | None = None,
         limit: int,
         offset: int,
     ) -> tuple[Sequence[User], int]:
         where = [User.role == role]
         if status:
             where.append(User.status == status)
-        if registered_by_id is not None:
-            where.append(User.registered_by_id == registered_by_id)
+        if scope is not None:
+            where.append(scope)
         if search:
             full_name = func.concat(User.first_name, " ", User.last_name)
             where.append(

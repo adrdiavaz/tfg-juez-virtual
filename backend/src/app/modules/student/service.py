@@ -1,4 +1,7 @@
 from app.modules.auth.service import AuthService
+from app.modules.group.exceptions import GroupNotFound
+from app.modules.group.models import Group
+from app.modules.group.repository import GroupRepository, in_group
 from app.modules.student.csv_import import parse_students_csv
 from app.modules.student.exceptions import CsvInvalid, StudentNotFound
 from app.modules.student.schemas import (
@@ -7,6 +10,7 @@ from app.modules.student.schemas import (
     StudentIn,
     StudentOut,
     StudentPage,
+    StudentRegisterIn,
 )
 from app.modules.user.exceptions import EmailTaken, IdentifierTaken
 from app.modules.user.models import AccountStatus, Role, User
@@ -18,15 +22,19 @@ class StudentService(AccountService):
     role = Role.STUDENT
     not_found = StudentNotFound
 
-    def __init__(self, users: UserRepository, auth: AuthService, teacher: User) -> None:
+    def __init__(
+        self, users: UserRepository, groups: GroupRepository, auth: AuthService, teacher: User
+    ) -> None:
         super().__init__(users, auth)
+        self.groups = groups
         self.teacher = teacher
 
-    async def _get(self, user_id: int) -> User:
-        user = await super()._get(user_id)
-        if user.registered_by_id != self.teacher.id:
-            raise self.not_found()
-        return user
+    async def _managed_groups(self, group_ids: list[int]) -> list[Group]:
+        ids = set(group_ids)
+        groups = list(await self.groups.managed(self.teacher.id, ids))
+        if len(groups) != len(ids):
+            raise GroupNotFound()
+        return groups
 
     async def _resolve(self, data: StudentIn) -> User | None:
         by_identifier = await self.users.get_by_credential(data.identifier)
@@ -40,13 +48,18 @@ class StudentService(AccountService):
             raise EmailTaken()
         return None
 
-    async def register(self, data: StudentIn) -> tuple[User, bool | None, bool]:
+    async def register(self, data: StudentRegisterIn) -> tuple[User, bool | None, bool]:
+        groups = await self._managed_groups(data.group_ids)
         existing = await self._resolve(data)
         if existing:
-            return existing, None, True
-        user = self._build(data, self.teacher)
-        await self.users.add(user)
-        return user, await self.auth.send_activation(user), False
+            user, invitation_sent = existing, None
+        else:
+            user = self._build(data, self.teacher)
+            await self.users.add(user)
+            invitation_sent = await self.auth.send_activation(user)
+        for group in groups:
+            await self.groups.add_members(group.id, [user.id])
+        return user, invitation_sent, existing is not None
 
     async def import_csv(self, content: bytes) -> ImportSummary:
         rows, errors = parse_students_csv(content)
@@ -88,16 +101,23 @@ class StudentService(AccountService):
         page_size: int,
         search: str | None,
         status: AccountStatus | None,
+        group_id: int | None = None,
     ) -> StudentPage:
+        scope = None
+        if group_id is not None:
+            await self._managed_groups([group_id])
+            scope = in_group(group_id)
         users, total = await self._search(
-            page=page,
-            page_size=page_size,
-            search=search,
-            status=status,
-            registered_by_id=self.teacher.id,
+            page=page, page_size=page_size, search=search, status=status, scope=scope
         )
+        groups = await self.groups.groups_of(self.teacher.id, [user.id for user in users])
         return StudentPage(
-            items=[StudentOut.model_validate(user) for user in users],
+            items=[
+                StudentOut.model_validate(user).model_copy(
+                    update={"groups": groups.get(user.id, [])}
+                )
+                for user in users
+            ],
             total=total,
             page=page,
             page_size=page_size,

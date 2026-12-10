@@ -7,7 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.db.database import engine
 from app.modules.auth.router import router as auth_router
+from app.modules.group.router import router as group_router
 from app.modules.student.router import router as student_router
+from app.modules.subject.router import router as subject_router
 from app.modules.teacher.router import router as teacher_router
 
 
@@ -28,3 +30,5 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(teacher_router)
 app.include_router(student_router)
+app.include_router(group_router)
+app.include_router(subject_router)
