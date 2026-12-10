@@ -1,11 +1,13 @@
-from collections.abc import Awaitable, Callable
 from typing import Any
 
 import pytest
 from httpx import AsyncClient, Response
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.group.models import Group, GroupMember
+from app.modules.subject.models import Subject
 from app.modules.user.models import AccountStatus, Role, User
-from tests.conftest import PASSWORD, FakeEmailSender, MakeUser
+from tests.conftest import PASSWORD, FakeEmailSender, MakeOwnStudent, MakeSubject, MakeUser
 
 NEW = {
     "first_name": "Ana",
@@ -16,28 +18,8 @@ NEW = {
 
 HEADER = "identificador,nombre,apellidos,correo"
 
-MakeOwnStudent = Callable[..., Awaitable[User]]
 
-
-@pytest.fixture
-async def teacher(client: AsyncClient, make_user: MakeUser) -> User:
-    user = await make_user(role=Role.TEACHER)
-    await client.post("/auth/login", json={"credential": user.username, "password": PASSWORD})
-    return user
-
-
-@pytest.fixture
-def own_student(teacher: User, make_user: MakeUser) -> MakeOwnStudent:
-    async def factory(status: AccountStatus = AccountStatus.ACTIVE) -> User:
-        password = None if status is AccountStatus.PENDING else PASSWORD
-        student = await make_user(role=Role.STUDENT, status=status, password=password)
-        student.registered_by_id = teacher.id
-        return student
-
-    return factory
-
-
-async def register(client: AsyncClient, **overrides: str) -> Response:
+async def register(client: AsyncClient, **overrides: Any) -> Response:
     return await client.post("/students", json={**NEW, **overrides})
 
 
@@ -50,6 +32,15 @@ async def listing(client: AsyncClient, **params: str | int) -> dict[str, Any]:
     response = await client.get("/students", params=params)
     assert response.status_code == 200
     return response.json()
+
+
+async def listed(client: AsyncClient, student_id: int) -> list[dict[str, Any]]:
+    found = await listing(client, search=NEW["email"], page_size=100)
+    return [s for s in found["items"] if s["id"] == student_id]
+
+
+async def total(client: AsyncClient) -> int:
+    return (await listing(client))["total"]
 
 
 def code(response: Response) -> str:
@@ -104,7 +95,7 @@ async def test_register_leaves_account_pending_and_sends_invitation(
     assert (body["existing"], body["invitation_sent"]) == (False, True)
     assert body["student"]["status"] == "pending"
     assert mail.sent[-1][0] == NEW["email"]
-    assert [s["identifier"] for s in (await listing(client))["items"]] == ["ana.perez"]
+    assert [s["identifier"] for s in await listed(client, body["student"]["id"])] == ["ana.perez"]
     login = await client.post("/auth/login", json={"credential": "ana.perez", "password": "x"})
     assert code(login) == "account_pending"
 
@@ -119,7 +110,7 @@ async def test_register_keeps_account_when_email_fails(
 
     assert response.status_code == 201
     assert response.json()["invitation_sent"] is False
-    assert (await listing(client))["total"] == 1
+    assert len(await listed(client, response.json()["student"]["id"])) == 1
 
 
 @pytest.mark.usefixtures("teacher")
@@ -160,13 +151,14 @@ async def test_register_rejects_data_of_an_account_with_another_role(
 ) -> None:
     other = await make_user(role=role)
     key = "email" if field == "email" else "identifier"
+    before = await total(client)
 
     response = await register(client, **{key: getattr(other, field)})
 
     assert response.status_code == 409
     assert code(response) == f"{key}_taken"
     assert mail.sent == []
-    assert (await listing(client))["total"] == 0
+    assert await total(client) == before
 
 
 @pytest.mark.usefixtures("teacher")
@@ -190,30 +182,38 @@ async def test_register_rejects_invalid_data(client: AsyncClient) -> None:
 # --- Listing -------------------------------------------------------------------------------
 
 
-async def test_list_only_returns_students_registered_by_the_teacher(
+async def test_list_returns_every_student_whoever_registered_them(
     client: AsyncClient, teacher: User, own_student: MakeOwnStudent, make_user: MakeUser
 ) -> None:
     mine = await own_student()
     foreign = await make_user(role=Role.STUDENT)
     foreign.registered_by_id = (await make_user(role=Role.TEACHER)).id
-    await make_user(role=Role.STUDENT)  # nobody registered it
+    unowned = await make_user(role=Role.STUDENT)
+    await make_user(role=Role.TEACHER)
 
-    body = await listing(client)
+    body = await listing(client, page_size=100)
 
-    assert [s["id"] for s in body["items"]] == [mine.id]
-    assert (await listing(client, search=foreign.email))["total"] == 0
+    assert {mine.id, foreign.id, unowned.id} <= {s["id"] for s in body["items"]}
+    assert (await listing(client, search=foreign.email))["total"] == 1
 
 
 async def test_list_filters_by_status_and_search_and_paginates(
     client: AsyncClient, own_student: MakeOwnStudent
 ) -> None:
+    before = await total(client)
     pending = await own_student(AccountStatus.PENDING)
     active = [await own_student() for _ in range(2)]
 
-    assert [s["id"] for s in (await listing(client, status="pending"))["items"]] == [pending.id]
+    by_status = (await listing(client, status="pending", page_size=100))["items"]
+    assert pending.id in [s["id"] for s in by_status]
+    assert {s["status"] for s in by_status} == {"pending"}
     assert (await listing(client, search=active[0].email))["total"] == 1
     page = await listing(client, page=2, page_size=2)
-    assert (page["total"], len(page["items"]), page["page"]) == (3, 1, 2)
+    assert (page["total"], len(page["items"]), page["page"]) == (
+        before + 3,
+        min(2, before + 1),
+        2,
+    )
 
 
 async def test_list_rejects_invalid_parameters(client: AsyncClient, teacher: User) -> None:
@@ -265,19 +265,19 @@ async def test_changing_the_email_of_a_pending_student_sends_a_new_invitation(
     assert mail.sent[-1][0] == NEW["email"]
 
 
-async def test_a_teacher_cannot_manage_accounts_that_are_not_their_students(
-    client: AsyncClient, teacher: User, make_user: MakeUser
+async def test_a_teacher_can_manage_any_student_but_not_other_accounts(
+    client: AsyncClient, teacher: User, make_user: MakeUser, mail: FakeEmailSender
 ) -> None:
     other_teacher = await make_user(role=Role.TEACHER)
     foreign = await make_user(role=Role.STUDENT, status=AccountStatus.PENDING)
     foreign.registered_by_id = other_teacher.id
-    unowned = await make_user(role=Role.STUDENT, status=AccountStatus.PENDING)
 
-    for target in (foreign, unowned, other_teacher):
-        patch = await client.patch(f"/students/{target.id}", json=NEW)
-        resend = await client.post(f"/students/{target.id}/invitation")
-        assert (patch.status_code, code(patch)) == (404, "student_not_found")
-        assert (resend.status_code, code(resend)) == (404, "student_not_found")
+    assert (await client.patch(f"/students/{foreign.id}", json=NEW)).status_code == 200
+    assert (await client.post(f"/students/{foreign.id}/invitation")).status_code == 200
+    patch = await client.patch(f"/students/{other_teacher.id}", json=NEW)
+    resend = await client.post(f"/students/{other_teacher.id}/invitation")
+    assert (patch.status_code, code(patch)) == (404, "student_not_found")
+    assert (resend.status_code, code(resend)) == (404, "student_not_found")
     assert (await client.patch("/students/999999", json=NEW)).status_code == 404
 
 
@@ -324,6 +324,7 @@ async def test_import_creates_new_accounts_and_summarises_existing_ones(
     client: AsyncClient, make_user: MakeUser, mail: FakeEmailSender
 ) -> None:
     existing = await make_user(role=Role.STUDENT)
+    before = await total(client)
     content = (
         f"{HEADER}\n"
         "uvus1,Ana,Pérez,ana@example.com\n"
@@ -341,7 +342,7 @@ async def test_import_creates_new_accounts_and_summarises_existing_ones(
     assert body["invitation_not_sent"] == []
     assert {s["status"] for s in body["created"]} == {"pending"}
     assert [m[0] for m in mail.sent] == ["ana@example.com", "luis@example.com"]
-    assert (await listing(client))["total"] == 2
+    assert await total(client) == before + 2
 
 
 @pytest.mark.usefixtures("teacher")
@@ -359,6 +360,7 @@ async def test_import_creates_accounts_even_if_invitations_fail(
     client: AsyncClient, mail: FakeEmailSender
 ) -> None:
     mail.fail = True
+    before = await total(client)
 
     response = await upload(
         client, f"{HEADER}\nuvus1,Ana,Pérez,ana@example.com\nuvus2,Luis,Gil,luis@example.com\n"
@@ -368,7 +370,7 @@ async def test_import_creates_accounts_even_if_invitations_fail(
     assert response.status_code == 200
     assert len(body["created"]) == 2
     assert [s["identifier"] for s in body["invitation_not_sent"]] == ["uvus1", "uvus2"]
-    assert (await listing(client))["total"] == 2
+    assert await total(client) == before + 2
 
 
 @pytest.mark.usefixtures("teacher")
@@ -378,6 +380,7 @@ async def test_import_rejects_the_whole_file_and_lists_every_error(
     teacher_account = await make_user(role=Role.TEACHER)
     admin_account = await make_user(role=Role.ADMIN)
     student = await make_user(role=Role.STUDENT)
+    before = await total(client)
     content = (
         f"{HEADER}\n"
         "uvus1,Ana,Pérez,ana@example.com\n"  # 2: valid
@@ -403,7 +406,7 @@ async def test_import_rejects_the_whole_file_and_lists_every_error(
         "eva@example.com",
     )
     assert mail.sent == []
-    assert (await listing(client))["total"] == 0
+    assert await total(client) == before
 
 
 @pytest.mark.usefixtures("teacher")
@@ -421,3 +424,80 @@ async def test_import_rejects_an_invalid_file(
     response = await upload(client, content)
 
     assert csv_errors(response) == [(None, None, expected)]
+
+
+async def make_group(db: AsyncSession, subject: Subject, name: str = "mañana") -> Group:
+    group = Group(name=name, subject_id=subject.id)
+    db.add(group)
+    await db.flush()
+    return group
+
+
+async def test_register_adds_a_new_student_to_the_given_groups(
+    client: AsyncClient, db: AsyncSession, subject: Subject
+) -> None:
+    group = await make_group(db, subject)
+
+    response = await register(client, group_ids=[group.id])
+
+    assert response.status_code == 201
+    item = (await listing(client, group_id=group.id))["items"][0]
+    assert item["groups"] == [
+        {"id": group.id, "name": "mañana", "subject_id": subject.id, "subject_name": subject.name}
+    ]
+
+
+async def test_register_adds_an_existing_account_to_groups(
+    client: AsyncClient, db: AsyncSession, subject: Subject, make_user: MakeUser
+) -> None:
+    group = await make_group(db, subject)
+    existing = await make_user(role=Role.STUDENT)
+
+    response = await register(
+        client, identifier=existing.identifier, email=existing.email, group_ids=[group.id]
+    )
+    again = await register(
+        client, identifier=existing.identifier, email=existing.email, group_ids=[group.id]
+    )
+
+    assert (response.status_code, response.json()["existing"]) == (200, True)
+    assert again.status_code == 200
+    filtered = await listing(client, group_id=group.id)
+    assert [s["id"] for s in filtered["items"]] == [existing.id]
+
+
+async def test_register_rejects_groups_of_unmanaged_subjects_without_creating_the_account(
+    client: AsyncClient, db: AsyncSession, teacher: User, make_subject: MakeSubject
+) -> None:
+    foreign_group = await make_group(db, await make_subject())
+    before = await total(client)
+
+    response = await register(client, group_ids=[foreign_group.id])
+
+    assert (response.status_code, code(response)) == (404, "group_not_found")
+    assert await total(client) == before
+
+
+async def test_list_filters_by_group_and_only_shows_groups_of_managed_subjects(
+    client: AsyncClient,
+    db: AsyncSession,
+    subject: Subject,
+    make_subject: MakeSubject,
+    own_student: MakeOwnStudent,
+) -> None:
+    mine, other = await make_group(db, subject), await make_group(db, await make_subject())
+    in_group, outside = await own_student(), await own_student()
+    db.add_all([GroupMember(group_id=g.id, student_id=in_group.id) for g in (mine, other)])
+    await db.flush()
+
+    everyone = (await listing(client, page_size=100))["items"]
+    filtered = await listing(client, group_id=mine.id)
+
+    ours = {in_group.id, outside.id}
+    assert {s["id"]: [g["id"] for g in s["groups"]] for s in everyone if s["id"] in ours} == {
+        in_group.id: [mine.id],
+        outside.id: [],
+    }
+    assert [s["id"] for s in filtered["items"]] == [in_group.id]
+    response = await client.get("/students", params={"group_id": other.id})
+    assert (response.status_code, code(response)) == (404, "group_not_found")
