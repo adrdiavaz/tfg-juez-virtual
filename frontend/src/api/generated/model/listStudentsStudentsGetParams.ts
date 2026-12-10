@@ -16,4 +16,5 @@ export type ListStudentsStudentsGetParams = {
   page_size?: number;
   search?: string | null;
   status?: AccountStatus | null;
+  group_id?: number | null;
 };

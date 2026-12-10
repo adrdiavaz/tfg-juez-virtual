@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccountStatus } from './accountStatus';
+import type { GroupRef } from './groupRef';
 
 export interface StudentOut {
   id: number;
@@ -13,4 +14,5 @@ export interface StudentOut {
   first_name: string;
   last_name: string;
   status: AccountStatus;
+  groups?: GroupRef[];
 }

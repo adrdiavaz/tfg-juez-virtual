@@ -32,6 +32,7 @@ import type {
   ListStudentsStudentsGetParams,
   StudentIn,
   StudentPage,
+  StudentRegisterIn,
   StudentRegistered,
   StudentSaved
 } from '../model';
@@ -155,7 +156,7 @@ export function useListStudentsStudentsGet<TData = Awaited<ReturnType<typeof lis
  * @summary Register Student
  */
 export const registerStudentStudentsPost = (
-    studentIn: StudentIn,
+    studentRegisterIn: StudentRegisterIn,
  options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
 ) => {
 
@@ -163,7 +164,7 @@ export const registerStudentStudentsPost = (
       return apiClient<StudentRegistered>(
       {url: `/students`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: studentIn, signal
+      data: studentRegisterIn, signal
     },
       options);
     }
@@ -201,9 +202,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RegisterStudentStudentsPostMutationResult = NonNullable<Awaited<ReturnType<typeof registerStudentStudentsPost>>>
-    export type RegisterStudentStudentsPostMutationBody = StudentIn
+    export type RegisterStudentStudentsPostMutationBody = StudentRegisterIn
     export type RegisterStudentStudentsPostMutationError = HTTPValidationError
-    export type RegisterStudentStudentsPostMutationVariables = {data: StudentIn}
+    export type RegisterStudentStudentsPostMutationVariables = {data: StudentRegisterIn}
 
     /** @summary Register Student */
 export const useRegisterStudentStudentsPost = <TError = HTTPValidationError,
