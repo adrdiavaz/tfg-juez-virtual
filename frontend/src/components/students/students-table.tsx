@@ -1,4 +1,4 @@
-import { Send } from 'lucide-react'
+import { Send, Users } from 'lucide-react'
 import type { StudentOut } from '@/api/generated/model'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +12,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { fullName, initials, statusUi } from '@/lib/accounts'
+import { groupLabel } from '@/lib/groups'
 
 type Props = {
   students: StudentOut[]
@@ -27,6 +28,7 @@ export function StudentsTable({ students, busy, onEdit, onResend }: Props) {
         <TableRow>
           <TableHead>Alumno</TableHead>
           <TableHead>Identificador</TableHead>
+          <TableHead>Grupos</TableHead>
           <TableHead>Estado</TableHead>
           <TableHead>
             <span className="sr-only">Acciones</span>
@@ -56,6 +58,15 @@ export function StudentsTable({ students, busy, onEdit, onResend }: Props) {
               </TableCell>
               <TableCell className="text-muted-foreground">
                 {student.identifier}
+              </TableCell>
+              <TableCell>
+                <div className="flex flex-wrap gap-1.5">
+                  {(student.groups ?? []).map((group) => (
+                    <Badge key={group.id}>
+                      <Users aria-hidden /> {groupLabel(group)}
+                    </Badge>
+                  ))}
+                </div>
               </TableCell>
               <TableCell>
                 <Badge variant={status.variant}>

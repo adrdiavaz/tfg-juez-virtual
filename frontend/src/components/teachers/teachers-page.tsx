@@ -8,7 +8,8 @@ import {
   UserPlus,
   X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { getRouteApi } from '@tanstack/react-router'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type {
   AccountStatus,
@@ -43,7 +44,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
+import { useSearchText } from '@/hooks/use-search-text'
 import { apiErrorCode, statusUi } from '@/lib/accounts'
 
 const PAGE_SIZE = 10
@@ -57,24 +58,26 @@ const filterLabels: Record<StatusFilter, string> = {
   disabled: statusUi.disabled.label,
 }
 
+const route = getRouteApi('/_app/admin/teachers')
+
 export function TeachersPage() {
   const queryClient = useQueryClient()
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebouncedValue(search.trim())
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const [page, setPage] = useState(1)
-
-  const [searched, setSearched] = useState(debouncedSearch)
-  if (searched !== debouncedSearch) {
-    setSearched(debouncedSearch)
-    setPage(1)
-  }
+  const { page = 1, q = '', status = 'all' } = route.useSearch()
+  const navigate = route.useNavigate()
+  const update = useCallback(
+    (patch: Partial<ReturnType<typeof route.useSearch>>, replace = false) =>
+      navigate({ search: (prev) => ({ ...prev, ...patch }), replace }),
+    [navigate],
+  )
+  const [search, setSearch] = useSearchText(q, (value) =>
+    update({ q: value || undefined, page: undefined }, true),
+  )
 
   const teachersQuery = useListTeachersTeachersGet(
     {
       page,
       page_size: PAGE_SIZE,
-      search: debouncedSearch || undefined,
+      search: q || undefined,
       status: status === 'all' ? undefined : status,
     },
     { query: { placeholderData: keepPreviousData } },
@@ -82,14 +85,22 @@ export function TeachersPage() {
   const teachers = teachersQuery.data?.items ?? []
   const total = teachersQuery.data?.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  if (
-    teachersQuery.data &&
-    !teachersQuery.isPlaceholderData &&
-    page > pageCount
-  ) {
-    setPage(pageCount)
-  }
-  const hasFilters = debouncedSearch !== '' || status !== 'all'
+  useEffect(() => {
+    if (
+      teachersQuery.data &&
+      !teachersQuery.isPlaceholderData &&
+      page > pageCount
+    ) {
+      update({ page: pageCount === 1 ? undefined : pageCount }, true)
+    }
+  }, [
+    teachersQuery.data,
+    teachersQuery.isPlaceholderData,
+    page,
+    pageCount,
+    update,
+  ])
+  const hasFilters = q !== '' || status !== 'all'
   const [dialog, setDialog] = useState<'create' | TeacherOut | null>(null)
   const [unsent, setUnsent] = useState<{
     id: number
@@ -222,10 +233,12 @@ export function TeachersPage() {
         <Select
           value={status}
           items={filterLabels}
-          onValueChange={(value) => {
-            setStatus(value as StatusFilter)
-            setPage(1)
-          }}
+          onValueChange={(value) =>
+            update({
+              status: value === 'all' ? undefined : (value as AccountStatus),
+              page: undefined,
+            })
+          }
         >
           <SelectTrigger
             aria-label="Filtrar por estado"
@@ -304,7 +317,9 @@ export function TeachersPage() {
                 page={page}
                 pageSize={PAGE_SIZE}
                 total={total}
-                onPageChange={setPage}
+                onPageChange={(next) =>
+                  update({ page: next === 1 ? undefined : next })
+                }
               />
             </>
           )}

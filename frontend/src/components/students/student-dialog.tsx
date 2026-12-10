@@ -1,16 +1,24 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CircleAlert, Info, Mail, Send, User } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { CircleAlert, Info, Mail, Plus, Send, User } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
 import { z } from 'zod'
+import {
+  useListGroupsGroupsGet,
+  useRemoveMemberGroupsGroupIdMembersStudentIdDelete,
+} from '@/api/generated/groups/groups'
 import type { StudentOut, StudentRegistered } from '@/api/generated/model'
 import {
   useRegisterStudentStudentsPost,
   useUpdateStudentStudentsStudentIdPatch,
 } from '@/api/generated/students/students'
+import { GroupPicker } from '@/components/groups/group-picker'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -27,6 +35,7 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { apiErrorCode, fullName, statusUi } from '@/lib/accounts'
+import { groupLabel, refreshRoster } from '@/lib/groups'
 
 const schema = z.object({
   first_name: z.string().trim().min(1, 'Introduce el nombre.').max(255),
@@ -56,6 +65,14 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
   const update = useUpdateStudentStudentsStudentIdPatch()
   const [failed, setFailed] = useState(false)
   const [existing, setExisting] = useState<StudentOut | null>(null)
+  const queryClient = useQueryClient()
+  const removeMember = useRemoveMemberGroupsGroupIdMembersStudentIdDelete()
+  const allGroups = useListGroupsGroupsGet().data ?? []
+  const [groupIds, setGroupIds] = useState<number[]>([])
+  const [submitted, setSubmitted] = useState<Values | null>(null)
+  const [grouped, setGrouped] = useState(false)
+  const [removed, setRemoved] = useState<number[]>([])
+  const [marked, setMarked] = useState<number[]>([])
   const {
     register,
     handleSubmit,
@@ -70,7 +87,13 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
       email: student?.email ?? '',
     },
   })
-  const isPending = registerStudent.isPending || update.isPending
+  const isPending =
+    registerStudent.isPending || update.isPending || removeMember.isPending
+  const chosen = allGroups.filter((g) => groupIds.includes(g.id))
+  const chosenNames = chosen.map((g) => groupLabel(g)).join(', ')
+  const currentGroups = (student?.groups ?? []).filter(
+    (g) => !removed.includes(g.id),
+  )
 
   const onError = (error: unknown) => {
     const code = apiErrorCode(error)
@@ -97,15 +120,54 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
       )
     } else {
       registerStudent.mutate(
-        { data },
+        { data: { ...data, group_ids: groupIds } },
         {
-          onSuccess: (result) =>
-            result.existing
-              ? setExisting(result.student)
-              : onSaved(result, true),
+          onSuccess: (result) => {
+            if (!result.existing) return onSaved(result, true)
+            setSubmitted(data)
+            setExisting(result.student)
+            if (groupIds.length > 0) {
+              setGrouped(true)
+              refreshRoster(queryClient)
+            }
+          },
           onError,
         },
       )
+    }
+  }
+
+  const addExistingToGroups = () => {
+    if (!submitted) return
+    setFailed(false)
+    registerStudent.mutate(
+      { data: { ...submitted, group_ids: groupIds } },
+      {
+        onSuccess: () => {
+          setGrouped(true)
+          refreshRoster(queryClient)
+        },
+        onError,
+      },
+    )
+  }
+
+  const removeFromGroups = async () => {
+    if (!student) return
+    setFailed(false)
+    try {
+      await Promise.all(
+        marked.map((groupId) =>
+          removeMember.mutateAsync({ groupId, studentId: student.id }),
+        ),
+      )
+      setRemoved((ids) => [...ids, ...marked])
+      setMarked([])
+      toast.success('Alumno retirado de los grupos seleccionados.')
+    } catch {
+      setFailed(true)
+    } finally {
+      refreshRoster(queryClient)
     }
   }
 
@@ -132,8 +194,46 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
               <status.icon aria-hidden /> {status.label}
             </Badge>
           </div>
+          {failed && (
+            <Alert variant="destructive" className="bg-destructive-soft">
+              <CircleAlert />
+              <AlertDescription className="text-current">
+                No se pudo añadir a los grupos. Inténtalo de nuevo más tarde.
+              </AlertDescription>
+            </Alert>
+          )}
+          {grouped ? (
+            <p className="text-sm">Se ha añadido a {chosenNames}.</p>
+          ) : (
+            allGroups.length > 0 && (
+              <Field>
+                <FieldLabel htmlFor="existing-groups">
+                  Añadir a mis grupos
+                </FieldLabel>
+                <GroupPicker
+                  id="existing-groups"
+                  groups={allGroups}
+                  value={groupIds}
+                  onChange={setGroupIds}
+                />
+              </Field>
+            )
+          )}
           <DialogFooter className="m-0 border-0 bg-transparent p-0">
-            <Button onClick={onClose}>Cerrar</Button>
+            <Button
+              variant={grouped ? 'default' : 'secondary'}
+              onClick={onClose}
+            >
+              Cerrar
+            </Button>
+            {!grouped && allGroups.length > 0 && (
+              <Button
+                disabled={groupIds.length === 0 || isPending}
+                onClick={addExistingToGroups}
+              >
+                <Plus /> Añadir a {chosenNames || 'grupos'}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -222,6 +322,19 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
               </div>
               <FieldError errors={[errors.email]} />
             </Field>
+            {!student && allGroups.length > 0 && (
+              <Field>
+                <FieldLabel htmlFor="groups">
+                  Añadir a mis grupos (opcional)
+                </FieldLabel>
+                <GroupPicker
+                  id="groups"
+                  groups={allGroups}
+                  value={groupIds}
+                  onChange={setGroupIds}
+                />
+              </Field>
+            )}
           </FieldGroup>
 
           {student?.status === 'pending' && (
@@ -232,6 +345,53 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
                 invitación se reenviará a la nueva dirección.
               </p>
             </div>
+          )}
+
+          {currentGroups.length > 0 && (
+            <fieldset className="overflow-hidden rounded-lg border">
+              <legend className="sr-only">Tus grupos en los que está</legend>
+              <div className="bg-muted px-3.5 py-2.5 text-xs font-semibold text-muted-foreground">
+                Tus grupos en los que está
+              </div>
+              {currentGroups.map((group) => (
+                <label
+                  key={group.id}
+                  className="flex items-center gap-3 border-t px-3.5 py-2.5 text-sm font-medium"
+                >
+                  <Checkbox
+                    aria-label={groupLabel(group)}
+                    checked={marked.includes(group.id)}
+                    onCheckedChange={(checked) =>
+                      setMarked((ids) =>
+                        checked
+                          ? [...ids, group.id]
+                          : ids.filter((id) => id !== group.id),
+                      )
+                    }
+                  />
+                  {groupLabel(group)}
+                </label>
+              ))}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t px-3.5 py-2.5">
+                <span className="text-xs text-muted-foreground">
+                  Retirarlo de los grupos seleccionados conserva sus entregas y
+                  resultados.
+                </span>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="h-7 px-2.5"
+                  disabled={marked.length === 0 || isPending}
+                  onClick={removeFromGroups}
+                >
+                  Retirar de{' '}
+                  {currentGroups
+                    .filter((g) => marked.includes(g.id))
+                    .map(groupLabel)
+                    .join(', ') || 'grupos'}
+                </Button>
+              </div>
+            </fieldset>
           )}
 
           <DialogFooter className="m-0 border-0 bg-transparent p-0 sm:justify-between">

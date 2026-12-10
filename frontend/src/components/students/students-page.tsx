@@ -1,5 +1,5 @@
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { getRouteApi, Link } from '@tanstack/react-router'
 import {
   CircleAlert,
   FileUp,
@@ -10,19 +10,21 @@ import {
   UserPlus,
   X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type {
   AccountStatus,
   StudentOut,
   StudentRegistered,
 } from '@/api/generated/model'
+import { useListGroupsGroupsGet } from '@/api/generated/groups/groups'
 import {
   getListStudentsStudentsGetQueryKey,
   useListStudentsStudentsGet,
   useResendInvitationStudentsStudentIdInvitationPost,
 } from '@/api/generated/students/students'
 import { TablePagination } from '@/components/shared/table-pagination'
+import { RosterHeader } from '@/components/students/roster-header'
 import { StudentDialog } from '@/components/students/student-dialog'
 import { StudentsTable } from '@/components/students/students-table'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -43,8 +45,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useDebouncedValue } from '@/hooks/use-debounced-value'
+import { useSearchText } from '@/hooks/use-search-text'
 import { apiErrorCode, statusUi } from '@/lib/accounts'
+import { groupLabel } from '@/lib/groups'
 
 const PAGE_SIZE = 10
 
@@ -57,39 +60,55 @@ const filterLabels: Record<StatusFilter, string> = {
   disabled: statusUi.disabled.label,
 }
 
+const route = getRouteApi('/_app/teacher/students/')
+
 export function StudentsPage() {
   const queryClient = useQueryClient()
-  const [search, setSearch] = useState('')
-  const debouncedSearch = useDebouncedValue(search.trim())
-  const [status, setStatus] = useState<StatusFilter>('all')
-  const [page, setPage] = useState(1)
-
-  const [searched, setSearched] = useState(debouncedSearch)
-  if (searched !== debouncedSearch) {
-    setSearched(debouncedSearch)
-    setPage(1)
+  const { page = 1, q = '', status = 'all', group } = route.useSearch()
+  const navigate = route.useNavigate()
+  const update = useCallback(
+    (patch: Partial<ReturnType<typeof route.useSearch>>, replace = false) =>
+      navigate({ search: (prev) => ({ ...prev, ...patch }), replace }),
+    [navigate],
+  )
+  const [search, setSearch] = useSearchText(q, (value) =>
+    update({ q: value || undefined, page: undefined }, true),
+  )
+  const groups = useListGroupsGroupsGet().data ?? []
+  const groupLabels: Record<string, string> = {
+    all: 'Grupo: todos',
+    ...Object.fromEntries(groups.map((g) => [String(g.id), groupLabel(g)])),
   }
 
   const studentsQuery = useListStudentsStudentsGet(
     {
       page,
       page_size: PAGE_SIZE,
-      search: debouncedSearch || undefined,
+      search: q || undefined,
       status: status === 'all' ? undefined : status,
+      group_id: group,
     },
     { query: { placeholderData: keepPreviousData } },
   )
   const students = studentsQuery.data?.items ?? []
   const total = studentsQuery.data?.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  if (
-    studentsQuery.data &&
-    !studentsQuery.isPlaceholderData &&
-    page > pageCount
-  ) {
-    setPage(pageCount)
-  }
-  const hasFilters = debouncedSearch !== '' || status !== 'all'
+  useEffect(() => {
+    if (
+      studentsQuery.data &&
+      !studentsQuery.isPlaceholderData &&
+      page > pageCount
+    ) {
+      update({ page: pageCount === 1 ? undefined : pageCount }, true)
+    }
+  }, [
+    studentsQuery.data,
+    studentsQuery.isPlaceholderData,
+    page,
+    pageCount,
+    update,
+  ])
+  const hasFilters = q !== '' || status !== 'all' || group !== undefined
   const [dialog, setDialog] = useState<'create' | StudentOut | null>(null)
   const [unsent, setUnsent] = useState<{
     id: number
@@ -156,20 +175,21 @@ export function StudentsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title font-bold">Alumnos</h1>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            render={<Link to="/teacher/students/import" />}
-          >
-            <FileUp /> Importar CSV
-          </Button>
-          <Button onClick={() => setDialog('create')}>
-            <UserPlus /> Registrar alumno
-          </Button>
-        </div>
-      </div>
+      <RosterHeader
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              render={<Link to="/teacher/students/import" />}
+            >
+              <FileUp /> Importar CSV
+            </Button>
+            <Button onClick={() => setDialog('create')}>
+              <UserPlus /> Registrar alumno
+            </Button>
+          </>
+        }
+      />
 
       {unsent && (
         <Alert className="flex items-center gap-3 border-warning-border bg-warning-soft text-warning-text">
@@ -211,12 +231,38 @@ export function StudentsPage() {
           />
         </div>
         <Select
+          value={group === undefined ? 'all' : String(group)}
+          items={groupLabels}
+          onValueChange={(value) =>
+            update({
+              group: value === 'all' ? undefined : Number(value),
+              page: undefined,
+            })
+          }
+        >
+          <SelectTrigger
+            aria-label="Filtrar por grupo"
+            className="h-[39px] w-[220px] bg-card"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(groupLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
           value={status}
           items={filterLabels}
-          onValueChange={(value) => {
-            setStatus(value as StatusFilter)
-            setPage(1)
-          }}
+          onValueChange={(value) =>
+            update({
+              status: value === 'all' ? undefined : (value as AccountStatus),
+              page: undefined,
+            })
+          }
         >
           <SelectTrigger
             aria-label="Filtrar por estado"
@@ -276,7 +322,7 @@ export function StudentsPage() {
                 </EmptyTitle>
                 <EmptyDescription>
                   {hasFilters
-                    ? 'Prueba con otro nombre, identificador o correo, o cambia el filtro de estado.'
+                    ? 'Prueba con otro nombre, identificador o correo, o cambia los filtros.'
                     : 'Registra a tu primer alumno o importa un archivo CSV con varios.'}
                 </EmptyDescription>
               </EmptyHeader>
@@ -293,7 +339,9 @@ export function StudentsPage() {
                 page={page}
                 pageSize={PAGE_SIZE}
                 total={total}
-                onPageChange={setPage}
+                onPageChange={(next) =>
+                  update({ page: next === 1 ? undefined : next })
+                }
               />
             </>
           )}

@@ -15,7 +15,7 @@ import {
 import { homeByRole, roleLabel } from '@/lib/auth'
 
 type NavItem = {
-  to: (typeof homeByRole)[Role] | '/teacher/students'
+  to: (typeof homeByRole)[Role] | '/teacher/students' | '/teacher/subjects'
   label: string
 }
 
@@ -24,6 +24,7 @@ const navByRole: Record<Role, NavItem[]> = {
   teacher: [
     { to: '/teacher', label: 'Panel' },
     { to: '/teacher/students', label: 'Alumnos' },
+    { to: '/teacher/subjects', label: 'Asignaturas' },
   ],
   admin: [{ to: '/admin/teachers', label: 'Profesores' }],
 }
@@ -68,7 +69,6 @@ export function AppShell({
               <Link
                 key={item.to}
                 to={item.to}
-                // el router marca activo por prefijo: solo la entrada más específica
                 activeOptions={{ exact: item !== current }}
                 className="flex items-center border-b-2 border-transparent text-[15px] font-medium text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
               >
