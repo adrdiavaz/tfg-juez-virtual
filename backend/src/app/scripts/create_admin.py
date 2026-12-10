@@ -1,6 +1,6 @@
 """Crea la cuenta de administrador a partir de ADMIN_* (.env). Idempotente.
 
-Uso: uv run python -m app.db.create_admin
+Uso: uv run python -m app.scripts.create_admin
 """
 
 import asyncio

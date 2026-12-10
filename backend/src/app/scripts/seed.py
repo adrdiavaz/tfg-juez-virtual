@@ -1,4 +1,4 @@
-"""Development accounts. Run with: uv run python -m app.db.seed"""
+"""Development accounts. Run with: uv run python -m app.scripts.seed"""
 
 import asyncio
 
