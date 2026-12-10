@@ -1,4 +1,4 @@
-import { Ellipsis, Pencil, type LucideIcon } from 'lucide-react'
+import { Ellipsis, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -6,13 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-
-export type RowAction = {
-  label: string
-  icon: LucideIcon
-  onSelect: () => void
-  destructive?: boolean
-}
+import type { RowAction } from '@/types/shared'
 
 type Props = {
   name: string

@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { TeachersPage } from '@/components/teachers/teachers-page'
+import { teachersSearchSchema } from '@/types/teachers'
+import { TeachersView } from '@/views/teachers/teachers-view'
 
 export const Route = createFileRoute('/_app/admin/teachers')({
-  component: TeachersPage,
+  validateSearch: teachersSearchSchema,
+  component: TeachersView,
 })

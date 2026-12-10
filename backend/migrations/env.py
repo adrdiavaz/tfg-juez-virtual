@@ -5,6 +5,8 @@ from alembic import context
 from sqlalchemy.engine import Connection
 
 import app.modules.auth.models  # type: ignore # noqa: F401, I001
+import app.modules.group.models  # type: ignore # noqa: F401, I001
+import app.modules.subject.models  # type: ignore # noqa: F401, I001
 import app.modules.user.models  # type: ignore # noqa: F401, I001
 from app.db.database import DATABASE_URL, Base, engine
 

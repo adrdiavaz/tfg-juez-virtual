@@ -4,7 +4,7 @@ import { ChevronDown, CodeXml, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 import { useLogoutAuthLogoutPost } from '@/api/generated/auth/auth'
-import type { Role, UserPublic } from '@/api/generated/model'
+import type { UserPublic } from '@/api/generated/model'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -12,21 +12,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { homeByRole, roleLabel } from '@/lib/auth'
-
-type NavItem = {
-  to: (typeof homeByRole)[Role] | '/teacher/students'
-  label: string
-}
-
-const navByRole: Record<Role, NavItem[]> = {
-  student: [{ to: '/student', label: 'Inicio' }],
-  teacher: [
-    { to: '/teacher', label: 'Panel' },
-    { to: '/teacher/students', label: 'Alumnos' },
-  ],
-  admin: [{ to: '/admin/teachers', label: 'Profesores' }],
-}
+import { roleLabel } from '@/constants/auth'
+import { navByRole } from '@/constants/layout'
 
 export function AppShell({
   user,
@@ -68,7 +55,6 @@ export function AppShell({
               <Link
                 key={item.to}
                 to={item.to}
-                // el router marca activo por prefijo: solo la entrada más específica
                 activeOptions={{ exact: item !== current }}
                 className="flex items-center border-b-2 border-transparent text-[15px] font-medium text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary"
               >

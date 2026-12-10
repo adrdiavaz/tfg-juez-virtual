@@ -1,16 +1,11 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
-import { z } from 'zod'
-import {
-  getActivationInfoAuthActivationGetQueryOptions,
-  useActivateAuthActivationPost,
-} from '@/api/generated/auth/auth'
-import { InvalidLink } from '@/components/auth/invalid-link'
-import { SetPasswordForm } from '@/components/auth/set-password-form'
-import { isInvalidLink } from '@/lib/auth'
+import { createFileRoute } from '@tanstack/react-router'
+import { getActivationInfoAuthActivationGetQueryOptions } from '@/api/generated/auth/auth'
+import { tokenSearchSchema } from '@/types/auth'
+import { isInvalidLink } from '@/utils/auth'
+import { ActivateView } from '@/views/auth/activate-view'
 
 export const Route = createFileRoute('/_auth/activate')({
-  validateSearch: z.object({ token: z.string().catch('') }),
+  validateSearch: tokenSearchSchema,
   loaderDeps: ({ search }) => ({ token: search.token }),
   loader: async ({ context, deps }) => {
     if (!deps.token) return null
@@ -26,37 +21,5 @@ export const Route = createFileRoute('/_auth/activate')({
         throw error
       })
   },
-  component: Activate,
+  component: ActivateView,
 })
-
-function Activate() {
-  const { token } = Route.useSearch()
-  const info = Route.useLoaderData()
-  const navigate = useNavigate()
-  const activate = useActivateAuthActivationPost()
-
-  if (!info || isInvalidLink(activate.error)) {
-    return <InvalidLink kind="activation" />
-  }
-
-  return (
-    <SetPasswordForm
-      title="Activa tu cuenta"
-      email={info.email}
-      submitLabel="Activar cuenta"
-      isPending={activate.isPending}
-      isError={activate.isError}
-      onSubmit={(password) =>
-        activate.mutate(
-          { data: { token, password } },
-          {
-            onSuccess: () => {
-              toast.success('Cuenta activada. Ya puedes iniciar sesión.')
-              navigate({ to: '/login' })
-            },
-          },
-        )
-      }
-    />
-  )
-}

@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlert, Mail, Power, Send, User } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import {
   useCreateTeacherTeachersPost,
   useUpdateTeacherTeachersTeacherIdPatch,
@@ -25,23 +24,9 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { apiErrorCode, statusUi } from '@/lib/accounts'
-
-const schema = z.object({
-  first_name: z.string().trim().min(1, 'Introduce el nombre.').max(255),
-  last_name: z.string().trim().min(1, 'Introduce los apellidos.').max(255),
-  identifier: z
-    .string()
-    .trim()
-    .min(1, 'Introduce el identificador o el nombre de usuario.')
-    .max(255),
-  email: z
-    .string()
-    .trim()
-    .pipe(z.email('Introduce un correo electrónico válido.')),
-})
-
-type Values = z.infer<typeof schema>
+import { apiErrorCode } from '@/api/errors'
+import { statusUi } from '@/constants/accounts'
+import { accountSchema, type AccountValues } from '@/types/accounts'
 
 type Props = {
   teacher?: TeacherOut
@@ -64,8 +49,8 @@ export function TeacherDialog({
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<Values>({
-    resolver: zodResolver(schema),
+  } = useForm<AccountValues>({
+    resolver: zodResolver(accountSchema),
     defaultValues: {
       first_name: teacher?.first_name ?? '',
       last_name: teacher?.last_name ?? '',
@@ -88,7 +73,7 @@ export function TeacherDialog({
     }
   }
 
-  const onSubmit = (data: Values) => {
+  const onSubmit = (data: AccountValues) => {
     setFailed(false)
     if (teacher) {
       update.mutate(

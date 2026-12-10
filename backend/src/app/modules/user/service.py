@@ -1,6 +1,8 @@
 from collections.abc import Sequence
 from typing import ClassVar
 
+from sqlalchemy import ColumnElement
+
 from app.modules.auth.service import AuthService
 from app.modules.user.exceptions import (
     AccountNotFound,
@@ -52,13 +54,13 @@ class AccountService:
         page_size: int,
         search: str | None,
         status: AccountStatus | None,
-        registered_by_id: int | None = None,
+        scope: ColumnElement[bool] | None = None,
     ) -> tuple[Sequence[User], int]:
         return await self.users.search_by_role(
             self.role,
             search=search.strip() if search else None,
             status=status,
-            registered_by_id=registered_by_id,
+            scope=scope,
             limit=page_size,
             offset=(page - 1) * page_size,
         )

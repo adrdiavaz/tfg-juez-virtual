@@ -1,7 +1,8 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from app.modules.group.schemas import GroupRef
 from app.modules.user.schemas import AccountIn, AccountOut
 
 
@@ -10,7 +11,11 @@ class StudentIn(AccountIn):
 
 
 class StudentOut(AccountOut):
-    pass
+    groups: list[GroupRef] = []
+
+
+class StudentRegisterIn(StudentIn):
+    group_ids: list[int] = Field(default=[], max_length=100)
 
 
 class StudentPage(BaseModel):

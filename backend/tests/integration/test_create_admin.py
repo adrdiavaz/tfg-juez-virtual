@@ -2,9 +2,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.create_admin import create_admin
 from app.modules.auth.security import verify_password
 from app.modules.user.models import AccountStatus, Role, User
+from app.scripts.create_admin import create_admin
 from tests.conftest import MakeUser
 
 

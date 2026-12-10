@@ -25,6 +25,8 @@ import { Route as AppStudentIndexRouteImport } from './routes/_app/student/index
 import { Route as AppTeacherIndexRouteImport } from './routes/_app/teacher/index'
 import { Route as AppTeacherStudentsIndexRouteImport } from './routes/_app/teacher/students.index'
 import { Route as AppTeacherStudentsImportRouteImport } from './routes/_app/teacher/students.import'
+import { Route as AppTeacherSubjectsIndexRouteImport } from './routes/_app/teacher/subjects.index'
+import { Route as AppTeacherSubjectsSubjectIdRouteImport } from './routes/_app/teacher/subjects.$subjectId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -105,6 +107,17 @@ const AppTeacherStudentsImportRoute =
     path: '/students/import',
     getParentRoute: () => AppTeacherRoute,
   } as any)
+const AppTeacherSubjectsIndexRoute = AppTeacherSubjectsIndexRouteImport.update({
+  id: '/subjects/',
+  path: '/subjects/',
+  getParentRoute: () => AppTeacherRoute,
+} as any)
+const AppTeacherSubjectsSubjectIdRoute =
+  AppTeacherSubjectsSubjectIdRouteImport.update({
+    id: '/subjects/$subjectId',
+    path: '/subjects/$subjectId',
+    getParentRoute: () => AppTeacherRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -120,7 +133,9 @@ export interface FileRoutesByFullPath {
   '/student/': typeof AppStudentIndexRoute
   '/teacher/': typeof AppTeacherIndexRoute
   '/teacher/students/import': typeof AppTeacherStudentsImportRoute
+  '/teacher/subjects/$subjectId': typeof AppTeacherSubjectsSubjectIdRoute
   '/teacher/students/': typeof AppTeacherStudentsIndexRoute
+  '/teacher/subjects/': typeof AppTeacherSubjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -134,7 +149,9 @@ export interface FileRoutesByTo {
   '/student': typeof AppStudentIndexRoute
   '/teacher': typeof AppTeacherIndexRoute
   '/teacher/students/import': typeof AppTeacherStudentsImportRoute
+  '/teacher/subjects/$subjectId': typeof AppTeacherSubjectsSubjectIdRoute
   '/teacher/students': typeof AppTeacherStudentsIndexRoute
+  '/teacher/subjects': typeof AppTeacherSubjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,7 +170,9 @@ export interface FileRoutesById {
   '/_app/student/': typeof AppStudentIndexRoute
   '/_app/teacher/': typeof AppTeacherIndexRoute
   '/_app/teacher/students/import': typeof AppTeacherStudentsImportRoute
+  '/_app/teacher/subjects/$subjectId': typeof AppTeacherSubjectsSubjectIdRoute
   '/_app/teacher/students/': typeof AppTeacherStudentsIndexRoute
+  '/_app/teacher/subjects/': typeof AppTeacherSubjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,7 +190,9 @@ export interface FileRouteTypes {
     | '/student/'
     | '/teacher/'
     | '/teacher/students/import'
+    | '/teacher/subjects/$subjectId'
     | '/teacher/students/'
+    | '/teacher/subjects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -185,7 +206,9 @@ export interface FileRouteTypes {
     | '/student'
     | '/teacher'
     | '/teacher/students/import'
+    | '/teacher/subjects/$subjectId'
     | '/teacher/students'
+    | '/teacher/subjects'
   id:
     | '__root__'
     | '/_app'
@@ -203,7 +226,9 @@ export interface FileRouteTypes {
     | '/_app/student/'
     | '/_app/teacher/'
     | '/_app/teacher/students/import'
+    | '/_app/teacher/subjects/$subjectId'
     | '/_app/teacher/students/'
+    | '/_app/teacher/subjects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -326,6 +351,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeacherStudentsImportRouteImport
       parentRoute: typeof AppTeacherRoute
     }
+    '/_app/teacher/subjects/': {
+      id: '/_app/teacher/subjects/'
+      path: '/subjects'
+      fullPath: '/teacher/subjects/'
+      preLoaderRoute: typeof AppTeacherSubjectsIndexRouteImport
+      parentRoute: typeof AppTeacherRoute
+    }
+    '/_app/teacher/subjects/$subjectId': {
+      id: '/_app/teacher/subjects/$subjectId'
+      path: '/subjects/$subjectId'
+      fullPath: '/teacher/subjects/$subjectId'
+      preLoaderRoute: typeof AppTeacherSubjectsSubjectIdRouteImport
+      parentRoute: typeof AppTeacherRoute
+    }
   }
 }
 
@@ -356,13 +395,17 @@ const AppStudentRouteWithChildren = AppStudentRoute._addFileChildren(
 interface AppTeacherRouteChildren {
   AppTeacherIndexRoute: typeof AppTeacherIndexRoute
   AppTeacherStudentsImportRoute: typeof AppTeacherStudentsImportRoute
+  AppTeacherSubjectsSubjectIdRoute: typeof AppTeacherSubjectsSubjectIdRoute
   AppTeacherStudentsIndexRoute: typeof AppTeacherStudentsIndexRoute
+  AppTeacherSubjectsIndexRoute: typeof AppTeacherSubjectsIndexRoute
 }
 
 const AppTeacherRouteChildren: AppTeacherRouteChildren = {
   AppTeacherIndexRoute: AppTeacherIndexRoute,
   AppTeacherStudentsImportRoute: AppTeacherStudentsImportRoute,
+  AppTeacherSubjectsSubjectIdRoute: AppTeacherSubjectsSubjectIdRoute,
   AppTeacherStudentsIndexRoute: AppTeacherStudentsIndexRoute,
+  AppTeacherSubjectsIndexRoute: AppTeacherSubjectsIndexRoute,
 }
 
 const AppTeacherRouteWithChildren = AppTeacherRoute._addFileChildren(

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.database import get_session
 from app.modules.auth.dependencies import get_auth_service, require_role
 from app.modules.auth.service import AuthService
+from app.modules.group.repository import GroupRepository
 from app.modules.student.csv_import import MAX_BYTES
 from app.modules.student.schemas import (
     CsvRejected,
@@ -14,6 +15,7 @@ from app.modules.student.schemas import (
     StudentOut,
     StudentPage,
     StudentRegistered,
+    StudentRegisterIn,
     StudentSaved,
 )
 from app.modules.student.service import StudentService
@@ -33,7 +35,7 @@ def get_student_service(
     auth: Annotated[AuthService, Depends(get_auth_service)],
     teacher: Teacher,
 ) -> StudentService:
-    return StudentService(UserRepository(db), auth, teacher)
+    return StudentService(UserRepository(db), GroupRepository(db), auth, teacher)
 
 
 Service = Annotated[StudentService, Depends(get_student_service)]
@@ -46,13 +48,16 @@ async def list_students(
     page_size: Annotated[int, Query(ge=1, le=100)] = 10,
     search: Annotated[str | None, Query(max_length=255)] = None,
     status: AccountStatus | None = None,
+    group_id: int | None = None,
 ) -> StudentPage:
-    return await service.list(page=page, page_size=page_size, search=search, status=status)
+    return await service.list(
+        page=page, page_size=page_size, search=search, status=status, group_id=group_id
+    )
 
 
 @router.post("", response_model=StudentRegistered, status_code=status.HTTP_201_CREATED)
 async def register_student(
-    body: StudentIn, service: Service, response: Response
+    body: StudentRegisterIn, service: Service, response: Response
 ) -> StudentRegistered:
     user, invitation_sent, existing = await service.register(body)
     if existing:

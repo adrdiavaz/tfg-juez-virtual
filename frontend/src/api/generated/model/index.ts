@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './accountOut';
 export * from './accountStatus';
 export * from './activationInfo';
 export * from './activationInfoAuthActivationGetParams';
@@ -12,12 +13,19 @@ export * from './bodyImportStudentsStudentsImportPost';
 export * from './csvError';
 export * from './csvRejected';
 export * from './csvRejectedDetail';
+export * from './groupDetail';
+export * from './groupIn';
+export * from './groupOut';
+export * from './groupRef';
 export * from './hTTPValidationError';
 export * from './importSummary';
 export * from './invitationResult';
+export * from './listGroupsGroupsGetParams';
 export * from './listStudentsStudentsGetParams';
+export * from './listTeacherCandidatesSubjectsTeacherCandidatesGetParams';
 export * from './listTeachersTeachersGetParams';
 export * from './loginRequest';
+export * from './membersIn';
 export * from './newPassword';
 export * from './passwordResetRequest';
 export * from './role';
@@ -25,10 +33,14 @@ export * from './studentIn';
 export * from './studentOut';
 export * from './studentPage';
 export * from './studentRegistered';
+export * from './studentRegisterIn';
 export * from './studentSaved';
+export * from './subjectIn';
+export * from './subjectOut';
 export * from './teacherIn';
 export * from './teacherOut';
 export * from './teacherPage';
+export * from './teacherRefIn';
 export * from './teacherSaved';
 export * from './userPublic';
 export * from './validationError';
