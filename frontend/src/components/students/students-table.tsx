@@ -11,8 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { fullName, initials, statusUi } from '@/lib/accounts'
-import { groupLabel } from '@/lib/groups'
+import { fullName, initials } from '@/utils/accounts'
+import { statusUi } from '@/constants/accounts'
+import { groupLabel } from '@/utils/labels'
 
 type Props = {
   students: StudentOut[]

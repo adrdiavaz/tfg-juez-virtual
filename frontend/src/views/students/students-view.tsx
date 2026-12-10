@@ -1,6 +1,8 @@
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
+import { getRouteApi, Link } from '@tanstack/react-router'
 import {
   CircleAlert,
+  FileUp,
   GraduationCap,
   Mail,
   Search,
@@ -8,24 +10,23 @@ import {
   UserPlus,
   X,
 } from 'lucide-react'
-import { getRouteApi } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type {
   AccountStatus,
-  TeacherOut,
-  TeacherSaved,
+  StudentOut,
+  StudentRegistered,
 } from '@/api/generated/model'
+import { useListGroupsGroupsGet } from '@/api/generated/groups/groups'
 import {
-  getListTeachersTeachersGetQueryKey,
-  useDeactivateTeacherTeachersTeacherIdDeactivatePost,
-  useListTeachersTeachersGet,
-  useReactivateTeacherTeachersTeacherIdReactivatePost,
-  useResendInvitationTeachersTeacherIdInvitationPost,
-} from '@/api/generated/teachers/teachers'
+  getListStudentsStudentsGetQueryKey,
+  useListStudentsStudentsGet,
+  useResendInvitationStudentsStudentIdInvitationPost,
+} from '@/api/generated/students/students'
 import { TablePagination } from '@/components/shared/table-pagination'
-import { TeacherDialog } from '@/components/teachers/teacher-dialog'
-import { TeachersTable } from '@/components/teachers/teachers-table'
+import { RosterHeader } from '@/components/students/roster-header'
+import { StudentDialog } from '@/components/students/student-dialog'
+import { StudentsTable } from '@/components/students/students-table'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,24 +46,16 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSearchText } from '@/hooks/use-search-text'
-import { apiErrorCode, statusUi } from '@/lib/accounts'
+import { apiErrorCode } from '@/api/errors'
+import { statusFilterLabels } from '@/constants/accounts'
+import { groupLabel } from '@/utils/labels'
+import { PAGE_SIZE } from '@/constants/shared'
 
-const PAGE_SIZE = 10
+const route = getRouteApi('/_app/teacher/students/')
 
-type StatusFilter = 'all' | AccountStatus
-
-const filterLabels: Record<StatusFilter, string> = {
-  all: 'Todos los estados',
-  active: statusUi.active.label,
-  pending: statusUi.pending.label,
-  disabled: statusUi.disabled.label,
-}
-
-const route = getRouteApi('/_app/admin/teachers')
-
-export function TeachersPage() {
+export function StudentsView() {
   const queryClient = useQueryClient()
-  const { page = 1, q = '', status = 'all' } = route.useSearch()
+  const { page = 1, q = '', status = 'all', group } = route.useSearch()
   const navigate = route.useNavigate()
   const update = useCallback(
     (patch: Partial<ReturnType<typeof route.useSearch>>, replace = false) =>
@@ -72,36 +65,42 @@ export function TeachersPage() {
   const [search, setSearch] = useSearchText(q, (value) =>
     update({ q: value || undefined, page: undefined }, true),
   )
+  const groups = useListGroupsGroupsGet().data ?? []
+  const groupLabels: Record<string, string> = {
+    all: 'Grupo: todos',
+    ...Object.fromEntries(groups.map((g) => [String(g.id), groupLabel(g)])),
+  }
 
-  const teachersQuery = useListTeachersTeachersGet(
+  const studentsQuery = useListStudentsStudentsGet(
     {
       page,
       page_size: PAGE_SIZE,
       search: q || undefined,
       status: status === 'all' ? undefined : status,
+      group_id: group,
     },
     { query: { placeholderData: keepPreviousData } },
   )
-  const teachers = teachersQuery.data?.items ?? []
-  const total = teachersQuery.data?.total ?? 0
+  const students = studentsQuery.data?.items ?? []
+  const total = studentsQuery.data?.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
   useEffect(() => {
     if (
-      teachersQuery.data &&
-      !teachersQuery.isPlaceholderData &&
+      studentsQuery.data &&
+      !studentsQuery.isPlaceholderData &&
       page > pageCount
     ) {
       update({ page: pageCount === 1 ? undefined : pageCount }, true)
     }
   }, [
-    teachersQuery.data,
-    teachersQuery.isPlaceholderData,
+    studentsQuery.data,
+    studentsQuery.isPlaceholderData,
     page,
     pageCount,
     update,
   ])
-  const hasFilters = q !== '' || status !== 'all'
-  const [dialog, setDialog] = useState<'create' | TeacherOut | null>(null)
+  const hasFilters = q !== '' || status !== 'all' || group !== undefined
+  const [dialog, setDialog] = useState<'create' | StudentOut | null>(null)
   const [unsent, setUnsent] = useState<{
     id: number
     identifier: string
@@ -110,65 +109,52 @@ export function TeachersPage() {
 
   const refresh = () =>
     queryClient.invalidateQueries({
-      queryKey: getListTeachersTeachersGetQueryKey(),
+      queryKey: getListStudentsStudentsGetQueryKey(),
     })
-  const onError = () => {
-    toast.error('No se pudo completar la acción. Inténtalo de nuevo.')
-    refresh()
-  }
 
-  const deactivate = useDeactivateTeacherTeachersTeacherIdDeactivatePost({
+  const resend = useResendInvitationStudentsStudentIdInvitationPost({
     mutation: {
-      onSuccess: (teacher) => {
-        toast.success(`Cuenta de ${teacher.identifier} desactivada.`)
+      onError: () => {
+        toast.error('No se pudo completar la acción. Inténtalo de nuevo.')
         refresh()
       },
-      onError,
     },
   })
-  const reactivate = useReactivateTeacherTeachersTeacherIdReactivatePost({
-    mutation: {
-      onSuccess: (teacher) => {
-        toast.success(`Cuenta de ${teacher.identifier} reactivada.`)
-        refresh()
-      },
-      onError,
-    },
-  })
-  const resend = useResendInvitationTeachersTeacherIdInvitationPost({
-    mutation: { onError },
-  })
-  const busy = deactivate.isPending || reactivate.isPending || resend.isPending
 
   const handleSaved = (
-    { teacher, invitation_sent }: TeacherSaved,
+    { student, invitation_sent }: StudentRegistered,
     created: boolean,
   ) => {
     setDialog(null)
     refresh()
     if (invitation_sent === false) {
-      setUnsent({ id: teacher.id, identifier: teacher.identifier, created })
+      setUnsent({ id: student.id, identifier: student.identifier, created })
     } else if (created) {
-      toast.success(`Cuenta creada. Invitación enviada a ${teacher.email}.`)
+      toast.success(`Cuenta creada. Invitación enviada a ${student.email}.`)
     } else {
       toast.success(
         invitation_sent
-          ? `Cambios guardados. Invitación enviada a ${teacher.email}.`
+          ? `Cambios guardados. Invitación enviada a ${student.email}.`
           : 'Cambios guardados.',
       )
     }
   }
 
-  const handleResend = (teacher: Pick<TeacherOut, 'id' | 'identifier'>) =>
+  const handleResend = (student: Pick<StudentOut, 'id' | 'identifier'>) => {
+    setDialog(null)
     resend.mutate(
-      { teacherId: teacher.id },
+      { studentId: student.id },
       {
         onSuccess: ({ invitation_sent }) => {
           if (invitation_sent) {
             setUnsent(null)
-            toast.success(`Invitación reenviada a ${teacher.identifier}.`)
+            toast.success(`Invitación reenviada a ${student.identifier}.`)
           } else {
-            setUnsent({ ...teacher, created: false })
+            setUnsent({
+              id: student.id,
+              identifier: student.identifier,
+              created: false,
+            })
           }
         },
         onError: (error) => {
@@ -176,20 +162,25 @@ export function TeachersPage() {
         },
       },
     )
-
-  const handleDeactivateFromDialog = (teacher: TeacherOut) => {
-    setDialog(null)
-    deactivate.mutate({ teacherId: teacher.id })
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-title font-bold">Gestión de profesores</h1>
-        <Button onClick={() => setDialog('create')}>
-          <UserPlus /> Dar de alta profesor
-        </Button>
-      </div>
+      <RosterHeader
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              render={<Link to="/teacher/students/import" />}
+            >
+              <FileUp /> Importar CSV
+            </Button>
+            <Button onClick={() => setDialog('create')}>
+              <UserPlus /> Registrar alumno
+            </Button>
+          </>
+        }
+      />
 
       {unsent && (
         <Alert className="flex items-center gap-3 border-warning-border bg-warning-soft text-warning-text">
@@ -202,7 +193,7 @@ export function TeachersPage() {
           <Button
             variant="secondary"
             className="h-7 px-2.5"
-            disabled={busy}
+            disabled={resend.isPending}
             onClick={() => handleResend(unsent)}
           >
             <Send /> Reenviar invitación
@@ -226,13 +217,37 @@ export function TeachersPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar por nombre, identificador o correo"
-            aria-label="Buscar profesor"
+            aria-label="Buscar alumno"
             className="pl-9"
           />
         </div>
         <Select
+          value={group === undefined ? 'all' : String(group)}
+          items={groupLabels}
+          onValueChange={(value) =>
+            update({
+              group: value === 'all' ? undefined : Number(value),
+              page: undefined,
+            })
+          }
+        >
+          <SelectTrigger
+            aria-label="Filtrar por grupo"
+            className="h-[39px] w-[220px] bg-card"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(groupLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
           value={status}
-          items={filterLabels}
+          items={statusFilterLabels}
           onValueChange={(value) =>
             update({
               status: value === 'all' ? undefined : (value as AccountStatus),
@@ -247,7 +262,7 @@ export function TeachersPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {Object.entries(filterLabels).map(([value, label]) => (
+            {Object.entries(statusFilterLabels).map(([value, label]) => (
               <SelectItem key={value} value={value}>
                 {label}
               </SelectItem>
@@ -256,15 +271,15 @@ export function TeachersPage() {
         </Select>
       </div>
 
-      {teachersQuery.isError ? (
+      {studentsQuery.isError ? (
         <Alert variant="destructive" className="bg-destructive-soft">
           <CircleAlert />
           <AlertDescription className="flex items-center justify-between gap-3 text-current">
-            No se pudo cargar el listado de profesores.
+            No se pudo cargar el listado de alumnos.
             <Button
               variant="secondary"
               className="h-7 px-2.5"
-              onClick={() => teachersQuery.refetch()}
+              onClick={() => studentsQuery.refetch()}
             >
               Reintentar
             </Button>
@@ -272,20 +287,20 @@ export function TeachersPage() {
         </Alert>
       ) : (
         <div
-          aria-busy={teachersQuery.isPlaceholderData}
+          aria-busy={studentsQuery.isPlaceholderData}
           className="transition-opacity aria-busy:opacity-60"
         >
-          {teachersQuery.isPending ? (
+          {studentsQuery.isPending ? (
             <div
               className="flex flex-col gap-4 p-5"
               role="status"
-              aria-label="Cargando profesores"
+              aria-label="Cargando alumnos"
             >
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
               <Skeleton className="h-10" />
             </div>
-          ) : teachers.length === 0 ? (
+          ) : students.length === 0 ? (
             <Empty className="py-12">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
@@ -293,24 +308,22 @@ export function TeachersPage() {
                 </EmptyMedia>
                 <EmptyTitle>
                   {hasFilters
-                    ? 'Ningún profesor coincide con la búsqueda'
-                    : 'Todavía no hay profesores'}
+                    ? 'Ningún alumno coincide con la búsqueda'
+                    : 'Todavía no has registrado alumnos'}
                 </EmptyTitle>
                 <EmptyDescription>
                   {hasFilters
-                    ? 'Prueba con otro nombre, identificador o correo, o cambia el filtro de estado.'
-                    : 'Da de alta al primero para que pueda registrar alumnos y crear actividades.'}
+                    ? 'Prueba con otro nombre, identificador o correo, o cambia los filtros.'
+                    : 'Registra a tu primer alumno o importa un archivo CSV con varios.'}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
             <>
-              <TeachersTable
-                teachers={teachers}
-                busy={busy}
+              <StudentsTable
+                students={students}
+                busy={resend.isPending}
                 onEdit={setDialog}
-                onDeactivate={(t) => deactivate.mutate({ teacherId: t.id })}
-                onReactivate={(t) => reactivate.mutate({ teacherId: t.id })}
                 onResend={handleResend}
               />
               <TablePagination
@@ -327,12 +340,12 @@ export function TeachersPage() {
       )}
 
       {dialog && (
-        <TeacherDialog
+        <StudentDialog
           key={dialog === 'create' ? 'create' : dialog.id}
-          teacher={dialog === 'create' ? undefined : dialog}
+          student={dialog === 'create' ? undefined : dialog}
           onClose={() => setDialog(null)}
           onSaved={handleSaved}
-          onDeactivate={handleDeactivateFromDialog}
+          onResend={handleResend}
         />
       )}
     </div>

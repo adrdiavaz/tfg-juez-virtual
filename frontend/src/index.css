@@ -2,15 +2,9 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-/*
- * Esquema «Académico» (DD-11). Fuente: Penpot «Juez Virtual» → sets de tokens
- * academico/claro y academico/oscuro. El modo oscuro sigue prefers-color-scheme
- * (la variante `dark:` de Tailwind v4 usa esa misma media query).
- */
 :root {
   color-scheme: light dark;
 
-  /* Nombres de shadcn */
   --background: #f7f8fa;
   --foreground: #1b2430;
   --card: #ffffff;
@@ -23,7 +17,7 @@
   --secondary-foreground: #1b2430;
   --muted: #eef1f5;
   --muted-foreground: #5b6675;
-  --accent: #e6eef8; /* en shadcn: fondo hover/seleccionado = primary-soft */
+  --accent: #e6eef8;
   --accent-foreground: #1d4e89;
   --destructive: #a51d24;
   --border: #dde2e9;
@@ -38,14 +32,13 @@
   --sidebar-border: #dde2e9;
   --sidebar-ring: #1d4e89;
 
-  /* Propios del sistema de diseño */
   --primary-hover: #163d6b;
   --primary-soft: #e6eef8;
   --placeholder: #8a94a3;
   --destructive-soft: #fbe5e5;
   --success: #146c2e;
   --success-soft: #e3f4e8;
-  --warning: #9a6700; /* acento ámbar */
+  --warning: #9a6700;
   --warning-soft: #fdf3d9;
   --warning-text: #7a5200;
   --warning-strong: #5c3e00;
@@ -59,7 +52,6 @@
   --overlay: #0f1620;
   --brand-panel-foreground: #c9d8ec;
 
-  /* Veredictos y estados de evaluación (siempre con icono y texto) */
   --verdict-ok-bg: #e3f4e8;
   --verdict-ok-fg: #146c2e;
   --verdict-wa-bg: #fbe5e5;
@@ -146,19 +138,18 @@
   }
 }
 
-/* inline: las utilidades (bg-primary, text-warning…) leen la variable y cambian con el modo */
 @theme inline {
   --font-sans:
     'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
 
-  --text-title: 2rem; /* Título 32/700 */
+  --text-title: 2rem;
   --text-title--line-height: 1.25;
 
-  --radius-sm: 4px; /* etiquetas y celdas de caso */
-  --radius-md: 6px; /* controles */
-  --radius-lg: 8px; /* avisos */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
   --radius-xl: 14px;
 
   --color-background: var(--background);

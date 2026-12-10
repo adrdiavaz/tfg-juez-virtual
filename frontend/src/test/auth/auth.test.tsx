@@ -14,12 +14,12 @@ import {
 } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UserPublic } from '@/api/generated/model'
-import { routeTree } from '../routeTree.gen'
+import { routeTree } from '@/routeTree.gen'
 import {
   queryClient as appQueryClient,
   redirectOnUnauthorized,
   router as appRouter,
-} from '../router'
+} from '@/router'
 
 const student: UserPublic = {
   id: 1,

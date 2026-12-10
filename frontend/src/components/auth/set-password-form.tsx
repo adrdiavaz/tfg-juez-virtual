@@ -1,8 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlert, Lock, Mail } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
-import { authCardClass } from '@/components/auth/auth-card'
+import { authCardClass } from '@/constants/auth'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,16 +12,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { passwordSchema } from '@/lib/auth'
-
-const schema = z
-  .object({ password: passwordSchema, confirm: z.string() })
-  .refine((v) => v.password === v.confirm, {
-    path: ['confirm'],
-    message: 'Las contraseñas no coinciden.',
-  })
-
-type Values = z.infer<typeof schema>
+import { setPasswordSchema, type SetPasswordValues } from '@/types/auth'
 
 type Props = {
   title: string
@@ -47,7 +37,7 @@ export function SetPasswordForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Values>({ resolver: zodResolver(schema) })
+  } = useForm<SetPasswordValues>({ resolver: zodResolver(setPasswordSchema) })
 
   return (
     <form

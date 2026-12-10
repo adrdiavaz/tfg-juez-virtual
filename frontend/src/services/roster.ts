@@ -8,6 +8,3 @@ export const refreshRoster = (queryClient: QueryClient) =>
         key.startsWith('/students') ||
         key.startsWith('/subjects')),
   })
-
-export const groupLabel = (group: { name: string; subject_name: string }) =>
-  `${group.subject_name} · ${group.name}`

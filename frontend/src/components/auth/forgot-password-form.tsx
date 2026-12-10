@@ -2,9 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, CircleAlert, CircleCheck, Mail, Send } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { useRequestPasswordResetAuthPasswordResetPost } from '@/api/generated/auth/auth'
-import { authCardClass } from '@/components/auth/auth-card'
+import { authCardClass } from '@/constants/auth'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,16 +13,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-
-const schema = z.object({
-  credential: z
-    .string()
-    .trim()
-    .min(1, 'Introduce tu identificador o tu correo')
-    .max(255),
-})
-
-type Values = z.infer<typeof schema>
+import { forgotPasswordSchema, type ForgotPasswordValues } from '@/types/auth'
 
 export function ForgotPasswordForm() {
   const reset = useRequestPasswordResetAuthPasswordResetPost()
@@ -31,7 +21,9 @@ export function ForgotPasswordForm() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Values>({ resolver: zodResolver(schema) })
+  } = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+  })
 
   return (
     <form

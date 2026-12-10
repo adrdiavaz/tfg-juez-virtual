@@ -30,12 +30,10 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
-import { refreshRoster } from '@/lib/groups'
+import { refreshRoster } from '@/services/roster'
+import { countLabel } from '@/utils/labels'
 
-const countLabel = (count: number, one: string, many: string) =>
-  `${count} ${count === 1 ? one : many}`
-
-export function SubjectsPage() {
+export function SubjectsView() {
   const queryClient = useQueryClient()
   const query = useListSubjectsSubjectsGet()
   const subjects = query.data ?? []

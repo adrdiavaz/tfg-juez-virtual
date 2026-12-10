@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import type { GroupOut } from '@/api/generated/model'
 import { useCreateGroupGroupsPost } from '@/api/generated/groups/groups'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -17,17 +16,8 @@ import {
 } from '@/components/ui/dialog'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { apiErrorCode } from '@/lib/accounts'
-
-const schema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Introduce el nombre del grupo.')
-    .max(100, 'El nombre no puede superar los 100 caracteres.'),
-})
-
-type Values = z.infer<typeof schema>
+import { apiErrorCode } from '@/api/errors'
+import { groupSchema, type GroupValues } from '@/types/groups'
 
 type Props = {
   subject: { id: number; name: string }
@@ -43,12 +33,12 @@ export function GroupDialog({ subject, onClose, onCreated }: Props) {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<Values>({
-    resolver: zodResolver(schema),
+  } = useForm<GroupValues>({
+    resolver: zodResolver(groupSchema),
     defaultValues: { name: '' },
   })
 
-  const onSubmit = (data: Values) => {
+  const onSubmit = (data: GroupValues) => {
     setFailed(false)
     create.mutate(
       { data: { ...data, subject_id: subject.id } },

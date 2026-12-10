@@ -1,0 +1,9 @@
+export type NavItem = {
+  to:
+    | '/student'
+    | '/teacher'
+    | '/admin/teachers'
+    | '/teacher/students'
+    | '/teacher/subjects'
+  label: string
+}

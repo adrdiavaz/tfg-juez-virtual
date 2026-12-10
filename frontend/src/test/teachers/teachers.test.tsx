@@ -14,7 +14,7 @@ import {
 } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TeacherOut } from '@/api/generated/model'
-import { routeTree } from '../routeTree.gen'
+import { routeTree } from '@/routeTree.gen'
 
 const admin = {
   id: 100,
@@ -279,7 +279,7 @@ describe('gestión de profesores', () => {
       await user.click(await screen.findByRole('button', { name: /Siguiente/ }))
       await screen.findByText('Mostrando 21–25 de 25')
 
-      teachers = teachers.slice(0, 20) // otro administrador los da de baja
+      teachers = teachers.slice(0, 20)
       window.dispatchEvent(new Event('visibilitychange'))
 
       expect(await screen.findByText('Mostrando 11–20 de 20')).toBeVisible()

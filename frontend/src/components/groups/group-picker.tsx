@@ -11,7 +11,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/components/ui/combobox'
-import { groupLabel } from '@/lib/groups'
+import { groupLabel } from '@/utils/labels'
 
 type Props = {
   id: string

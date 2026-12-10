@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { getRouteApi, Link } from '@tanstack/react-router'
 import { useListSubjectsSubjectsGet } from '@/api/generated/subjects/subjects'
 import { LoadError } from '@/components/shared/load-error'
 import { SubjectGroups } from '@/components/subjects/subject-groups'
@@ -14,13 +14,14 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-type Props = {
-  subjectId: number
-  groupId: number | undefined
-  onSelectGroup: (groupId: number) => void
-}
+const route = getRouteApi('/_app/teacher/subjects/$subjectId')
 
-export function SubjectPage({ subjectId, groupId, onSelectGroup }: Props) {
+export function SubjectView() {
+  const subjectId = Number(route.useParams().subjectId)
+  const { group: groupId } = route.useSearch()
+  const navigate = route.useNavigate()
+  const onSelectGroup = (id: number) =>
+    navigate({ search: { group: id }, replace: true })
   const query = useListSubjectsSubjectsGet()
   const subject = query.data?.find((s) => s.id === subjectId)
 

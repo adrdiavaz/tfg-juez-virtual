@@ -4,7 +4,6 @@ import { CircleAlert, Info, Mail, Plus, Send, User } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import {
   useListGroupsGroupsGet,
   useRemoveMemberGroupsGroupIdMembersStudentIdDelete,
@@ -34,24 +33,12 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { apiErrorCode, fullName, statusUi } from '@/lib/accounts'
-import { groupLabel, refreshRoster } from '@/lib/groups'
-
-const schema = z.object({
-  first_name: z.string().trim().min(1, 'Introduce el nombre.').max(255),
-  last_name: z.string().trim().min(1, 'Introduce los apellidos.').max(255),
-  identifier: z
-    .string()
-    .trim()
-    .min(1, 'Introduce el identificador o el nombre de usuario.')
-    .max(255),
-  email: z
-    .string()
-    .trim()
-    .pipe(z.email('Introduce un correo electrónico válido.')),
-})
-
-type Values = z.infer<typeof schema>
+import { apiErrorCode } from '@/api/errors'
+import { fullName } from '@/utils/accounts'
+import { statusUi } from '@/constants/accounts'
+import { groupLabel } from '@/utils/labels'
+import { refreshRoster } from '@/services/roster'
+import { accountSchema, type AccountValues } from '@/types/accounts'
 
 type Props = {
   student?: StudentOut
@@ -69,7 +56,7 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
   const removeMember = useRemoveMemberGroupsGroupIdMembersStudentIdDelete()
   const allGroups = useListGroupsGroupsGet().data ?? []
   const [groupIds, setGroupIds] = useState<number[]>([])
-  const [submitted, setSubmitted] = useState<Values | null>(null)
+  const [submitted, setSubmitted] = useState<AccountValues | null>(null)
   const [grouped, setGrouped] = useState(false)
   const [removed, setRemoved] = useState<number[]>([])
   const [marked, setMarked] = useState<number[]>([])
@@ -78,8 +65,8 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<Values>({
-    resolver: zodResolver(schema),
+  } = useForm<AccountValues>({
+    resolver: zodResolver(accountSchema),
     defaultValues: {
       first_name: student?.first_name ?? '',
       last_name: student?.last_name ?? '',
@@ -108,7 +95,7 @@ export function StudentDialog({ student, onClose, onSaved, onResend }: Props) {
     }
   }
 
-  const onSubmit = (data: Values) => {
+  const onSubmit = (data: AccountValues) => {
     setFailed(false)
     if (student) {
       update.mutate(

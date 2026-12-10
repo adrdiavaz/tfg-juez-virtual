@@ -1,11 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CircleAlert, Lock, Mail, Power, User } from 'lucide-react'
+import { Lock, User } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { useLoginAuthLoginPost } from '@/api/generated/auth/auth'
-import { authCardClass } from '@/components/auth/auth-card'
+import { authCardClass, homeByRole, loginAlertStyle } from '@/constants/auth'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,31 +14,9 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { homeByRole, loginError, meQueryOptions } from '@/lib/auth'
-import type { LoginErrorVariant } from '@/lib/auth'
-
-const schema = z.object({
-  credential: z
-    .string()
-    .trim()
-    .min(1, 'Introduce tu identificador, usuario o correo')
-    .max(255),
-  password: z.string().min(1, 'Introduce tu contraseña').max(128),
-})
-
-type Values = z.infer<typeof schema>
-
-const alertStyle = {
-  invalid: {
-    icon: CircleAlert,
-    className: 'border-destructive/30 bg-destructive-soft',
-  },
-  pending: {
-    icon: Mail,
-    className: 'border-primary/30 bg-primary-soft text-primary',
-  },
-  disabled: { icon: Power, className: 'bg-muted' },
-} satisfies Record<LoginErrorVariant, object>
+import { loginError } from '@/utils/auth'
+import { meQueryOptions } from '@/services/session'
+import { loginSchema, type LoginValues } from '@/types/auth'
 
 export function LoginForm() {
   const queryClient = useQueryClient()
@@ -49,12 +26,12 @@ export function LoginForm() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Values>({ resolver: zodResolver(schema) })
+  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) })
 
   const error = login.isError ? loginError(login.error) : null
-  const style = error && alertStyle[error.variant]
+  const style = error && loginAlertStyle[error.variant]
 
-  const onSubmit = (data: Values) =>
+  const onSubmit = (data: LoginValues) =>
     login.mutate(
       { data: { credential: data.credential, password: data.password } },
       {

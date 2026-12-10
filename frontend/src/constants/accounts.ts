@@ -1,6 +1,6 @@
-import { isAxiosError } from 'axios'
 import { Check, Mail, Power, type LucideIcon } from 'lucide-react'
 import type { AccountStatus } from '@/api/generated/model'
+import type { StatusFilter } from '@/types/shared'
 
 export const statusUi: Record<
   AccountStatus,
@@ -15,13 +15,9 @@ export const statusUi: Record<
   disabled: { label: 'Desactivada', variant: 'neutral', icon: Power },
 }
 
-type Named = { first_name: string; last_name: string }
-
-export const fullName = (account: Named) =>
-  `${account.first_name} ${account.last_name}`.trim()
-
-export const initials = (account: Named) =>
-  `${account.first_name[0] ?? ''}${account.last_name[0] ?? ''}`.toUpperCase()
-
-export const apiErrorCode = (error: unknown): string | undefined =>
-  isAxiosError(error) ? error.response?.data?.detail?.code : undefined
+export const statusFilterLabels: Record<StatusFilter, string> = {
+  all: 'Todos los estados',
+  active: statusUi.active.label,
+  pending: statusUi.pending.label,
+  disabled: statusUi.disabled.label,
+}

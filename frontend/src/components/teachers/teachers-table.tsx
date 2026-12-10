@@ -11,7 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { fullName, initials, statusUi } from '@/lib/accounts'
+import { fullName, initials } from '@/utils/accounts'
+import { statusUi } from '@/constants/accounts'
 
 type Props = {
   teachers: TeacherOut[]

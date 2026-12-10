@@ -18,8 +18,9 @@ import {
   ComboboxList,
 } from '@/components/ui/combobox'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { apiErrorCode, fullName } from '@/lib/accounts'
-import { refreshRoster } from '@/lib/groups'
+import { apiErrorCode } from '@/api/errors'
+import { fullName } from '@/utils/accounts'
+import { refreshRoster } from '@/services/roster'
 
 export function SubjectTeachers({ subject }: { subject: SubjectOut }) {
   const queryClient = useQueryClient()

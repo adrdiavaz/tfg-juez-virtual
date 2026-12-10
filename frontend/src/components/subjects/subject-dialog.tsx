@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import type { SubjectOut } from '@/api/generated/model'
 import {
   useCreateSubjectSubjectsPost,
@@ -20,17 +19,8 @@ import {
 } from '@/components/ui/dialog'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { apiErrorCode } from '@/lib/accounts'
-
-const schema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Introduce el nombre de la asignatura.')
-    .max(100, 'El nombre no puede superar los 100 caracteres.'),
-})
-
-type Values = z.infer<typeof schema>
+import { apiErrorCode } from '@/api/errors'
+import { subjectSchema, type SubjectValues } from '@/types/subjects'
 
 type Props = {
   subject?: SubjectOut
@@ -48,12 +38,12 @@ export function SubjectDialog({ subject, onClose, onCreated }: Props) {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<Values>({
-    resolver: zodResolver(schema),
+  } = useForm<SubjectValues>({
+    resolver: zodResolver(subjectSchema),
     defaultValues: { name: subject?.name ?? '' },
   })
 
-  const onSubmit = (data: Values) => {
+  const onSubmit = (data: SubjectValues) => {
     setFailed(false)
     const options = {
       onSuccess: onCreated,

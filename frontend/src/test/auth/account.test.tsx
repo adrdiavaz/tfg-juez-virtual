@@ -13,7 +13,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { routeTree } from '../routeTree.gen'
+import { routeTree } from '@/routeTree.gen'
 
 const invalidLink = () =>
   new AxiosError(

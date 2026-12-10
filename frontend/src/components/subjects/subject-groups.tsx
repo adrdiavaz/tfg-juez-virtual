@@ -32,18 +32,16 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
-import { fullName, initials } from '@/lib/accounts'
-import { refreshRoster } from '@/lib/groups'
+import { fullName, initials } from '@/utils/accounts'
+import { refreshRoster } from '@/services/roster'
 import { cn } from '@/lib/utils'
+import { studentsLabel } from '@/utils/labels'
 
 type Props = {
   subject: SubjectOut
   groupId: number | undefined
   onSelect: (groupId: number) => void
 }
-
-const studentsLabel = (count: number) =>
-  `${count} ${count === 1 ? 'estudiante' : 'estudiantes'}`
 
 export function SubjectGroups({ subject, groupId, onSelect }: Props) {
   const queryClient = useQueryClient()

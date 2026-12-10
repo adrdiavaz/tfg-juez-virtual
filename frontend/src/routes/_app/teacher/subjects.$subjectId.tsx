@@ -1,23 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { z } from 'zod'
-import { SubjectPage } from '@/components/subjects/subject-page'
+import { subjectSearchSchema } from '@/types/subjects'
+import { SubjectView } from '@/views/subjects/subject-view'
 
 export const Route = createFileRoute('/_app/teacher/subjects/$subjectId')({
-  validateSearch: z.object({
-    group: z.number().int().optional().catch(undefined),
-  }),
-  component: SubjectRoute,
+  validateSearch: subjectSearchSchema,
+  component: SubjectView,
 })
-
-function SubjectRoute() {
-  const { subjectId } = Route.useParams()
-  const { group } = Route.useSearch()
-  const navigate = Route.useNavigate()
-  return (
-    <SubjectPage
-      subjectId={Number(subjectId)}
-      groupId={group}
-      onSelectGroup={(id) => navigate({ search: { group: id }, replace: true })}
-    />
-  )
-}

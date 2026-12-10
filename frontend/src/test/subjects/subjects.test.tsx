@@ -14,7 +14,7 @@ import {
 } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AccountOut } from '@/api/generated/model'
-import { routeTree } from '../routeTree.gen'
+import { routeTree } from '@/routeTree.gen'
 
 const teacher = {
   id: 100,
