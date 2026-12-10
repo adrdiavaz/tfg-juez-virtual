@@ -133,20 +133,21 @@ vi.mock('@/api/client', () => ({
   },
 }))
 
-function renderPage() {
+function renderPage(path = '/admin/teachers') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   const router = createRouter({
     routeTree,
     context: { queryClient },
-    history: createMemoryHistory({ initialEntries: ['/admin/teachers'] }),
+    history: createMemoryHistory({ initialEntries: [path] }),
   })
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
+  return router
 }
 
 const posted = (url: string) => requests.find((r) => r.url === url)
@@ -213,6 +214,31 @@ describe('gestión de profesores', () => {
   describe('paginación', () => {
     beforeEach(() => {
       teachers = many(25)
+    })
+
+    it('guarda la página en la URL y la recupera al recargar', async () => {
+      const user = userEvent.setup()
+      const router = renderPage()
+
+      await user.click(await screen.findByRole('button', { name: /Siguiente/ }))
+      await waitFor(() =>
+        expect(router.state.location.search).toEqual({ page: 2 }),
+      )
+      await user.click(screen.getByRole('button', { name: /Anterior/ }))
+      await waitFor(() => expect(router.state.location.search).toEqual({}))
+    })
+
+    it('abre directamente la página indicada en la URL', async () => {
+      renderPage('/admin/teachers?page=3')
+
+      expect(await screen.findByText('Mostrando 21–25 de 25')).toBeVisible()
+    })
+
+    it('vuelve a la última página si la de la URL no existe', async () => {
+      const router = renderPage('/admin/teachers?page=9')
+
+      expect(await screen.findByText('Mostrando 21–25 de 25')).toBeVisible()
+      expect(router.state.location.search).toEqual({ page: 3 })
     })
 
     it('muestra la primera página y navega entre páginas', async () => {

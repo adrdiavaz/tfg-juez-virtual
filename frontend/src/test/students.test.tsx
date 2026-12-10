@@ -32,6 +32,9 @@ const fixtures = (): StudentOut[] => [
     first_name: 'Ana',
     last_name: 'Pérez',
     status: 'active',
+    groups: [
+      { id: 1, name: 'grupoA', subject_id: 1, subject_name: 'Algoritmia' },
+    ],
   },
   {
     id: 2,
@@ -73,14 +76,16 @@ vi.mock('@/api/client', () => ({
     })
     if (config.url === '/auth/me') return teacher
     if (config.url === '/students' && method === 'get') {
-      const { page = 1, page_size = 10, search } = config.params ?? {}
-      const found = students.filter(
-        (s) =>
-          !search ||
-          `${s.first_name} ${s.last_name} ${s.identifier} ${s.email}`
-            .toLowerCase()
-            .includes(search.toLowerCase()),
-      )
+      const { page = 1, page_size = 10, search, group_id } = config.params ?? {}
+      const found = students
+        .filter((s) => !group_id || s.groups?.some((g) => g.id === group_id))
+        .filter(
+          (s) =>
+            !search ||
+            `${s.first_name} ${s.last_name} ${s.identifier} ${s.email}`
+              .toLowerCase()
+              .includes(search.toLowerCase()),
+        )
       return {
         items: found.slice((page - 1) * page_size, page * page_size),
         total: found.length,
@@ -101,6 +106,20 @@ vi.mock('@/api/client', () => ({
       const student: StudentOut = { ...config.data, id: 9, status: 'pending' }
       students.push(student)
       return { student, invitation_sent: invitationSent, existing: false }
+    }
+    if (config.url === '/groups')
+      return [
+        {
+          id: 1,
+          name: 'grupoA',
+          subject_id: 1,
+          subject_name: 'Algoritmia',
+          member_count: 1,
+        },
+      ]
+    if (config.url === '/groups/1/members/1') {
+      students[0].groups = []
+      return undefined
     }
     if (config.url === '/students/import') {
       const file = config.data.get('file') as File
@@ -148,6 +167,7 @@ function renderPage(path = '/teacher/students') {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
+  return router
 }
 
 const posted = (url: string) => requests.find((r) => r.url === url)
@@ -159,6 +179,54 @@ beforeEach(() => {
 })
 
 describe('gestión de alumnos', () => {
+  it('lee la página y los filtros de la URL, así que sobreviven a recargar', async () => {
+    renderPage('/teacher/students?page=1&q=ana&status=active&group=1')
+
+    expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
+    expect(screen.getByLabelText('Buscar alumno')).toHaveValue('ana')
+    expect(
+      requests.some(
+        (r) =>
+          r.url === '/students' &&
+          r.params?.search === 'ana' &&
+          r.params?.status === 'active' &&
+          r.params?.group_id === 1,
+      ),
+    ).toBe(true)
+  })
+
+  it('escribe la búsqueda y los filtros en la URL y los quita al limpiarlos', async () => {
+    const user = userEvent.setup()
+    const router = renderPage()
+
+    await user.type(await screen.findByLabelText('Buscar alumno'), 'ana')
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ q: 'ana' }),
+    )
+    await user.click(screen.getByLabelText('Filtrar por estado'))
+    await user.click(await screen.findByRole('option', { name: 'Activa' }))
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        q: 'ana',
+        status: 'active',
+      }),
+    )
+
+    await user.clear(screen.getByLabelText('Buscar alumno'))
+    await user.click(screen.getByLabelText('Filtrar por estado'))
+    await user.click(
+      await screen.findByRole('option', { name: 'Todos los estados' }),
+    )
+
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+  })
+
+  it('ignora parámetros inválidos en la URL', async () => {
+    renderPage('/teacher/students?page=-3&status=raro&group=x')
+
+    expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
+  })
+
   it('lista a los alumnos y ofrece reenviar la invitación solo a los pendientes', async () => {
     const user = userEvent.setup()
     renderPage()
@@ -180,6 +248,50 @@ describe('gestión de alumnos', () => {
       'Editar',
       'Reenviar invitación',
     ])
+  })
+
+  it('muestra los grupos de cada alumno y filtra por grupo', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    expect(await screen.findByText('Algoritmia · grupoA')).toBeVisible()
+    await user.click(screen.getByLabelText('Filtrar por grupo'))
+    await user.click(
+      await screen.findByRole('option', { name: 'Algoritmia · grupoA' }),
+    )
+
+    await waitFor(() =>
+      expect(screen.queryByText('Luis Gómez')).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText('Ana Pérez')).toBeVisible()
+    expect(
+      requests.some((r) => r.url === '/students' && r.params?.group_id === 1),
+    ).toBe(true)
+  })
+
+  it('retira al alumno de un grupo al editarlo sin guardar sus datos', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Acciones de Ana Pérez' }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Editar' }))
+    await user.click(
+      await screen.findByRole('checkbox', { name: 'Algoritmia · grupoA' }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Retirar de Algoritmia · grupoA' }),
+    )
+
+    expect(
+      await screen.findByText('Alumno retirado de los grupos seleccionados.'),
+    ).toBeVisible()
+    expect(posted('/groups/1/members/1')?.method).toBe('delete')
+    expect(posted('/students/1')).toBeUndefined()
+    expect(
+      screen.queryByRole('checkbox', { name: 'Algoritmia · grupoA' }),
+    ).toBeNull()
   })
 
   it('busca en el servidor', async () => {
@@ -229,7 +341,11 @@ describe('gestión de alumnos', () => {
   })
 
   describe('registro', () => {
-    async function fill(identifier: string, email = 'eva@ejemplo.es') {
+    async function fill(
+      identifier: string,
+      email = 'eva@ejemplo.es',
+      group?: string,
+    ) {
       const user = userEvent.setup()
       await user.click(
         await screen.findByRole('button', { name: 'Registrar alumno' }),
@@ -241,6 +357,13 @@ describe('gestión de alumnos', () => {
         identifier,
       )
       await user.type(screen.getByLabelText('Correo electrónico'), email)
+      if (group) {
+        await user.click(
+          screen.getByLabelText('Añadir a mis grupos (opcional)'),
+        )
+        await user.click(await screen.findByRole('option', { name: group }))
+        await user.tab()
+      }
       await user.click(
         screen.getByRole('button', { name: 'Registrar y enviar invitación' }),
       )
@@ -298,6 +421,43 @@ describe('gestión de alumnos', () => {
         await screen.findByText('Este alumno ya tiene cuenta'),
       ).toBeVisible()
       expect(screen.getByText('alu1 · ana@ejemplo.es')).toBeVisible()
+    })
+
+    it('añade al alumno a los grupos elegidos', async () => {
+      renderPage()
+      await fill('alu9', 'eva@ejemplo.es', 'Algoritmia · grupoA')
+
+      expect(await screen.findByText('Eva Sanz')).toBeVisible()
+      const registration = requests.find(
+        (r) => r.url === '/students' && r.method === 'post',
+      )!
+      expect((registration.data as { group_ids: number[] }).group_ids).toEqual([
+        1,
+      ])
+    })
+
+    it('añade una cuenta existente a los grupos que se elijan después', async () => {
+      const user = userEvent.setup()
+      renderPage()
+      await fill('alu1', 'ana@ejemplo.es')
+      await screen.findByText('Este alumno ya tiene cuenta')
+
+      await user.click(screen.getByLabelText('Añadir a mis grupos'))
+      await user.click(
+        await screen.findByRole('option', { name: 'Algoritmia · grupoA' }),
+      )
+      await user.tab()
+      await user.click(
+        screen.getByRole('button', { name: 'Añadir a Algoritmia · grupoA' }),
+      )
+
+      expect(
+        await screen.findByText('Se ha añadido a Algoritmia · grupoA.'),
+      ).toBeVisible()
+      const calls = requests.filter(
+        (r) => r.url === '/students' && r.method === 'post',
+      )
+      expect((calls[1].data as { group_ids: number[] }).group_ids).toEqual([1])
     })
 
     it('señala el campo ocupado por otra cuenta', async () => {
