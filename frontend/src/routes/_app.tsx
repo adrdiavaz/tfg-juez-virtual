@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { AppShell } from '@/components/layout/app-shell'
-import { getSession } from '@/lib/auth'
+import { getSession } from '@/services/session'
 
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context }) => {

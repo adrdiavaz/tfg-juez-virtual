@@ -10,11 +10,14 @@ from app.db.database import DATABASE_URL, get_session
 from app.integrations.email.sender import get_email_sender
 from app.main import app
 from app.modules.auth.security import hash_password
+from app.modules.subject.models import Subject, SubjectTeacher
 from app.modules.user.models import AccountStatus, Role, User
 
 PASSWORD = "correct-horse"
 
 MakeUser = Callable[..., Awaitable[User]]
+MakeOwnStudent = Callable[..., Awaitable[User]]
+MakeSubject = Callable[..., Awaitable[Subject]]
 
 
 @pytest.fixture
@@ -86,3 +89,43 @@ def make_user(db: AsyncSession) -> MakeUser:
         return user
 
     return factory
+
+
+async def login(client: AsyncClient, user: User) -> None:
+    await client.post("/auth/login", json={"credential": user.username, "password": PASSWORD})
+
+
+@pytest.fixture
+async def teacher(client: AsyncClient, make_user: MakeUser) -> User:
+    user = await make_user(role=Role.TEACHER)
+    await login(client, user)
+    return user
+
+
+@pytest.fixture
+def own_student(teacher: User, make_user: MakeUser) -> MakeOwnStudent:
+    async def factory(status: AccountStatus = AccountStatus.ACTIVE) -> User:
+        password = None if status is AccountStatus.PENDING else PASSWORD
+        student = await make_user(role=Role.STUDENT, status=status, password=password)
+        student.registered_by_id = teacher.id
+        return student
+
+    return factory
+
+
+@pytest.fixture
+def make_subject(db: AsyncSession) -> MakeSubject:
+    async def factory(*teachers: User) -> Subject:
+        subject = Subject(name=f"asignatura-{uuid.uuid4().hex[:8]}")
+        db.add(subject)
+        await db.flush()
+        db.add_all(SubjectTeacher(subject_id=subject.id, teacher_id=t.id) for t in teachers)
+        await db.flush()
+        return subject
+
+    return factory
+
+
+@pytest.fixture
+async def subject(teacher: User, make_subject: MakeSubject) -> Subject:
+    return await make_subject(teacher)

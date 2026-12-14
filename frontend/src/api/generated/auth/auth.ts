@@ -109,9 +109,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LoginAuthLoginPostMutationError = HTTPValidationError
     export type LoginAuthLoginPostMutationVariables = {data: LoginRequest}
 
-    /**
- * @summary Login
- */
+    /** @summary Login */
 export const useLoginAuthLoginPost = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginAuthLoginPost>>, TError,LoginAuthLoginPostMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -174,9 +172,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LogoutAuthLogoutPostMutationError = HTTPValidationError
 
 
-    /**
- * @summary Logout
- */
+    /** @summary Logout */
 export const useLogoutAuthLogoutPost = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutAuthLogoutPost>>, TError,void, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -234,6 +230,7 @@ export type MeAuthMeGetQueryResult = NonNullable<Awaited<ReturnType<typeof meAut
 export type MeAuthMeGetQueryError = HTTPValidationError
 
 
+/** @summary Me */
 export function useMeAuthMeGet<TData = Awaited<ReturnType<typeof meAuthMeGet>>, TError = HTTPValidationError>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof meAuthMeGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -244,6 +241,7 @@ export function useMeAuthMeGet<TData = Awaited<ReturnType<typeof meAuthMeGet>>, 
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Me */
 export function useMeAuthMeGet<TData = Awaited<ReturnType<typeof meAuthMeGet>>, TError = HTTPValidationError>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meAuthMeGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -254,14 +252,12 @@ export function useMeAuthMeGet<TData = Awaited<ReturnType<typeof meAuthMeGet>>, 
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Me */
 export function useMeAuthMeGet<TData = Awaited<ReturnType<typeof meAuthMeGet>>, TError = HTTPValidationError>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meAuthMeGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Me
- */
-
+/** @summary Me */
 export function useMeAuthMeGet<TData = Awaited<ReturnType<typeof meAuthMeGet>>, TError = HTTPValidationError>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meAuthMeGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -327,6 +323,7 @@ export type ActivationInfoAuthActivationGetQueryResult = NonNullable<Awaited<Ret
 export type ActivationInfoAuthActivationGetQueryError = HTTPValidationError
 
 
+/** @summary Activation Info */
 export function useActivationInfoAuthActivationGet<TData = Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError = HTTPValidationError>(
  params: ActivationInfoAuthActivationGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -337,6 +334,7 @@ export function useActivationInfoAuthActivationGet<TData = Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Activation Info */
 export function useActivationInfoAuthActivationGet<TData = Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError = HTTPValidationError>(
  params: ActivationInfoAuthActivationGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -347,14 +345,12 @@ export function useActivationInfoAuthActivationGet<TData = Awaited<ReturnType<ty
       >, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Activation Info */
 export function useActivationInfoAuthActivationGet<TData = Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError = HTTPValidationError>(
  params: ActivationInfoAuthActivationGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Activation Info
- */
-
+/** @summary Activation Info */
 export function useActivationInfoAuthActivationGet<TData = Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError = HTTPValidationError>(
  params: ActivationInfoAuthActivationGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activationInfoAuthActivationGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient
@@ -426,9 +422,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ActivateAuthActivationPostMutationError = HTTPValidationError
     export type ActivateAuthActivationPostMutationVariables = {data: NewPassword}
 
-    /**
- * @summary Activate
- */
+    /** @summary Activate */
 export const useActivateAuthActivationPost = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateAuthActivationPost>>, TError,ActivateAuthActivationPostMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -493,9 +487,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RequestPasswordResetAuthPasswordResetPostMutationError = HTTPValidationError
     export type RequestPasswordResetAuthPasswordResetPostMutationVariables = {data: PasswordResetRequest}
 
-    /**
- * @summary Request Password Reset
- */
+    /** @summary Request Password Reset */
 export const useRequestPasswordResetAuthPasswordResetPost = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestPasswordResetAuthPasswordResetPost>>, TError,RequestPasswordResetAuthPasswordResetPostMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -560,9 +552,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmPasswordResetAuthPasswordResetConfirmPostMutationError = HTTPValidationError
     export type ConfirmPasswordResetAuthPasswordResetConfirmPostMutationVariables = {data: NewPassword}
 
-    /**
- * @summary Confirm Password Reset
- */
+    /** @summary Confirm Password Reset */
 export const useConfirmPasswordResetAuthPasswordResetConfirmPost = <TError = HTTPValidationError,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPasswordResetAuthPasswordResetConfirmPost>>, TError,ConfirmPasswordResetAuthPasswordResetConfirmPostMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
  , queryClient?: QueryClient): UseMutationResult<

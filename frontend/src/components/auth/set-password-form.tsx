@@ -1,35 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlert, Lock, Mail } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
-import { z } from 'zod'
-import { authCardClass } from '@/components/auth/auth-card'
+import { authCardClass } from '@/constants/auth'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { passwordSchema } from '@/lib/auth'
-
-const schema = z
-  .object({ password: passwordSchema, confirm: z.string() })
-  .refine((v) => v.password === v.confirm, {
-    path: ['confirm'],
-    message: 'Las contraseñas no coinciden.',
-  })
-
-type Values = z.infer<typeof schema>
+import { setPasswordSchema, type SetPasswordValues } from '@/types/auth'
 
 type Props = {
   title: string
-  description: string
   submitLabel: string
   passwordLabel?: string
-  badge?: ReactNode
   email?: string
   isPending: boolean
   isError: boolean
@@ -38,10 +26,8 @@ type Props = {
 
 export function SetPasswordForm({
   title,
-  description,
   submitLabel,
   passwordLabel = 'Contraseña',
-  badge,
   email,
   isPending,
   isError,
@@ -51,7 +37,7 @@ export function SetPasswordForm({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Values>({ resolver: zodResolver(schema) })
+  } = useForm<SetPasswordValues>({ resolver: zodResolver(setPasswordSchema) })
 
   return (
     <form
@@ -59,11 +45,7 @@ export function SetPasswordForm({
       noValidate
       className={authCardClass}
     >
-      <div className="flex flex-col gap-2">
-        {badge}
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
+      <h1 className="text-title font-bold">{title}</h1>
 
       {isError && (
         <Alert variant="destructive" className="bg-destructive-soft">
@@ -102,7 +84,13 @@ export function SetPasswordForm({
               {...register('password')}
             />
           </div>
-          <FieldError errors={[errors.password]} />
+          {errors.password ? (
+            <FieldError errors={[errors.password]} />
+          ) : (
+            <FieldDescription className="text-xs">
+              Al menos 8 caracteres.
+            </FieldDescription>
+          )}
         </Field>
         <Field data-invalid={!!errors.confirm}>
           <FieldLabel htmlFor="confirm">Repite la contraseña</FieldLabel>

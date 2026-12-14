@@ -2,8 +2,6 @@ import * as React from 'react'
 import { Input as InputPrimitive } from '@base-ui/react/input'
 import { cn } from '@/lib/utils'
 
-// «Campo de texto» en Penpot: Normal, Foco (borde primario de 2px), Error y Bloqueado.
-// El foco usa ring-1 sobre el borde de 1px para dar 2px sin desplazar el diseño.
 function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
   return (
     <InputPrimitive
