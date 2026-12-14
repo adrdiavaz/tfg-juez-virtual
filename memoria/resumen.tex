@@ -1,29 +1,30 @@
+% !TEX root = proyect.tex
+
+\phantomsection
 \cdpchapter{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+\markboth{Resumen}{Resumen}
 
-El resumen del Trabajo fin de Grado consiste, como su propio nombre indica, es un resumen de la memoria en formato apropiado 
-para ser indexado en las bases de datos bibliotecarias. No debe ocupar m\'as de una carilla de texto
-y en ella hay que exponer en pocas palabras la finalidad y objetivos del trabajo, 
-as{\'\i} como las aportaciones realizadas. En general,
-no incluir\'a figuras, cuadros ni referencias bibliogr\'aficas.
+La corrección manual de prácticas y ejercicios de programación en titulaciones universitarias de ingeniería informática supone una elevada carga de trabajo para el profesorado, dificulta la homogeneidad de criterios entre docentes y retrasa la retroalimentación que necesita el estudiantado durante su aprendizaje. Aunque existen sistemas automáticos de evaluación de código conocidos como «jueces virtuales», la mayoría están concebidos para la programación competitiva o bien dependen estrechamente de plataformas de gestión del aprendizaje concretas, sin cubrir de forma integrada las dinámicas propias de la docencia universitaria.
 
-El resumen es obligatorio en espa{\~n}ol para todos los TfG. Es opcional incluir un \emph{Abstract} (resumen en ingl\'es)
-en una hoja separada. Debe ser traducci\'on dle correspodiente resumen en español. En los TfG presentados en ingl\'es,
-la inclusi\'on del \emph{abstract} es tmabi\'en obligatoria, as{\'\i} como en los TfG correspondientes a la titulaci\'on
-de Ingenier{\'\i}a de la Salud.
+El objetivo de este Trabajo Fin de Grado es diseñar, planificar, implementar y desplegar una plataforma web de autoevaluación académica tipo juez virtual adaptada al entorno universitario. El sistema contempla tres roles diferenciados —administrador, profesor y estudiante—, con soporte para colaboración docente por actividad, organización del alumnado en asignaturas, grupos y equipos evaluables, y dos modalidades diferenciadas: el modo estudio, orientado a la práctica continua sin límite de intentos, y el modo examen, regido por ventanas temporales de disponibilidad y control de intentos. Las actividades se validan mediante casos de prueba públicos y privados comprobados previamente con una solución de referencia, conservando en todo momento un historial inmutable y trazable de entregas, código y veredictos.
 
-El resumen de este documento es el siguiente:
+Desde el punto de vista técnico, la solución adopta una arquitectura web desacoplada compuesta por una interfaz accesible en React y TypeScript, una API asíncrona en Python con FastAPI sobre PostgreSQL y un servicio independiente de ejecución aislada basado en \emph{go-judge}, encargado de compilar y ejecutar las soluciones bajo límites estrictos de CPU, memoria, procesos y aislamiento de red y sistema de archivos. La gestión del proyecto combina el marco de la Guía del PMBOK con un desarrollo iterativo e incremental bajo Scrum adaptado a un único desarrollador, organizado en ocho sprints de tres semanas, de los cuales seis construyen el Producto Mínimo Viable (MVP), cuya especificación y diseño recoge esta memoria, y dos se reservan a ampliaciones posteriores.
 
-Este trabajo pretende ser una gu{\'\i}a para uniformar los formatos de las memorias de los Trabajos fin de Grado de las titulaciones: 
-\begin{itemize}
-\item Grado en Ingenier{\'\i}a Inform\'atica --- Ingenier{\'\i}a de Computadores
-\item Grado en Ingenier{\'\i}a Inform\'atica --- Ingenier{\'\i}a del Software
-\item Grado en Ingenier{\'\i}a Inform\'atica --- Tecnolog{\'\i}as Inform\'aticas
-\end{itemize}
+\vspace{1em}
+\noindent\textbf{Palabras clave:} juez virtual, evaluación automática de código, ejecución aislada, \emph{sandbox}, docencia universitaria, FastAPI, React, \emph{go-judge}, ingeniería del software.
 
-de la Escuela T\'ecnica Superior de Ingenier{\'\i}a Inform\'atica de la Universidad de Sevilla.
+\clearpage
+\phantomsection
+\cdpchapter{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{Abstract}
 
-Al mismo tiempo, se pretende que el documento sea un ejemplo de la realizaci\'on de un memoria de Trabajo fin de Grado. 
-Debido a ello, hemos estructurado el documento en cap{\'\i}tulos e incluido diversos {\'\i}ndices y bibliograf{\'\i}a,
-aunque obviamente no hubiera sido necesario.
+Manual grading of programming assignments in university computer science degrees imposes a heavy workload on teaching staff, makes it difficult to ensure consistent assessment criteria across instructors, and delays the feedback students need while learning. Although automated code evaluation platforms—commonly known as ``online judges''—exist, most of them are designed for competitive programming contests or remain tightly coupled to specific learning management systems, failing to address university teaching workflows in an integrated way.
 
+The aim of this Bachelor's Thesis is to design, plan, implement, and deploy an academic web-based online judge platform tailored to university programming courses. The system defines three distinct roles—administrator, teacher, and student—supporting per-activity teaching collaboration, student organization into subjects, groups and graded teams, and two distinct evaluation modes: study mode, intended for continuous practice with unlimited attempts, and exam mode, governed by availability windows and attempt control. Activities are assessed through public and private test cases validated beforehand against a reference solution, while preserving an immutable, traceable history of submissions, source code, and verdicts.
 
+From a technical standpoint, the solution follows a decoupled web architecture comprising an accessible React and TypeScript frontend, an asynchronous Python FastAPI backend backed by PostgreSQL, and an independent sandboxed execution service powered by \emph{go-judge}, which compiles and runs untrusted student submissions under strict CPU, memory, process, filesystem, and network restrictions. Project management combines the PMBOK Guide framework with an iterative and incremental Scrum workflow adapted for a single developer, structured into eight three-week sprints, six of which build the Minimum Viable Product (MVP) specified and designed in this document and two of which are reserved for later extensions.
+
+\vspace{1em}
+\noindent\textbf{Keywords:} online judge, automated code assessment, sandboxed execution, sandbox, university education, FastAPI, React, \emph{go-judge}, software engineering.

@@ -1,5 +1,6 @@
 % !TEX encoding = UTF-8 Unicode
 \documentclass{pclass}
+\usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc} % para linux y mac 
 %\usepackage[latin1]{inputenc} % para windows
   
@@ -8,11 +9,47 @@
 %\usepackage{palatino}
 \usepackage{times}
 
-\usepackage{pgfgantt} % cronograma de la planificación
-\usetikzlibrary{babel} % evita el conflicto de TikZ con los caracteres activos de babel
-\usepackage{placeins} % \FloatBarrier: impide que un cuadro pase a la sección siguiente
+\usepackage{pgfgantt}
+\usetikzlibrary{babel,arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds} % evita el conflicto de TikZ con los caracteres activos de babel
+\usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{array}
+\emergencystretch=2em
+\usepackage{longtable}
 
-% Lenguajes que listings no trae y caracteres UTF-8 dentro de los listados
+\newcommand{\umlactor}[3]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick] (0,0.42) circle (0.14);
+    \draw[thick] (0,0.28) -- (0,-0.12);
+    \draw[thick] (-0.22,0.14) -- (0.22,0.14);
+    \draw[thick] (0,-0.12) -- (-0.18,-0.42);
+    \draw[thick] (0,-0.12) -- (0.18,-0.42);
+    \node[font=\footnotesize,align=center,anchor=north] at (0,-0.45) {#3};
+    \coordinate (#1-e) at (0.28,0.05);
+    \coordinate (#1-w) at (-0.28,0.05);
+    \coordinate (#1-n) at (0,0.58);
+    \coordinate (#1-s) at (0,-0.95);
+  \end{scope}
+}
+
+\definecolor{placeholderbg}{RGB}{246,247,250}
+\definecolor{placeholderborder}{RGB}{120,132,158}
+\newcommand{\marcadorcaptura}[2]{%
+  \begin{figure}[hbtp]
+    \centering
+    \fcolorbox{placeholderborder}{placeholderbg}{%
+      \begin{minipage}{0.92\textwidth}
+        \vspace{1.2em}
+        \centering
+        {\sffamily\bfseries\color{placeholderborder} [CAPTURA PENDIENTE: #1]}\\[0.6em]
+        {\small\itshape #2}
+        \vspace{1.2em}
+      \end{minipage}%
+    }
+    \caption{#1}
+  \end{figure}
+}
+
 \lstdefinelanguage{TypeScript}{
   morekeywords={const,let,function,return,if,else,throw,new,import,export,from,
     type,interface,as,satisfies,async,await,true,false,null,undefined},
@@ -34,9 +71,16 @@
   {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
 }
 
+\hypersetup{
+  pdftitle={Desarrollo de un sistema de autoevaluación académica tipo «juez virtual» para prácticas y ejercicios universitarios},
+  pdfauthor={Adrián Díaz Vázquez},
+  pdfsubject={Trabajo Fin de Grado - Grado en Ingeniería Informática - Ingeniería del Software (ETSII, Universidad de Sevilla)},
+  pdfkeywords={juez virtual, evaluación automática, sandbox, go-judge, docencia universitaria, FastAPI, React}
+}
+
 \begin{document}
 \tipo{Grado}   % Grado o M\'aster
-\titulopro{Desarrollo de un sistema de autoevaluación académica tipo ``juez virtual'' para prácticas y ejercicios universitarios}
+\titulopro{Desarrollo de un sistema de autoevaluación académica tipo «juez virtual» para prácticas y ejercicios universitarios}
 \tutor{Antonio Manuel Gutiérrez Fernández}
 \departamento{Lenguajes y Sistemas Informáticos}
 %\autores{Nombre 1}{Nombre 2}  % Dos autores
@@ -48,31 +92,26 @@
 
 	\input{tocdef}
 \frontmatter
-        
+
     \input{resumen}
-    \input{agradecimientos}	
+    \input{agradecimientos}
 
 	\tableofcontents % Índice de contenidos
  	\listoftables % Índice de cuadros
  	\listoffigures % Índice de figuras
  	\lstlistoflistings %Índice de códigos
 
- \mainmatter  
-    
-%     \input{Capitulos/capitulo1}   % Normativa de formato de la ETSII (referencia)
+    \input{glosario}
+
+ \mainmatter
+
+%     \input{Capitulos/capitulo1}
 %     \input{Capitulos/capitulo2}
      \input{Capitulos/introduccion}
+     \input{Capitulos/estado_arte}
+     \input{Capitulos/analisis_diseno}
      \input{Capitulos/planificacion}
      \input{Capitulos/ejecucion}
-     \input{Capitulos/resultados}
-     \input{Capitulos/conclusiones}
-%     \input{Capitulos/defobjetivos}
-%     \input{Capitulos/requisitos}
-%     \input{Capitulos/analanteced}
-%     \input{Capitulos/analtemporal}
-%     \input{Capitulos/alternativas}
-%     \input{Capitulos/pruebas}
-%     \input{Capitulos/manual}
 
 \backmatter
 
@@ -80,7 +119,7 @@
 %\bibliographystyle{sousa5}
 
 \bibliographystyle{apacite}
-\renewcommand{\bibname}{Bibliograf\'{\i}a} % la guía de evaluación lo llama así, no «Referencias»
+\renewcommand{\bibname}{Bibliograf\'{\i}a}
 
 \bibliography{pfcbib}
 

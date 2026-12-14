@@ -11,7 +11,6 @@ Las líneas base se fijaron el 01/11/2026 (hito H1), antes del primer sprint. A 
 se cambian siguiendo el procedimiento de cambios (apartado~\ref{sec:plan-cambios}). En el
 capítulo~\ref{ejecucion} se compara lo realizado con lo planificado.
 
-%==================================================================================================
 \section{Inicio del proyecto}\label{sec:plan-inicio}
 
 \subsection{Acta de constitución}\label{sec:plan-acta}
@@ -94,7 +93,6 @@ Los cuatro primeros objetivos son del producto y los tres últimos, de la gesti�
 Si un supuesto del cuadro~\ref{tab:plan-supuestos} resulta ser falso, se trata como una solicitud de
 cambio.
 
-% PENDIENTE: confirmar los créditos del TFG (SUP-01) y el precio del portátil (SUP-04).
 \begin{table}[hbtp]
   \centering
   \small
@@ -102,7 +100,7 @@ cambio.
     \hline
     \textbf{ID} & \textbf{Supuesto o restricción} & \textbf{Se revisa} & \textbf{Estado} \\
     \hline
-    SUP-01 & La dedicación total es de 300 horas & --- & Vigente \\
+    SUP-01 & La dedicación total es de 300 horas (12 créditos ECTS) & --- & Vigente \\
     SUP-02 & Un punto de historia equivale a una hora & Fin sprint 2 & Por confirmar \\
     SUP-03 & El coste de personal es el de un desarrollador junior (18~€/h) & --- & Vigente \\
     SUP-04 & El portátil es personal, vale 1.500~€ y dura 4 años & --- & Vigente \\
@@ -157,7 +155,6 @@ representa sus intereses.
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Ciclo de vida y metodología}\label{sec:plan-metodologia}
 
 El proyecto tiene tres fases:
@@ -175,7 +172,7 @@ equipo. El backlog son las issues de GitHub Projects y cada sprint termina con u
 la rama principal. No hay reunión diaria (el tablero la sustituye); al final de cada sprint se revisa el
 incremento y se hace una retrospectiva, y cada dos sprints la revisión es con el cliente.
 
-Una issue está terminada cuando cumple sus criterios de aceptación y la {definición de
+Una issue está terminada cuando cumple sus criterios de aceptación y la \textbf{definición de
 hecho} (\textit{Definition of Done}):
 
 \begin{itemize}
@@ -205,7 +202,6 @@ hecho} (\textit{Definition of Done}):
   \label{tab:plan-entregables}
 \end{table}
 
-%==================================================================================================
 \section{Gestión del alcance}\label{sec:plan-alcance}
 
 \subsection{Plan de gestión del alcance y de los requisitos}\label{sec:plan-requisitos}
@@ -226,9 +222,10 @@ en una misma rama. Cada requisito tiene un identificador con el prefijo de su ti
     HU & Historias de usuario: 41 del MVP y 31 de ampliación & 72 \\
     RQG & Requisitos generales, uno por área funcional & 11 \\
     CU & Casos de uso & 54 \\
-    RQF & Requisitos funcionales & 73 \\
+    RQI & Requisitos de información: 8 del MVP y 7 de ampliación & 15 \\
+    RQF & Requisitos funcionales (de conducta) & 72 \\
     RQNF & Requisitos no funcionales & 15 \\
-    REGN & Reglas de negocio & 33 \\
+    REGN & Reglas de negocio & 35 \\
     RINT & Requisitos de integración & 6 \\
     RT & Restricciones técnicas & 7 \\
     \hline
@@ -316,7 +313,8 @@ cuándo se da por aceptado. El responsable de todos es el director del proyecto.
 El cuadro~\ref{tab:plan-trazabilidad} relaciona cada objetivo con sus requisitos generales, las historias
 que los desarrollan y los paquetes donde se implementan. Los objetivos del producto se validan con las
 pruebas automáticas de cada issue, las revisiones con el cliente y las pruebas de aceptación finales
-(T-10). La trazabilidad completa está en la especificación de requisitos.
+(T-10). La trazabilidad completa del MVP está en la especificación de requisitos
+(apartado~\ref{sec:ers-trazabilidad}).
 
 \begin{table}[hbtp]
   \centering
@@ -335,7 +333,8 @@ pruebas automáticas de cada issue, las revisiones con el cliente y las pruebas 
     OBJ-03 & RQG-004 & HU-23 a HU-27, HU-45 & 1.3.3, 1.3.5 \\
     & RQG-008 & HU-46 a HU-49 & 1.3.7 \\
     \hline
-    OBJ-04 & RQG-006 & HU-33 a HU-37 & 1.3.5, 1.3.6 \\
+    OBJ-04 & RQG-005 & HU-28 a HU-32, HU-40, HU-41 & 1.3.5, 1.3.6 \\
+    & RQG-006 & HU-33 a HU-37 & 1.3.5, 1.3.6 \\
     & RQG-009 & HU-57, HU-67 & 1.3.7 \\
     \hline
     OBJ-05 & RQG-001 a 006 & HU-01 a HU-41 & 1.3.1 a 1.3.6 (H4) \\
@@ -348,7 +347,6 @@ pruebas automáticas de cada issue, las revisiones con el cliente y las pruebas 
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión del cronograma}\label{sec:plan-cronograma}
 
 \subsection{Plan de gestión del cronograma}\label{sec:plan-gestion-cronograma}
@@ -440,7 +438,6 @@ son críticas: se pueden recortar sin mover la fecha de fin.
 El cuadro~\ref{tab:plan-hitos} recoge los hitos y la figura~\ref{fig:plan-gantt}, el cronograma por
 semanas.
 
-% PENDIENTE: fijar la fecha de H6 cuando se publique el calendario de la convocatoria.
 \begin{table}[hbtp]
   \centering
   \small
@@ -499,7 +496,6 @@ semanas.
 \end{figure}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión de los recursos}\label{sec:plan-recursos}
 
 Hay dos perfiles, ocupados por la misma persona: el \textbf{director del proyecto}, que planifica, hace el seguimiento y
@@ -539,7 +535,6 @@ y el frontend (apartado~\ref{sec:plan-adquisiciones}). El cuadro~\ref{tab:plan-r
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión de los costes}\label{sec:plan-costes}
 
 \subsection{Plan de gestión de los costes}\label{sec:plan-gestion-costes}
@@ -573,8 +568,6 @@ y el frontend (apartado~\ref{sec:plan-adquisiciones}). El cuadro~\ref{tab:plan-r
     unos 7,21~€ por semana y 275,04~€ en total.
   \item \textbf{Gastos generales.} El 10~\% de los costes de personal.
 \end{itemize}
-
-% PENDIENTE: ajustar la amortización si el precio del portátil no es 1.500 €.
 
 \FloatBarrier
 \subsection{Línea base de costes y presupuesto}\label{sec:plan-linea-base-costes}
@@ -635,7 +628,6 @@ en el análisis del valor ganado (cuadro~\ref{tab:plan-presupuesto}).
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión de la calidad}\label{sec:plan-calidad}
 
 \begin{itemize}
@@ -656,7 +648,7 @@ en el análisis del valor ganado (cuadro~\ref{tab:plan-presupuesto}).
 \begin{table}[hbtp]
   \centering
   \small
-  \begin{tabular}{|p{5.4cm}|p{2.6cm}|p{3.6cm}|p{1.8cm}|}
+  \begin{tabular}{|p{5.2cm}|p{2.6cm}|p{3.6cm}|p{1.8cm}|}
     \hline
     \textbf{Métrica} & \textbf{Objetivo} & \textbf{Medición} & \textbf{Cuándo} \\
     \hline
@@ -673,7 +665,6 @@ en el análisis del valor ganado (cuadro~\ref{tab:plan-presupuesto}).
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión de los riesgos}\label{sec:plan-riesgos}
 
 \subsection{Plan de gestión de los riesgos}\label{sec:plan-gestion-riesgos}
@@ -708,7 +699,7 @@ los no identificados, la reserva de gestión.
     \textbf{Coste} & $+$ $<$ 1~\% & $+$ $<$ 3~\% & $+$ $<$ 5~\% & $+$ $<$ 7~\% & $+$ $>$ 7~\% \\
     \hline
   \end{tabular}
-  \caption{Escalas de probabilidad e impacto}
+  \caption{Escalas de probabilidad e impacto (en la fórmula, $P$ se introduce como tanto por uno y los impactos en la escala 1--9)}
   \label{tab:plan-escalas}
 \end{table}
 
@@ -764,7 +755,6 @@ paréntesis: \textit{Mi} (mitigar), \textit{Ev} (evitar) o \textit{Ac} (aceptar)
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión de las comunicaciones}\label{sec:plan-comunicaciones}
 
 Todas las comunicaciones las hace el director del proyecto (cuadro~\ref{tab:plan-comunicaciones}).
@@ -772,11 +762,10 @@ El acta de cada revisión recoge la fecha, los sprints revisados, lo que se ha e
 del cliente, las decisiones, las solicitudes de cambio y lo que queda pendiente, y se le envía al cliente
 para que la confirme.
 
-% PENDIENTE: confirmar el medio de las reuniones con el cliente.
 \begin{table}[hbtp]
   \centering
   \small
-  \begin{tabular}{|p{2cm}|p{4.4cm}|p{3.4cm}|p{3.6cm}|}
+  \begin{tabular}{|p{2cm}|p{4.2cm}|p{3.4cm}|p{3.6cm}|}
     \hline
     \textbf{Interesado} & \textbf{Información} & \textbf{Formato y medio} & \textbf{Frecuencia} \\
     \hline
@@ -797,7 +786,6 @@ para que la confirme.
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión de las adquisiciones}\label{sec:plan-adquisiciones}
 
 No se compra nada ni se contratan servicios profesionales. Lo único que se adquiere son los servicios en
@@ -823,7 +811,6 @@ contrato propio. Sus condiciones se revisan en cada informe de desempeño (riesg
 \end{table}
 
 \FloatBarrier
-%==================================================================================================
 \section{Gestión de los cambios}\label{sec:plan-cambios}
 
 Un cambio es cualquier modificación del alcance, el cronograma, los costes o la tecnología de este plan;
@@ -846,7 +833,6 @@ o de un supuesto que resulta falso. El procedimiento es:
   \item \textbf{Seguimiento} en el informe de desempeño del sprint.
 \end{enumerate}
 
-%==================================================================================================
 \section{Gestión de la configuración}\label{sec:plan-configuracion}
 
 Todos los elementos de configuración (cuadro~\ref{tab:plan-configuracion}) los modifica el desarrollador.
@@ -854,7 +840,7 @@ Todos los elementos de configuración (cuadro~\ref{tab:plan-configuracion}) los 
 \begin{table}[hbtp]
   \centering
   \small
-  \begin{tabular}{|p{4.4cm}|p{3.4cm}|p{3cm}|p{2.6cm}|}
+  \begin{tabular}{|p{4.2cm}|p{3.4cm}|p{3cm}|p{2.6cm}|}
     \hline
     \textbf{Elemento} & \textbf{Ubicación} & \textbf{Versionado} & \textbf{Desde} \\
     \hline
@@ -879,7 +865,6 @@ continua. Los ficheros de bloqueo fijan las versiones de las dependencias, las m
 esquema de la base de datos y Dependabot propone cada semana las actualizaciones. El MVP (H4) y la
 versión de producción (H5) se marcan con una etiqueta en el repositorio.
 
-%==================================================================================================
 \section{Seguimiento y control}\label{sec:plan-seguimiento}
 
 Al cerrar cada sprint se elabora un \textbf{informe de desempeño} con: puntos planificados y terminados, horas

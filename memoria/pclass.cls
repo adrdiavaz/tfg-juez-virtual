@@ -45,7 +45,7 @@
 
 \usepackage{boxedminipage}%para hacer cuadros vac{\'\i}os
 \usepackage{multicol}%insertar tablas
-\usepackage{color}%definir colores
+\usepackage[table]{xcolor}%definir colores
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%para c{\'o}digo fuente%%%%%%%%%%%%%%%%%%%%%
 \usepackage{listings}
@@ -94,6 +94,16 @@
 }
 
 
+\usepackage[
+  hidelinks,
+  bookmarks=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  pdfencoding=auto,
+  unicode=true
+]{hyperref}
+
 %%%%%%%%%%%%%%%%%%%%% BIBLIOGRAF{\'I}A%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \usepackage{apacite}
@@ -101,6 +111,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% CABECERAS DE P{\'A}GINAS %%%%%%%%%%%%%%%%%%%
 \usepackage{fancyhdr}
 \pagestyle{fancy}
+\setlength{\headheight}{15pt}
 \fancyhead{} %Para limpiar las cabeceras de p{\'a}ginas
 
 \fancyhead[LO]{\bfseries\slshape\nouppercase\leftmark}%Cabecera Izquierda p{\'a}ginas Impares Secci{\'o}n acutal (Left field Odd)

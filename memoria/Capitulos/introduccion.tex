@@ -1,23 +1,107 @@
+% !TEX root = ../proyect.tex
+
 \chapter{Introducci\'on}\label{introduccion}
 
-\section{Objetivos}\label{sec:objetivos}
+\section{Contexto}\label{sec:intro-contexto}
 
-\section{Tecnolog{\'\i}as utilizadas}\label{sec:tecnologias}
+El aprendizaje de la programación constituye uno de los pilares formativos del Grado en Ingeniería Informática. En asignaturas troncales de los primeros cursos —como fundamentos de la programación o análisis y diseño de datos y algoritmos—, la adquisición real de competencias exige que el estudiantado escriba, depure y contraste código de manera constante a lo largo del curso. Sin embargo, el elevado número de alumnos matriculados por grupo en centros como la Escuela Técnica Superior de Ingeniería Informática (ETSII) de la Universidad de Sevilla convierte la evaluación continua de estas prácticas en un cuello de botella para el profesorado.
 
-\begin{table}[hbtp]
-  \centering
-  \begin{tabular}{|l|p{9cm}|}
-    \hline
-    \textbf{Parte} & \textbf{Tecnologías} \\
-    \hline
-    Backend & Python 3.13, FastAPI, SQLAlchemy 2 (asíncrono), Alembic; dependencias con uv \\
-    Base de datos & PostgreSQL 17 \\
-    Frontend & React 19, TypeScript, Vite, TanStack Router y Query, Tailwind CSS 4; dependencias con
-    \texttt{pnpm} \\
-    Calidad & Ruff y Pyright en el backend; oxlint, Prettier y \texttt{tsc} en el frontend \\
-    Pruebas & pytest en el backend; Vitest con Testing Library en el frontend \\
-    \hline
-  \end{tabular}
-  \caption{Tecnologías del proyecto}
-  \label{tab:tecnologias}
-\end{table}
+Tradicionalmente, la corrección de ejercicios y entregas de programación se ha realizado mediante inspección manual del código o a través de tests locales ejecutados por cada docente en su propio equipo. Este enfoque presenta tres limitaciones estructurales: el tiempo invertido crece linealmente con el tamaño del grupo, los criterios de corrección tienden a variar entre profesores que comparten una misma asignatura y el tiempo de espera hasta recibir retroalimentación impide que el alumno corrija sus errores mientras trabaja en el problema.
+
+Para paliar estas carencias surgieron los denominados \emph{jueces virtuales} (\emph{Online Judges}), plataformas que compilan y ejecutan automáticamente el código enviado por los usuarios frente a un conjunto predefinido de pruebas en un entorno controlado, emitiendo un veredicto técnico objetivo en cuestión de segundos \cite{Wasik2018Survey}. Aunque estos sistemas nacieron estrechamente ligados a la programación competitiva, su potencial como herramienta de autoevaluación formativa y de soporte a pruebas evaluables en la universidad ha impulsado su adopción progresiva en el ámbito docente.
+
+\section{Motivaci\'on}\label{sec:intro-motivacion}
+
+La motivación de este Trabajo Fin de Grado parte de una necesidad práctica observada tanto desde la perspectiva del profesorado como desde la del propio estudiantado durante el desarrollo del grado. Por un lado, los docentes necesitan una herramienta centralizada donde gestionar sus alumnos, organizar actividades de programación, compartir su mantenimiento con otros profesores colaboradores, validar sus baterías de pruebas antes de publicarlas y consultar de forma trazable todos los intentos entregados. Por otro lado, ejecutar código escrito por estudiantes directamente en el equipo del profesor entraña riesgos evidentes de seguridad y estabilidad —desde bucles infinitos o agotamiento de memoria hasta accesos indebidos al sistema de archivos—, lo que hace imprescindible aislar cada ejecución en un entorno restringido (\emph{sandbox}).
+
+Desde el punto de vista del alumnado, la ausencia de retroalimentación inmediata durante el estudio genera incertidumbre sobre si una solución cubre correctamente los casos límite o respeta el formato de entrada y salida esperado. Contar con una plataforma que permita entregar múltiples intentos en modo estudio, comprobar los resultados frente a casos públicos y mantener el historial completo de soluciones fomenta el aprendizaje autónomo y mejora la preparación de cara a las pruebas presenciales.
+
+Pese a existir soluciones consolidadas en el mercado —que se analizan en detalle en el capítulo~\ref{estado-arte}—, se constata una brecha clara entre los jueces nacidos para concursos de programación competitiva y los complementos acoplados a plataformas de gestión del aprendizaje como Moodle. Los primeros carecen de conceptos docentes básicos como la distinción entre modo estudio y modo examen, la gestión de grupos y equipos evaluables o la colaboración docente con permisos diferenciados; los segundos imponen una fuerte dependencia tecnológica respecto al LMS anfitrión y suelen ofrecer arquitecturas complejas de mantener o interfaces rígidas. Esta brecha motiva el diseño y desarrollo de un juez virtual web independiente, concebido específicamente para el flujo académico universitario y respaldado por un motor especializado de ejecución aislada.
+
+\section{Alcance}\label{sec:intro-alcance}
+
+Siguiendo las buenas prácticas de ingeniería del software, conviene distinguir entre el \emph{alcance del proyecto} —el conjunto de actividades de gestión, análisis, ingeniería y documentación que conforman este Trabajo de Fin de Grado— y el \emph{alcance del producto} —las capacidades funcionales y operativas que ofrece la aplicación software resultante—.
+
+\subsection{Alcance del proyecto}\label{sec:intro-alcance-proyecto}
+
+El proyecto abarca el ciclo completo de concepción, planificación, desarrollo y puesta en marcha de la plataforma dentro de un esfuerzo acotado a 300 horas realizadas por un único desarrollador entre octubre de 2026 y junio de 2027. En concreto, comprende:
+
+\begin{itemize}
+  \item El estudio del estado del arte de jueces virtuales académicos y competitivos, así como la selección justificada de la pila tecnológica del sistema.
+  \item La elicitación y especificación formal de requisitos del dominio correspondientes al MVP (41 historias de usuario, 6 requisitos generales, 30 casos de uso, 8 requisitos de información, 41 requisitos de conducta, 24 reglas de negocio, 14 requisitos no funcionales, 3 requisitos de integración y 7 restricciones técnicas), junto con el diseño arquitectónico y el prototipado de vistas en Penpot.
+  \item La planificación integral bajo el marco de la Guía del PMBOK \cite{PMBOK2017} y el desarrollo iterativo mediante Scrum adaptado a una persona a lo largo de ocho sprints de tres semanas (seis sprints para construir el Producto Mínimo Viable y dos para ampliaciones prioritarias y paso a producción).
+  \item La implementación con integración continua estricta, pruebas automatizadas en servidor y cliente, despliegue en infraestructura sin coste monetario (servicios gratuitos y crédito educativo) y la redacción y defensa de la presente memoria conforme a la normativa de la ETSII.
+\end{itemize}
+
+Quedan expresamente fuera del alcance del proyecto las ampliaciones clasificadas como de baja prioridad (\emph{Could have}) que no quepan en la capacidad planificada de los sprints, el soporte a entregas de múltiples archivos (reservado a una futura ampliación según la restricción técnica RT-005), el desarrollo de aplicaciones nativas de escritorio o móvil (RT-001), la migración de datos históricos procedentes de otras plataformas y las tareas de soporte técnico a usuarios en fase de explotación.
+
+\subsection{Alcance del producto}\label{sec:intro-alcance-producto}
+
+El producto final es una aplicación web accesible desde navegadores de escritorio y móviles que centraliza la evaluación automática de prácticas de programación para tres roles de usuario: administrador, profesor (responsable o colaborador de actividad) y estudiante. Esta versión de la memoria especifica, diseña y documenta únicamente el \textbf{Producto Mínimo Viable (MVP)}, que cubre los requisitos generales RQG-001 a RQG-006 y las historias HU-01 a HU-41 priorizadas como \emph{Must have} en el capítulo~\ref{planificacion}:
+
+\begin{itemize}
+  \item autenticación con credenciales propias, activación de cuentas y restablecimiento de contraseña;
+  \item gestión de profesores por parte del administrador;
+  \item alta individual e importación en CSV de alumnado, organización en asignaturas y grupos y formación de equipos evaluables;
+  \item creación, edición, retirada y colaboración docente en actividades;
+  \item gestión de casos de prueba públicos y privados y validación previa mediante solución de referencia;
+  \item configuración de actividades en modo estudio y en modo examen (con ventanas de apertura, cierre y ampliación);
+  \item envío de soluciones de un único archivo y evaluación asíncrona en entorno aislado con emisión de veredictos técnicos, distinción explícita de fallos técnicos y reevaluación sin penalizar intentos;
+  \item consulta histórica del código y de los resultados tanto para el estudiante como para el profesorado autorizado.
+\end{itemize}
+
+La integración con la identidad institucional de la Universidad de Sevilla (UVUS, RINT-001) queda contemplada en el diseño como incorporación opcional que no condiciona la aceptación del MVP. Las ampliaciones previstas en los dos últimos sprints (detalle ampliado de errores, borradores y duplicación de actividades, tiempo adicional en exámenes, calificación automática, análisis estático y detección de similitud) no se incluyen en esta versión del documento y se incorporarán cuando se desarrollen.
+
+\section{Objetivos}\label{sec:intro-objetivos}
+
+Los objetivos del trabajo se estructuran en cuatro dimensiones complementarias. Los objetivos de producto y de gestión se vinculan directamente con los identificadores \texttt{OBJ-01} a \texttt{OBJ-07} del acta de constitución (cuadro~\ref{tab:plan-objetivos} del capítulo~\ref{planificacion}), donde se fijan sus métricas de verificación y su trazabilidad completa con los requisitos y paquetes de trabajo.
+
+\subsection{Objetivo general}\label{sec:intro-obj-general}
+
+Diseñar, planificar, implementar y desplegar un sistema web de autoevaluación académica tipo «juez virtual» que centralice la gestión docente de actividades de programación y automatice, de manera segura, reproducible y trazable, la evaluación de las soluciones entregadas por el estudiantado en entornos universitarios.
+
+\subsection{Objetivos t\'ecnicos y de producto}\label{sec:intro-obj-tecnicos}
+
+A partir del objetivo general se establecen cuatro objetivos de producto que guían las decisiones de análisis, diseño e implementación:
+
+\begin{itemize}
+  \item \textbf{[OBJ-01] Centralizar la gestión académica y docente:} proporcionar un entorno único donde administrar cuentas según rol, gestionar alumnado en asignaturas, grupos y equipos, configurar actividades con sus casos de prueba y habilitar la colaboración entre profesores con control de permisos en el servidor (RQG-001 a RQG-003).
+  \item \textbf{[OBJ-02] Automatizar de forma segura la evaluación de soluciones:} desacoplar la recepción de entregas de su ejecución en un \emph{sandbox} aislado con límites estrictos de CPU, memoria, procesos y red, devolviendo veredictos deterministas y permitiendo reevaluar incidencias de infraestructura sin alterar el cómputo de intentos (RQG-005).
+  \item \textbf{[OBJ-03] Diferenciar la práctica formativa de la evaluación en examen:} soportar reglas específicas de disponibilidad, ventanas temporales y gestión de intentos para actividades en modo estudio y en modo examen, garantizando la privacidad de los casos ocultos en todo momento (RQG-004).
+  \item \textbf{[OBJ-04] Garantizar la trazabilidad e inmutabilidad del historial:} conservar cada intento entregado junto con su código fuente, su autoría, la composición del equipo en el instante del envío y los resultados técnicos obtenidos, evitando que cambios posteriores en la actividad alteren evaluaciones ya realizadas (RQG-005 y RQG-006).
+\end{itemize}
+
+\subsection{Objetivos de gesti\'on del proyecto}\label{sec:intro-obj-gestion}
+
+Para asegurar la viabilidad del proyecto en un contexto de desarrollo individual y plazo cerrado, se definen tres objetivos de gestión medibles:
+
+\begin{itemize}
+  \item \textbf{[OBJ-05] Entregar el MVP en plazo:} completar y validar los requisitos funcionales del núcleo del sistema (RQF-001 a RQF-041) en el hito fijado al término del sexto sprint (07/03/2027).
+  \item \textbf{[OBJ-06] Controlar el esfuerzo y el presupuesto:} mantener la desviación real de horas dedicadas y coste estimado dentro de un margen máximo del 10~\% respecto a las líneas base aprobadas, empleando el registro sistemático de tiempo y técnicas de valor ganado.
+  \item \textbf{[OBJ-07] Completar la documentación y defensa académica:} redactar una memoria técnica autocontenida, rigurosa y conforme a la normativa de la ETSII, culminando con la defensa en la convocatoria de junio de 2027.
+\end{itemize}
+
+\subsection{Objetivos acad\'emicos y personales}\label{sec:intro-obj-academicos}
+
+Desde el plano formativo, este Trabajo Fin de Grado persigue además consolidar competencias transversales propias de la mención de Ingeniería del Software:
+
+\begin{itemize}
+  \item Integrar en un proyecto completo de principio a fin conocimientos adquiridos a lo largo del grado en ingeniería de requisitos, diseño arquitectónico, bases de datos relacionales, seguridad web, verificación y gestión de proyectos.
+  \item Profundizar en el aislamiento seguro de código no confiable en entornos Linux (\emph{namespaces}, \emph{cgroups} y filtrado de llamadas al sistema) y en arquitecturas web asíncronas modernas con tipado estricto extremo a extremo.
+  \item Afianzar hábitos profesionales de calidad del software: integración continua automatizada, cobertura de pruebas, accesibilidad de la interfaz, control de versiones disciplinado y seguimiento cuantitativo del tiempo de trabajo.
+\end{itemize}
+
+\section{Estructura del documento}\label{sec:intro-estructura}
+
+Esta memoria se organiza en siete capítulos, precedidos por los preliminares (resumen, \emph{abstract}, agradecimientos, índices y glosario) y completados por la bibliografía y los anexos de soporte:
+
+\begin{itemize}
+  \item \textbf{Capítulo~\ref{introduccion}. Introducción:} expone el contexto universitario del problema, la motivación del trabajo, la delimitación del alcance de proyecto y producto, los objetivos perseguidos y la organización general del documento.
+  \item \textbf{Capítulo~\ref{estado-arte}. Estado del arte:} introduce los fundamentos de la evaluación automática de código, fija criterios objetivos de comparación y analiza las principales plataformas existentes de tipo juez virtual para justificar la propuesta desarrollada.
+  \item \textbf{Capítulo~\ref{analisis-diseno}. Análisis y diseño del sistema:} presenta la especificación de requisitos del MVP, la pila tecnológica seleccionada, la arquitectura lógica, el modelo de clases y estados, las interacciones de los casos de uso, el diseño de interfaz y las operaciones de servicio.
+  \item \textbf{Capítulo~\ref{planificacion}. Planificación del proyecto:} recoge el plan para la dirección del proyecto bajo el enfoque PMBOK y Scrum adaptado, incluyendo el acta de constitución, la gestión del alcance, la estructura de desglose del trabajo (EDT), el cronograma, los costes, la calidad y el análisis de riesgos.
+  \item \textbf{Capítulo~\ref{ejecucion}. Ejecución:} documenta de manera iterativa el desarrollo técnico realizado en cada sprint, las decisiones de implementación relevantes y el seguimiento cuantitativo frente a las líneas base planificadas.
+  \item \textbf{Capítulo 6. Resultados y pruebas} \emph{(previsto al término del desarrollo)}: reunirá la demostración funcional del sistema por rol, las métricas de calidad y cobertura, las pruebas de aceptación y la evaluación específica de seguridad y concurrencia del \emph{sandbox}.
+  \item \textbf{Capítulo 7. Conclusiones y trabajo futuro} \emph{(previsto al cierre del proyecto)}: sintetizará el grado de cumplimiento de los objetivos, las lecciones aprendidas a lo largo del desarrollo y las líneas futuras de evolución del sistema.
+  \item \textbf{Bibliografía y anexos:} recogen las fuentes académicas, normativas y técnicas citadas en el texto, así como la documentación complementaria del proyecto (manuales de despliegue y usuario, declaración de uso de herramientas de IA e informes de seguimiento temporal).
+\end{itemize}

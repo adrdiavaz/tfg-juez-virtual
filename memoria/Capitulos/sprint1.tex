@@ -19,13 +19,13 @@ necesita el motor de evaluación del sprint 4.
     T-02 & Componentes básicos y diseño & 5 \\
     F-01, F-02, F-06 & Autenticación y control de acceso por rol & 9 \\
     F-04, F-05 & Activación de cuentas y restablecimiento de contraseña & 6 \\
+    MEM-01 & Apartado de la memoria del sprint & 2 \\
     \hline
   \end{tabular}
   \caption{Trabajo realizado en el sprint 1}
   \label{tab:sprint1-issues}
 \end{table}
 
-%--------------------------------------------------------------------------------------------------
 \subsubsection{Repositorio y entorno local}\label{sec:sprint1-entorno}
 
 El repositorio tiene dos aplicaciones: \texttt{backend/}, la API, y \texttt{frontend/}, la aplicación
@@ -51,7 +51,6 @@ En las pruebas del backend, cada prueba de integración se ejecuta dentro de una
 al terminar, así que todas empiezan con la base de datos limpia. El envío de correo se sustituye por un
 doble que guarda los mensajes.
 
-%--------------------------------------------------------------------------------------------------
 \subsubsection{Integración continua}\label{sec:sprint1-ci}
 
 Cada cambio se comprueba con GitHub Actions. Hay un workflow para el backend y otro para el
@@ -81,7 +80,6 @@ Además, las dependencias se instalan exactamente desde el fichero de bloqueo (s
 ejecución falla), un nuevo push cancela la ejecución anterior de la misma rama y Dependabot propone cada
 semana las actualizaciones de dependencias.
 
-%--------------------------------------------------------------------------------------------------
 \subsubsection{Componentes básicos y diseño}\label{sec:sprint1-diseno}
 
 Esta tarea pasa al frontend la página «00 Sistema de diseño» del prototipo de Penpot. Los componentes
@@ -96,9 +94,11 @@ lleva siempre icono y texto, para que el significado no dependa solo del color. 
 se pueden ver juntos en la ruta \texttt{/components}, que sirve para compararlos con el prototipo.
 
 El componente \texttt{AppShell} es la estructura común de las vistas con sesión: barra lateral, cabecera
-y contenido. La barra lateral cambia según el rol y, en el móvil, se oculta y se abre desde un botón.
+y contenido. Aunque el diseño lógico del capítulo~\ref{analisis-diseno} contemplaba inicialmente una barra
+de navegación superior, al trasladar el prototipo al código se adoptó una barra lateral fija en escritorio
+—que cambia según el rol y en móvil se oculta y se abre desde un botón— para dar cabida con mayor claridad
+a las secciones de cada rol y a los datos de la cuenta en sesión sin saturar la cabecera.
 
-%--------------------------------------------------------------------------------------------------
 \subsubsection{Autenticación y control de acceso por rol}\label{sec:sprint1-auth}
 
 Esta funcionalidad incluye el modelo de usuario, el inicio y cierre de sesión y la autorización por rol.
@@ -150,13 +150,12 @@ def require_role(*roles: Role) -> Callable[..., Awaitable[User]]:
     return dependency
 \end{lstlisting}
 
-En el frontend, el cliente de la API lo genera orval a partir del esquema OpenAPI de FastAPI, así que si
+En el frontend, el cliente de la API lo genera Orval a partir del esquema OpenAPI de FastAPI, así que si
 la API cambia y rompe algo, se ve al compilar. Antes de cargar una vista con sesión, el enrutador
 comprueba que hay sesión y que el rol es el de esa sección; si no, redirige. Esto solo mejora la
 experiencia, porque la protección de verdad está en el servidor. Si la sesión caduca mientras se usa la
 aplicación, la siguiente petición recibe un 401 y se vuelve al inicio de sesión.
 
-%--------------------------------------------------------------------------------------------------
 \subsubsection{Activación de cuentas y restablecimiento de contraseña}\label{sec:sprint1-activacion}
 
 Un enlace enviado por correo permite poner la contraseña, tanto al activar la cuenta como al
@@ -208,7 +207,6 @@ vez en el servidor, porque la validación del navegador se puede saltar.
   \label{tab:sprint1-endpoints}
 \end{table}
 
-%--------------------------------------------------------------------------------------------------
 \FloatBarrier
 \subsubsection{Pruebas del sprint}\label{sec:sprint1-pruebas}
 
