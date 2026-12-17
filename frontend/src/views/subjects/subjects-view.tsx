@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { BookOpen, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { apiErrorCode } from '@/api/errors'
 import type { SubjectOut } from '@/api/generated/model'
 import {
   useDeleteSubjectSubjectsSubjectIdDelete,
@@ -47,8 +48,16 @@ export function SubjectsView() {
         setDeleting(null)
         refreshRoster(queryClient)
       },
-      onError: () =>
-        toast.error('No se pudo eliminar la asignatura. Inténtalo de nuevo.'),
+      onError: (error) => {
+        if (apiErrorCode(error) === 'subject_has_activities') {
+          setDeleting(null)
+          toast.error(
+            'No se puede eliminar la asignatura porque tiene actividades asociadas.',
+          )
+          return
+        }
+        toast.error('No se pudo eliminar la asignatura. Inténtalo de nuevo.')
+      },
     },
   })
 
