@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import AsyncGenerator, Awaitable, Callable
+from datetime import datetime
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -9,7 +10,18 @@ from sqlalchemy.pool import NullPool
 from app.db.database import DATABASE_URL, get_session
 from app.integrations.email.sender import get_email_sender
 from app.main import app
+from app.modules.activity.models import (
+    DEFAULT_MEMORY_LIMIT_MB,
+    DEFAULT_TIME_LIMIT_SECONDS,
+    Activity,
+    ActivityCollaborator,
+    ActivityGroup,
+    ActivityModality,
+    ActivityMode,
+    ProgrammingLanguage,
+)
 from app.modules.auth.security import hash_password
+from app.modules.group.models import Group
 from app.modules.subject.models import Subject, SubjectTeacher
 from app.modules.user.models import AccountStatus, Role, User
 
@@ -18,6 +30,7 @@ PASSWORD = "correct-horse"
 MakeUser = Callable[..., Awaitable[User]]
 MakeOwnStudent = Callable[..., Awaitable[User]]
 MakeSubject = Callable[..., Awaitable[Subject]]
+MakeActivity = Callable[..., Awaitable[Activity]]
 
 
 @pytest.fixture
@@ -129,3 +142,56 @@ def make_subject(db: AsyncSession) -> MakeSubject:
 @pytest.fixture
 async def subject(teacher: User, make_subject: MakeSubject) -> Subject:
     return await make_subject(teacher)
+
+
+@pytest.fixture
+def make_activity(db: AsyncSession, make_subject: MakeSubject) -> MakeActivity:
+    async def factory(
+        owner: User,
+        *,
+        subject: Subject | None = None,
+        groups: list[Group] | None = None,
+        title: str | None = None,
+        statement: str = "Enunciado de prueba.",
+        mode: ActivityMode = ActivityMode.STUDY,
+        modality: ActivityModality = ActivityModality.INDIVIDUAL,
+        language: ProgrammingLanguage = ProgrammingLanguage.PYTHON,
+        time_limit_seconds: int = DEFAULT_TIME_LIMIT_SECONDS,
+        memory_limit_mb: int = DEFAULT_MEMORY_LIMIT_MB,
+        opens_at: datetime | None = None,
+        closes_at: datetime | None = None,
+        submission_count: int = 0,
+        retired_at: datetime | None = None,
+        collaborators: list[User] | None = None,
+    ) -> Activity:
+        target_subject = subject or await make_subject(owner)
+        activity = Activity(
+            title=title or f"actividad-{uuid.uuid4().hex[:8]}",
+            statement=statement,
+            subject_id=target_subject.id,
+            mode=mode,
+            modality=modality,
+            language=language,
+            time_limit_seconds=time_limit_seconds,
+            memory_limit_mb=memory_limit_mb,
+            opens_at=opens_at,
+            closes_at=closes_at,
+            owner_id=owner.id,
+            submission_count=submission_count,
+            retired_at=retired_at,
+        )
+        db.add(activity)
+        await db.flush()
+        if groups:
+            db.add_all(ActivityGroup(activity_id=activity.id, group_id=g.id) for g in groups)
+        if collaborators:
+            db.add_all(
+                ActivityCollaborator(activity_id=activity.id, teacher_id=c.id)
+                for c in collaborators
+            )
+        if groups or collaborators:
+            await db.flush()
+        await db.refresh(activity)
+        return activity
+
+    return factory
