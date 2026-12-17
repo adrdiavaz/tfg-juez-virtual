@@ -4,7 +4,13 @@ import pytest
 from httpx import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.activity.models import ActivityModality, ActivityMode, ProgrammingLanguage
+from app.modules.activity.models import (
+    ActivityModality,
+    ActivityMode,
+    ActivityStatus,
+    ProgrammingLanguage,
+)
+from app.modules.activity.repository import ActivityRepository
 from app.modules.group.models import Group
 from app.modules.subject.models import Subject
 from app.modules.user.models import Role, User
@@ -428,19 +434,26 @@ async def test_update_by_blocks_and_groups_without_submissions(
     assert back_to_study.json()["opens_at"] is None
     assert back_to_study.json()["closes_at"] is None
 
-    # Moving subject without updating groups rejects mismatched groups
-    bad_move = await client.patch(
+    # Moving subject without sending group_ids clears groups from the previous subject
+    moved_clearing = await client.patch(
         f"/activities/{activity.id}", json={"subject_id": other_subject.id}
     )
-    assert (bad_move.status_code, code(bad_move)) == (404, "group_not_found")
+    assert moved_clearing.status_code == 200
+    assert moved_clearing.json()["subject"]["id"] == other_subject.id
+    assert moved_clearing.json()["groups"] == []
 
-    moved = await client.patch(
+    # Assigning a group from another subject after moving still fails
+    bad_group = await client.patch(f"/activities/{activity.id}", json={"group_ids": [g2.id]})
+    assert (bad_group.status_code, code(bad_group)) == (404, "group_not_found")
+
+    # Moving back and setting groups explicitly in the same PATCH works
+    moved_with_groups = await client.patch(
         f"/activities/{activity.id}",
         json={"subject_id": other_subject.id, "group_ids": [g_other.id]},
     )
-    assert moved.status_code == 200
-    assert moved.json()["subject"]["id"] == other_subject.id
-    assert [g["id"] for g in moved.json()["groups"]] == [g_other.id]
+    assert moved_with_groups.status_code == 200
+    assert moved_with_groups.json()["subject"]["id"] == other_subject.id
+    assert [g["id"] for g in moved_with_groups.json()["groups"]] == [g_other.id]
 
 
 async def test_activity_with_submissions_locks_subject_mode_modality_language_and_limits(
@@ -627,3 +640,119 @@ async def test_external_collaborator_can_edit_and_extend_but_cannot_delete(
 
     denied = await client.delete(f"/activities/{exam.id}")
     assert (denied.status_code, code(denied)) == (403, "activity_owner_required")
+
+
+async def test_closed_exam_rejects_group_removal_and_update_limits_group_ids(
+    client: AsyncClient,
+    db: AsyncSession,
+    teacher: User,
+    subject: Subject,
+    make_activity: MakeActivity,
+) -> None:
+    now = datetime.now(UTC)
+    g1 = await add_group(db, subject, "grupoCerrado")
+    closed_exam = await make_activity(
+        teacher,
+        subject=subject,
+        groups=[g1],
+        mode=ActivityMode.EXAM,
+        opens_at=now - timedelta(hours=3),
+        closes_at=now - timedelta(hours=1),
+    )
+
+    remove_group = await client.patch(f"/activities/{closed_exam.id}", json={"group_ids": []})
+    assert (remove_group.status_code, code(remove_group)) == (409, "exam_cannot_remove_group")
+
+    too_many = await client.patch(
+        f"/activities/{closed_exam.id}", json={"group_ids": list(range(1, 202))}
+    )
+    assert too_many.status_code == 422
+
+
+async def test_collaborator_moving_activity_with_submissions_gets_owner_required(
+    client: AsyncClient,
+    teacher: User,
+    make_user: MakeUser,
+    make_subject: MakeSubject,
+    make_activity: MakeActivity,
+) -> None:
+    owner = await make_user(role=Role.TEACHER)
+    foreign_subject = await make_subject(owner)
+    own_subject = await make_subject(teacher)
+    activity = await make_activity(
+        owner,
+        subject=foreign_subject,
+        submission_count=3,
+        collaborators=[teacher],
+    )
+
+    res = await client.patch(f"/activities/{activity.id}", json={"subject_id": own_subject.id})
+    assert (res.status_code, code(res)) == (403, "activity_owner_required")
+
+
+async def test_sql_status_filter_matches_model_current_status_at_boundaries(
+    db: AsyncSession,
+    teacher: User,
+    subject: Subject,
+    make_activity: MakeActivity,
+) -> None:
+    now = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+    created = [
+        await make_activity(teacher, subject=subject, title="study"),
+        await make_activity(
+            teacher,
+            subject=subject,
+            title="retired",
+            submission_count=1,
+            retired_at=now,
+        ),
+        await make_activity(
+            teacher,
+            subject=subject,
+            title="upcoming",
+            mode=ActivityMode.EXAM,
+            opens_at=now + timedelta(seconds=1),
+            closes_at=now + timedelta(hours=1),
+        ),
+        await make_activity(
+            teacher,
+            subject=subject,
+            title="opens_exact_now",
+            mode=ActivityMode.EXAM,
+            opens_at=now,
+            closes_at=now + timedelta(hours=1),
+        ),
+        await make_activity(
+            teacher,
+            subject=subject,
+            title="closes_exact_now",
+            mode=ActivityMode.EXAM,
+            opens_at=now - timedelta(hours=1),
+            closes_at=now,
+        ),
+        await make_activity(
+            teacher,
+            subject=subject,
+            title="closed_past",
+            mode=ActivityMode.EXAM,
+            opens_at=now - timedelta(hours=2),
+            closes_at=now - timedelta(seconds=1),
+        ),
+    ]
+
+    repo = ActivityRepository(db)
+    for status in ActivityStatus:
+        items, total = await repo.list_for_teacher(
+            teacher.id,
+            search=None,
+            mode=None,
+            status=status,
+            subject_id=subject.id,
+            group_id=None,
+            now=now,
+            limit=50,
+            offset=0,
+        )
+        expected_ids = {a.id for a in created if a.current_status(now) is status}
+        assert {a.id for a in items} == expected_ids
+        assert total == len(expected_ids)
