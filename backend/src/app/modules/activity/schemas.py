@@ -78,7 +78,7 @@ class ActivityUpdateIn(BaseModel):
     title: ActivityTitle | None = None
     statement: ActivityStatement | None = None
     subject_id: int | None = None
-    group_ids: list[int] | None = None
+    group_ids: list[int] | None = Field(default=None, max_length=200)
     mode: ActivityMode | None = None
     modality: ActivityModality | None = None
     language: ProgrammingLanguage | None = None

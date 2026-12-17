@@ -247,6 +247,9 @@ class ActivityService:
         new_opens_at = data.opens_at if "opens_at" in fields else activity.opens_at
         new_closes_at = data.closes_at if "closes_at" in fields else activity.closes_at
 
+        if new_subject_id != activity.subject_id and role is not ActivityRole.OWNER:
+            raise ActivityOwnerRequired()
+
         if activity.has_submissions and (
             new_subject_id != activity.subject_id
             or new_mode != activity.mode
@@ -257,11 +260,10 @@ class ActivityService:
         ):
             raise ActivityHasSubmissions()
 
-        if new_subject_id != activity.subject_id:
-            if role is not ActivityRole.OWNER:
-                raise ActivityOwnerRequired()
-            if not await self.subjects.is_managed_by(new_subject_id, self.teacher.id):
-                raise SubjectNotFound()
+        if new_subject_id != activity.subject_id and not await self.subjects.is_managed_by(
+            new_subject_id, self.teacher.id
+        ):
+            raise SubjectNotFound()
 
         if activity.is_exam_opened(now) and (
             new_subject_id != activity.subject_id
@@ -292,20 +294,15 @@ class ActivityService:
             if new_closes_at <= new_opens_at:
                 raise InvalidExamSchedule("close_must_be_after_open")
 
-        current_group_ids = await self.activities.get_group_ids(activity.id)
-        groups_updated = "group_ids" in fields and data.group_ids is not None
-        target_group_ids = (
-            await self._validate_groups(new_subject_id, data.group_ids)
-            if groups_updated and data.group_ids is not None
-            else await self._validate_groups(new_subject_id, current_group_ids)
-        )
-        if (
-            groups_updated
-            and activity.mode is ActivityMode.EXAM
-            and activity.current_status(now) is ActivityStatus.OPEN
-            and set(current_group_ids) - set(target_group_ids)
-        ):
-            raise ExamCannotRemoveGroup()
+        subject_changed = new_subject_id != activity.subject_id
+        groups_provided = "group_ids" in fields and data.group_ids is not None
+        groups_updated = groups_provided or subject_changed
+        target_group_ids: list[int] = []
+        if groups_provided and data.group_ids is not None:
+            current_group_ids = await self.activities.get_group_ids(activity.id)
+            target_group_ids = await self._validate_groups(new_subject_id, data.group_ids)
+            if activity.is_exam_opened(now) and set(current_group_ids) - set(target_group_ids):
+                raise ExamCannotRemoveGroup()
 
         activity.title = new_title
         activity.statement = new_statement
