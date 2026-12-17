@@ -181,9 +181,21 @@ vi.mock('@/api/client', () => ({
         ) {
           throw apiError(409, { code: 'activity_has_submissions' })
         }
+        const nextSubject =
+          typeof patch.subject_id === 'number'
+            ? subjects.find((s) => s.id === patch.subject_id)
+            : undefined
+        const subjectChanged =
+          nextSubject !== undefined && nextSubject.id !== target.subject.id
         const updated: ActivityDetail = {
           ...target,
           ...(patch as Partial<ActivityDetail>),
+          ...(subjectChanged
+            ? {
+                subject: { id: nextSubject.id, name: nextSubject.name },
+                groups: [],
+              }
+            : {}),
           updated_at: new Date(Date.now() + 1000).toISOString(),
         }
         activities[idx] = updated
@@ -692,6 +704,46 @@ describe('edición por bloques y bloqueos (IU-012, IU-013, IU-016)', () => {
     expect(
       await screen.findByText(
         'La configuración está bloqueada porque el examen ya se ha abierto.',
+      ),
+    ).toBeVisible()
+  })
+
+  it('permite guardar un cambio de solo asignatura en edición y avisa de los grupos', async () => {
+    activities[2].groups = [
+      { id: 10, name: 'grupoA', subject_id: 1, subject_name: 'Algoritmia' },
+    ]
+    const user = userEvent.setup()
+    renderPage('/teacher/activities/3')
+
+    const saveButton = await screen.findByRole('button', { name: 'Guardar' })
+    expect(saveButton).toBeDisabled()
+
+    await user.click(screen.getByLabelText('Asignatura'))
+    await user.click(await screen.findByRole('option', { name: 'Estructuras' }))
+
+    expect(
+      await screen.findByText(
+        'Al cambiar de asignatura se quitarán los grupos asignados actualmente.',
+      ),
+    ).toBeVisible()
+    expect(saveButton).toBeEnabled()
+
+    await user.click(saveButton)
+    expect(await screen.findByText('Cambios guardados.')).toBeVisible()
+    expect(sent('patch', '/activities/3')?.data).toEqual({
+      title: 'actividad_sin_entregas',
+      statement: 'Enunciado 3',
+      subject_id: 2,
+    })
+  })
+
+  it('muestra el motivo correcto cuando el colaborador no puede cambiar la asignatura', async () => {
+    activities[2].my_role = 'collaborator'
+    renderPage('/teacher/activities/3')
+
+    expect(
+      await screen.findByText(
+        /Solo un profesor de la asignatura puede cambiarla/,
       ),
     ).toBeVisible()
   })
