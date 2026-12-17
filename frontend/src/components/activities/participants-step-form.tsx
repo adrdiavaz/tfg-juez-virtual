@@ -14,7 +14,7 @@ type Props = {
   defaultGroupIds: number[]
   mode: 'create' | 'edit'
   isSaved?: boolean
-  isExamOpenNow?: boolean
+  isExamOpened?: boolean
   lockedGroupIds?: number[]
   readOnly?: boolean
   busy?: boolean
@@ -36,7 +36,7 @@ export function ParticipantsStepForm({
   defaultGroupIds,
   mode,
   isSaved = false,
-  isExamOpenNow = false,
+  isExamOpened = false,
   lockedGroupIds = [],
   readOnly = false,
   busy = false,
@@ -64,12 +64,10 @@ export function ParticipantsStepForm({
         : statusText
 
   const handleGroupChange = (next: number[]) => {
-    if (isExamOpenNow && lockedGroupIds.length > 0) {
+    if (isExamOpened && lockedGroupIds.length > 0) {
       const missing = lockedGroupIds.filter((id) => !next.includes(id))
       if (missing.length > 0) {
-        toast.error(
-          'No puedes retirar grupos mientras el examen está en curso.',
-        )
+        toast.error('No puedes retirar grupos una vez abierto el examen.')
         setSelectedIds([...next, ...missing])
         return
       }
@@ -86,12 +84,12 @@ export function ParticipantsStepForm({
         </p>
       </div>
 
-      {isExamOpenNow && !readOnly && (
+      {isExamOpened && !readOnly && (
         <Alert className="border-warning-border bg-warning-soft text-warning-text">
           <Lock />
           <AlertDescription className="text-current">
-            Con el examen en curso puedes añadir grupos nuevos, pero no retirar
-            los que ya están asignados.
+            Una vez abierto el examen puedes añadir grupos nuevos, pero no
+            retirar los que ya están asignados.
           </AlertDescription>
         </Alert>
       )}

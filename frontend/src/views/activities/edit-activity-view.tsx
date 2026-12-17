@@ -68,7 +68,7 @@ function updateErrorMessage(error: unknown): string {
     case 'exam_already_opened':
       return 'El examen ya se ha abierto; su configuración de disponibilidad y evaluación no se puede editar.'
     case 'exam_cannot_remove_group':
-      return 'No puedes retirar grupos mientras el examen está en curso.'
+      return 'No puedes retirar grupos una vez abierto el examen.'
     case 'activity_retired':
       return 'La actividad está retirada y no admite cambios.'
     case 'activity_owner_required':
@@ -285,8 +285,10 @@ export function EditActivityView() {
                 statement: activity.statement,
               }}
               mode="edit"
-              lockedSubject={hasSubmissions || activity.my_role !== 'owner'}
+              lockedBySubmissions={hasSubmissions}
+              lockedByRole={activity.my_role !== 'owner'}
               lockedByExam={isExamOpened}
+              hasAssignedGroups={activity.groups.length > 0}
               readOnly={isRetired}
               busy={update.isPending}
               statusText={statusText}
@@ -296,9 +298,7 @@ export function EditActivityView() {
                 saveBlock({
                   title: values.title,
                   statement: values.statement,
-                  ...(subjectChanged
-                    ? { subject_id: values.subject_id, group_ids: [] }
-                    : {}),
+                  ...(subjectChanged ? { subject_id: values.subject_id } : {}),
                 })
               }}
             />
@@ -328,8 +328,7 @@ export function EditActivityView() {
                 saveBlock({
                   ...(hasSubmissions || isExamOpened
                     ? {}
-                    : { mode: values.mode }),
-                  ...(hasSubmissions ? {} : { modality: values.modality }),
+                    : { mode: values.mode, modality: values.modality }),
                   ...(isExamOpened
                     ? {}
                     : values.mode === 'exam'
@@ -399,7 +398,7 @@ export function EditActivityView() {
               groups={groups}
               defaultGroupIds={activity.groups.map((g) => g.id)}
               mode="edit"
-              isExamOpenNow={isExamOpenNow}
+              isExamOpened={isExamOpened}
               lockedGroupIds={activity.groups.map((g) => g.id)}
               readOnly={isRetired}
               busy={update.isPending}

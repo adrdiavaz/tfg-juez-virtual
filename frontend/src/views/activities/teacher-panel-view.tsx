@@ -30,6 +30,7 @@ import { formatActivitySchedule } from '@/utils/activities'
 export function TeacherPanelView() {
   const query = useListActivitiesActivitiesGet({ page: 1, page_size: 20 })
   const activities = query.data?.items ?? []
+  const total = query.data?.total ?? 0
 
   return (
     <div className="flex flex-col gap-6">
@@ -76,55 +77,67 @@ export function TeacherPanelView() {
           </EmptyContent>
         </Empty>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Actividad</TableHead>
-              <TableHead>Mi papel</TableHead>
-              <TableHead>Modo</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Fechas</TableHead>
-              <TableHead>
-                <span className="sr-only">Gestionar</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {activities.map((activity) => (
-              <TableRow key={activity.id}>
-                <TableCell>
-                  <div className="leading-tight">
-                    <div className="font-medium">{activity.title}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {activity.subject.name}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {roleLabels[activity.my_role]}
-                </TableCell>
-                <TableCell>
-                  <ActivityModeBadge mode={activity.mode} />
-                </TableCell>
-                <TableCell>
-                  <ActivityStatusBadge status={activity.status} />
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {formatActivitySchedule(activity)}
-                </TableCell>
-                <TableCell className="pr-0 text-right">
-                  <Link
-                    to="/teacher/activities/$activityId"
-                    params={{ activityId: String(activity.id) }}
-                    className="text-xs font-medium text-primary hover:underline"
-                  >
-                    Gestionar
-                  </Link>
-                </TableCell>
+        <div className="space-y-3">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Actividad</TableHead>
+                <TableHead>Mi papel</TableHead>
+                <TableHead>Modo</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead>Fechas</TableHead>
+                <TableHead>
+                  <span className="sr-only">Gestionar</span>
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {activities.map((activity) => (
+                <TableRow key={activity.id}>
+                  <TableCell>
+                    <div className="leading-tight">
+                      <div className="font-medium">{activity.title}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {activity.subject.name}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {roleLabels[activity.my_role]}
+                  </TableCell>
+                  <TableCell>
+                    <ActivityModeBadge mode={activity.mode} />
+                  </TableCell>
+                  <TableCell>
+                    <ActivityStatusBadge status={activity.status} />
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatActivitySchedule(activity)}
+                  </TableCell>
+                  <TableCell className="pr-0 text-right">
+                    <Link
+                      to="/teacher/activities/$activityId"
+                      params={{ activityId: String(activity.id) }}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      Gestionar
+                    </Link>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {total > activities.length && (
+            <div className="flex justify-end">
+              <Link
+                to="/teacher/activities"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Ver todas las actividades ({total})
+              </Link>
+            </div>
+          )}
+        </div>
       )}
     </div>
   )

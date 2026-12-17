@@ -28,7 +28,9 @@ export function formatShortDateTime(iso: string): string {
   const month = new Intl.DateTimeFormat('es-ES', { month: 'short' })
     .format(date)
     .replace('.', '')
-  return `${date.getDate()} ${month}, ${time}`
+  const year =
+    date.getFullYear() !== now.getFullYear() ? ` ${date.getFullYear()}` : ''
+  return `${date.getDate()} ${month}${year}, ${time}`
 }
 
 export function formatActivitySchedule(activity: ActivitySummary): string {

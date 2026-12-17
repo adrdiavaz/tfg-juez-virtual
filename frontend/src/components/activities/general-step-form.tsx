@@ -33,8 +33,10 @@ type Props = {
   }
   mode: 'create' | 'edit'
   isSaved?: boolean
-  lockedSubject?: boolean
+  lockedBySubmissions?: boolean
+  lockedByRole?: boolean
   lockedByExam?: boolean
+  hasAssignedGroups?: boolean
   readOnly?: boolean
   busy?: boolean
   statusText: string
@@ -47,8 +49,10 @@ export function GeneralStepForm({
   defaultValues,
   mode,
   isSaved = false,
-  lockedSubject = false,
+  lockedBySubmissions = false,
+  lockedByRole = false,
   lockedByExam = false,
+  hasAssignedGroups = false,
   readOnly = false,
   busy = false,
   statusText,
@@ -87,8 +91,19 @@ export function GeneralStepForm({
   const subjectItems = Object.fromEntries(
     subjects.map((subject) => [String(subject.id), subject.name]),
   )
-  const subjectDisabled =
-    lockedSubject || lockedByExam || readOnly || subjects.length === 0
+  const subjectLocked = lockedBySubmissions || lockedByRole || lockedByExam
+  const subjectDisabled = subjectLocked || readOnly || subjects.length === 0
+  const subjectLockMessage = lockedBySubmissions
+    ? 'La asignatura está bloqueada porque la actividad ya tiene entregas.'
+    : lockedByExam
+      ? 'La asignatura está bloqueada porque el examen ya se ha abierto.'
+      : 'Solo un profesor de la asignatura puede cambiarla.'
+  const willClearGroups =
+    mode === 'edit' &&
+    hasAssignedGroups &&
+    defaultValues.subject_id !== null &&
+    selectedSubjectId > 0 &&
+    selectedSubjectId !== defaultValues.subject_id
   const footerStatus =
     mode === 'create'
       ? isDirty
@@ -121,14 +136,12 @@ export function GeneralStepForm({
         </Alert>
       )}
 
-      {(lockedSubject || lockedByExam) && !readOnly && (
+      {subjectLocked && !readOnly && (
         <Alert className="border-warning-border bg-warning-soft text-warning-text">
           <Lock />
           <AlertDescription className="text-current">
-            {lockedSubject
-              ? 'La asignatura está bloqueada porque la actividad ya tiene entregas.'
-              : 'La asignatura está bloqueada porque el examen ya se ha abierto.'}{' '}
-            Puedes seguir editando el título y el enunciado.
+            {subjectLockMessage} Puedes seguir editando el título y el
+            enunciado.
           </AlertDescription>
         </Alert>
       )}
@@ -144,6 +157,7 @@ export function GeneralStepForm({
               onValueChange={(value) =>
                 setValue('subject_id', value ? Number(value) : 0, {
                   shouldValidate: true,
+                  shouldDirty: true,
                 })
               }
             >
@@ -163,10 +177,16 @@ export function GeneralStepForm({
               </SelectContent>
             </Select>
           </div>
-          {lockedSubject && (
+          {(lockedBySubmissions || lockedByRole) && (
             <FieldDescription className="flex items-center gap-1.5 text-xs">
               <Lock className="size-3" aria-hidden /> Los profesores de esta
               asignatura controlan la actividad.
+            </FieldDescription>
+          )}
+          {willClearGroups && (
+            <FieldDescription className="text-xs text-warning-text">
+              Al cambiar de asignatura se quitarán los grupos asignados
+              actualmente.
             </FieldDescription>
           )}
           <FieldError errors={[errors.subject_id]} />
