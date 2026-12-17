@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { TeacherPanelView } from '@/views/activities/teacher-panel-view'
 
 export const Route = createFileRoute('/_app/teacher/')({
-  component: () => <h1 className="text-title font-bold">Panel</h1>,
+  component: TeacherPanelView,
 })

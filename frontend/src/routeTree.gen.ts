@@ -23,6 +23,9 @@ import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-pass
 import { Route as AppAdminTeachersRouteImport } from './routes/_app/admin/teachers'
 import { Route as AppStudentIndexRouteImport } from './routes/_app/student/index'
 import { Route as AppTeacherIndexRouteImport } from './routes/_app/teacher/index'
+import { Route as AppTeacherActivitiesIndexRouteImport } from './routes/_app/teacher/activities.index'
+import { Route as AppTeacherActivitiesActivityIdRouteImport } from './routes/_app/teacher/activities.$activityId'
+import { Route as AppTeacherActivitiesNewRouteImport } from './routes/_app/teacher/activities.new'
 import { Route as AppTeacherStudentsIndexRouteImport } from './routes/_app/teacher/students.index'
 import { Route as AppTeacherStudentsImportRouteImport } from './routes/_app/teacher/students.import'
 import { Route as AppTeacherSubjectsIndexRouteImport } from './routes/_app/teacher/subjects.index'
@@ -96,6 +99,23 @@ const AppTeacherIndexRoute = AppTeacherIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppTeacherRoute,
 } as any)
+const AppTeacherActivitiesIndexRoute =
+  AppTeacherActivitiesIndexRouteImport.update({
+    id: '/activities/',
+    path: '/activities/',
+    getParentRoute: () => AppTeacherRoute,
+  } as any)
+const AppTeacherActivitiesActivityIdRoute =
+  AppTeacherActivitiesActivityIdRouteImport.update({
+    id: '/activities/$activityId',
+    path: '/activities/$activityId',
+    getParentRoute: () => AppTeacherRoute,
+  } as any)
+const AppTeacherActivitiesNewRoute = AppTeacherActivitiesNewRouteImport.update({
+  id: '/activities/new',
+  path: '/activities/new',
+  getParentRoute: () => AppTeacherRoute,
+} as any)
 const AppTeacherStudentsIndexRoute = AppTeacherStudentsIndexRouteImport.update({
   id: '/students/',
   path: '/students/',
@@ -132,8 +152,11 @@ export interface FileRoutesByFullPath {
   '/admin/teachers': typeof AppAdminTeachersRoute
   '/student/': typeof AppStudentIndexRoute
   '/teacher/': typeof AppTeacherIndexRoute
+  '/teacher/activities/$activityId': typeof AppTeacherActivitiesActivityIdRoute
+  '/teacher/activities/new': typeof AppTeacherActivitiesNewRoute
   '/teacher/students/import': typeof AppTeacherStudentsImportRoute
   '/teacher/subjects/$subjectId': typeof AppTeacherSubjectsSubjectIdRoute
+  '/teacher/activities/': typeof AppTeacherActivitiesIndexRoute
   '/teacher/students/': typeof AppTeacherStudentsIndexRoute
   '/teacher/subjects/': typeof AppTeacherSubjectsIndexRoute
 }
@@ -148,8 +171,11 @@ export interface FileRoutesByTo {
   '/admin/teachers': typeof AppAdminTeachersRoute
   '/student': typeof AppStudentIndexRoute
   '/teacher': typeof AppTeacherIndexRoute
+  '/teacher/activities/$activityId': typeof AppTeacherActivitiesActivityIdRoute
+  '/teacher/activities/new': typeof AppTeacherActivitiesNewRoute
   '/teacher/students/import': typeof AppTeacherStudentsImportRoute
   '/teacher/subjects/$subjectId': typeof AppTeacherSubjectsSubjectIdRoute
+  '/teacher/activities': typeof AppTeacherActivitiesIndexRoute
   '/teacher/students': typeof AppTeacherStudentsIndexRoute
   '/teacher/subjects': typeof AppTeacherSubjectsIndexRoute
 }
@@ -169,8 +195,11 @@ export interface FileRoutesById {
   '/_app/admin/teachers': typeof AppAdminTeachersRoute
   '/_app/student/': typeof AppStudentIndexRoute
   '/_app/teacher/': typeof AppTeacherIndexRoute
+  '/_app/teacher/activities/$activityId': typeof AppTeacherActivitiesActivityIdRoute
+  '/_app/teacher/activities/new': typeof AppTeacherActivitiesNewRoute
   '/_app/teacher/students/import': typeof AppTeacherStudentsImportRoute
   '/_app/teacher/subjects/$subjectId': typeof AppTeacherSubjectsSubjectIdRoute
+  '/_app/teacher/activities/': typeof AppTeacherActivitiesIndexRoute
   '/_app/teacher/students/': typeof AppTeacherStudentsIndexRoute
   '/_app/teacher/subjects/': typeof AppTeacherSubjectsIndexRoute
 }
@@ -189,8 +218,11 @@ export interface FileRouteTypes {
     | '/admin/teachers'
     | '/student/'
     | '/teacher/'
+    | '/teacher/activities/$activityId'
+    | '/teacher/activities/new'
     | '/teacher/students/import'
     | '/teacher/subjects/$subjectId'
+    | '/teacher/activities/'
     | '/teacher/students/'
     | '/teacher/subjects/'
   fileRoutesByTo: FileRoutesByTo
@@ -205,8 +237,11 @@ export interface FileRouteTypes {
     | '/admin/teachers'
     | '/student'
     | '/teacher'
+    | '/teacher/activities/$activityId'
+    | '/teacher/activities/new'
     | '/teacher/students/import'
     | '/teacher/subjects/$subjectId'
+    | '/teacher/activities'
     | '/teacher/students'
     | '/teacher/subjects'
   id:
@@ -225,8 +260,11 @@ export interface FileRouteTypes {
     | '/_app/admin/teachers'
     | '/_app/student/'
     | '/_app/teacher/'
+    | '/_app/teacher/activities/$activityId'
+    | '/_app/teacher/activities/new'
     | '/_app/teacher/students/import'
     | '/_app/teacher/subjects/$subjectId'
+    | '/_app/teacher/activities/'
     | '/_app/teacher/students/'
     | '/_app/teacher/subjects/'
   fileRoutesById: FileRoutesById
@@ -337,6 +375,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeacherIndexRouteImport
       parentRoute: typeof AppTeacherRoute
     }
+    '/_app/teacher/activities/': {
+      id: '/_app/teacher/activities/'
+      path: '/activities'
+      fullPath: '/teacher/activities/'
+      preLoaderRoute: typeof AppTeacherActivitiesIndexRouteImport
+      parentRoute: typeof AppTeacherRoute
+    }
+    '/_app/teacher/activities/$activityId': {
+      id: '/_app/teacher/activities/$activityId'
+      path: '/activities/$activityId'
+      fullPath: '/teacher/activities/$activityId'
+      preLoaderRoute: typeof AppTeacherActivitiesActivityIdRouteImport
+      parentRoute: typeof AppTeacherRoute
+    }
+    '/_app/teacher/activities/new': {
+      id: '/_app/teacher/activities/new'
+      path: '/activities/new'
+      fullPath: '/teacher/activities/new'
+      preLoaderRoute: typeof AppTeacherActivitiesNewRouteImport
+      parentRoute: typeof AppTeacherRoute
+    }
     '/_app/teacher/students/': {
       id: '/_app/teacher/students/'
       path: '/students'
@@ -394,16 +453,22 @@ const AppStudentRouteWithChildren = AppStudentRoute._addFileChildren(
 
 interface AppTeacherRouteChildren {
   AppTeacherIndexRoute: typeof AppTeacherIndexRoute
+  AppTeacherActivitiesActivityIdRoute: typeof AppTeacherActivitiesActivityIdRoute
+  AppTeacherActivitiesNewRoute: typeof AppTeacherActivitiesNewRoute
   AppTeacherStudentsImportRoute: typeof AppTeacherStudentsImportRoute
   AppTeacherSubjectsSubjectIdRoute: typeof AppTeacherSubjectsSubjectIdRoute
+  AppTeacherActivitiesIndexRoute: typeof AppTeacherActivitiesIndexRoute
   AppTeacherStudentsIndexRoute: typeof AppTeacherStudentsIndexRoute
   AppTeacherSubjectsIndexRoute: typeof AppTeacherSubjectsIndexRoute
 }
 
 const AppTeacherRouteChildren: AppTeacherRouteChildren = {
   AppTeacherIndexRoute: AppTeacherIndexRoute,
+  AppTeacherActivitiesActivityIdRoute: AppTeacherActivitiesActivityIdRoute,
+  AppTeacherActivitiesNewRoute: AppTeacherActivitiesNewRoute,
   AppTeacherStudentsImportRoute: AppTeacherStudentsImportRoute,
   AppTeacherSubjectsSubjectIdRoute: AppTeacherSubjectsSubjectIdRoute,
+  AppTeacherActivitiesIndexRoute: AppTeacherActivitiesIndexRoute,
   AppTeacherStudentsIndexRoute: AppTeacherStudentsIndexRoute,
   AppTeacherSubjectsIndexRoute: AppTeacherSubjectsIndexRoute,
 }
