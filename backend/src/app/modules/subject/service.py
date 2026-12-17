@@ -2,7 +2,12 @@ from collections.abc import Sequence
 
 from sqlalchemy.exc import IntegrityError
 
-from app.modules.subject.exceptions import SubjectNameTaken, SubjectNeedsTeacher, SubjectNotFound
+from app.modules.subject.exceptions import (
+    SubjectHasActivities,
+    SubjectNameTaken,
+    SubjectNeedsTeacher,
+    SubjectNotFound,
+)
 from app.modules.subject.models import Subject
 from app.modules.subject.repository import SubjectRepository
 from app.modules.subject.schemas import SubjectIn, SubjectOut
@@ -59,7 +64,10 @@ class SubjectService:
         return (await self._outs([subject]))[0]
 
     async def delete(self, subject_id: int) -> None:
-        await self.subjects.delete(await self._get(subject_id))
+        subject = await self._get(subject_id)
+        if await self.subjects.has_activities(subject.id):
+            raise SubjectHasActivities()
+        await self.subjects.delete(subject)
 
     async def candidates(self, search: str | None) -> Sequence[AccountOut]:
         users, _ = await self.users.search_by_role(
