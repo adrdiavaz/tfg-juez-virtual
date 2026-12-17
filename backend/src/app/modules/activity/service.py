@@ -39,6 +39,10 @@ from app.modules.subject.schemas import SubjectRef
 from app.modules.user.models import User
 
 
+def _pick[T](new: T | None, current: T) -> T:
+    return current if new is None else new
+
+
 class ActivityService:
     def __init__(
         self,
@@ -212,38 +216,14 @@ class ActivityService:
         now = datetime.now(UTC)
         fields = data.model_fields_set
 
-        new_title = data.title if "title" in fields and data.title is not None else activity.title
-        new_statement = (
-            data.statement
-            if "statement" in fields and data.statement is not None
-            else activity.statement
-        )
-        new_subject_id = (
-            data.subject_id
-            if "subject_id" in fields and data.subject_id is not None
-            else activity.subject_id
-        )
-        new_mode = data.mode if "mode" in fields and data.mode is not None else activity.mode
-        new_modality = (
-            data.modality
-            if "modality" in fields and data.modality is not None
-            else activity.modality
-        )
-        new_language = (
-            data.language
-            if "language" in fields and data.language is not None
-            else activity.language
-        )
-        new_time_limit = (
-            data.time_limit_seconds
-            if "time_limit_seconds" in fields and data.time_limit_seconds is not None
-            else activity.time_limit_seconds
-        )
-        new_memory_limit = (
-            data.memory_limit_mb
-            if "memory_limit_mb" in fields and data.memory_limit_mb is not None
-            else activity.memory_limit_mb
-        )
+        new_title = _pick(data.title, activity.title)
+        new_statement = _pick(data.statement, activity.statement)
+        new_subject_id = _pick(data.subject_id, activity.subject_id)
+        new_mode = _pick(data.mode, activity.mode)
+        new_modality = _pick(data.modality, activity.modality)
+        new_language = _pick(data.language, activity.language)
+        new_time_limit = _pick(data.time_limit_seconds, activity.time_limit_seconds)
+        new_memory_limit = _pick(data.memory_limit_mb, activity.memory_limit_mb)
         new_opens_at = data.opens_at if "opens_at" in fields else activity.opens_at
         new_closes_at = data.closes_at if "closes_at" in fields else activity.closes_at
 
