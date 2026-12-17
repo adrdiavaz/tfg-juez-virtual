@@ -2,7 +2,7 @@ import pytest
 from httpx import AsyncClient, Response
 
 from app.modules.user.models import AccountStatus, Role, User
-from tests.conftest import MakeSubject, MakeUser, login
+from tests.conftest import MakeActivity, MakeSubject, MakeUser, login
 
 
 def code(response: Response) -> str:
@@ -157,3 +157,15 @@ async def test_teacher_candidates_are_searchable_and_exclude_disabled_and_other_
     assert await candidates(teacher.email) == [teacher.id]
     assert await candidates(disabled.identifier) == []
     assert await candidates(student.identifier) == []
+
+
+async def test_subject_with_activities_cannot_be_deleted(
+    client: AsyncClient, teacher: User, subject: object, make_activity: MakeActivity
+) -> None:
+    from app.modules.subject.models import Subject
+
+    assert isinstance(subject, Subject)
+    await make_activity(teacher, subject=subject)
+
+    response = await client.delete(f"/subjects/{subject.id}")
+    assert (response.status_code, code(response)) == (409, "subject_has_activities")

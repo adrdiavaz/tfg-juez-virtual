@@ -4,6 +4,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.engine import Connection
 
+import app.modules.activity.models  # type: ignore # noqa: F401, I001
 import app.modules.auth.models  # type: ignore # noqa: F401, I001
 import app.modules.group.models  # type: ignore # noqa: F401, I001
 import app.modules.subject.models  # type: ignore # noqa: F401, I001

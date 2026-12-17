@@ -4,6 +4,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.activity.models import Activity
 from app.modules.group.models import Group, GroupMember
 from app.modules.subject.models import Subject, SubjectTeacher
 from app.modules.user.models import User
@@ -92,4 +93,12 @@ class SubjectRepository:
                 select(func.count()).where(SubjectTeacher.subject_id == subject_id)
             )
             or 0
+        )
+
+    async def has_activities(self, subject_id: int) -> bool:
+        return (
+            await self.db.scalar(
+                select(Activity.id).where(Activity.subject_id == subject_id).limit(1)
+            )
+            is not None
         )

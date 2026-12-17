@@ -1,3 +1,4 @@
+export * from './activities/activities';
 export * from './auth/auth';
 export * from './groups/groups';
 export * from './students/students';

@@ -5,5 +5,6 @@ export type NavItem = {
     | '/admin/teachers'
     | '/teacher/students'
     | '/teacher/subjects'
+    | '/teacher/activities'
   label: string
 }

@@ -48,6 +48,7 @@ type FakeSubject = { id: number; name: string; teachers: AccountOut[] }
 let subjects: FakeSubject[]
 let groups: FakeGroup[]
 let pool: AccountOut[]
+let subjectHasActivities = false
 const requests: { method?: string; url?: string; data?: unknown }[] = []
 
 const apiError = (status: number, detail: unknown) =>
@@ -106,6 +107,9 @@ vi.mock('@/api/client', () => ({
       return subjectOut(subjects[0])
     }
     if (config.url === '/subjects/1' && method === 'delete') {
+      if (subjectHasActivities) {
+        throw apiError(409, { code: 'subject_has_activities' })
+      }
       subjects = []
       return undefined
     }
@@ -193,6 +197,7 @@ beforeEach(() => {
     { id: 1, name: 'grupoA', members: [pool[0]] },
     { id: 2, name: 'grupoC', members: [] },
   ]
+  subjectHasActivities = false
   requests.length = 0
 })
 
@@ -297,6 +302,27 @@ describe('asignaturas', () => {
     expect(
       await screen.findByText('Todavía no gestionas asignaturas'),
     ).toBeVisible()
+  })
+
+  it('muestra un aviso específico si la asignatura tiene actividades asociadas al eliminarla', async () => {
+    subjectHasActivities = true
+    const user = userEvent.setup()
+    renderPage('/teacher/subjects')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Acciones de Algoritmia' }),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: /Eliminar/ }))
+    await user.click(
+      screen.getByRole('button', { name: 'Eliminar asignatura' }),
+    )
+
+    expect(
+      await screen.findByText(
+        'No se puede eliminar la asignatura porque tiene actividades asociadas.',
+      ),
+    ).toBeVisible()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('avisa si la asignatura no existe', async () => {

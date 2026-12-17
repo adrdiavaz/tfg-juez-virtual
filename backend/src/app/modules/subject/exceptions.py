@@ -14,3 +14,8 @@ class SubjectNameTaken(HTTPException):
 class SubjectNeedsTeacher(HTTPException):
     def __init__(self) -> None:
         super().__init__(status.HTTP_409_CONFLICT, {"code": "subject_needs_teacher"})
+
+
+class SubjectHasActivities(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(status.HTTP_409_CONFLICT, {"code": "subject_has_activities"})
