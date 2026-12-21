@@ -74,3 +74,43 @@ export function localTimeZoneLabel(): string {
     return 'hora local'
   }
 }
+
+export function collaboratorErrorMessage(
+  code: string | undefined,
+  credential: string,
+): string {
+  switch (code) {
+    case 'teacher_not_found':
+      return `No existe ningún profesor con el nombre, identificador, usuario o correo «${credential}».`
+    case 'teacher_disabled':
+      return `${credential} tiene la cuenta desactivada.`
+    case 'already_collaborator':
+      return `${credential} ya es colaborador de esta actividad.`
+    case 'teacher_is_subject_teacher':
+      return `${credential} es profesor de la asignatura y ya gestiona la actividad.`
+    case 'teacher_ambiguous':
+      return `Hay varios profesores llamados «${credential}». Elige uno de la lista o escribe su identificador o correo.`
+    case 'activity_retired':
+      return 'La actividad está retirada y no admite cambios.'
+    case 'activity_owner_required':
+      return 'Solo un profesor de la asignatura puede gestionar los colaboradores.'
+    default:
+      return 'No se pudo añadir al colaborador. Inténtalo de nuevo.'
+  }
+}
+
+export function collaboratorRemoveErrorMessage(
+  code: string | undefined,
+  name: string,
+): string {
+  switch (code) {
+    case 'collaborator_not_found':
+      return `${name} ya no es colaborador de esta actividad.`
+    case 'activity_retired':
+      return 'La actividad está retirada y no admite cambios.'
+    case 'activity_owner_required':
+      return 'Solo un profesor de la asignatura puede gestionar los colaboradores.'
+    default:
+      return 'No se pudo retirar al colaborador. Inténtalo de nuevo.'
+  }
+}

@@ -119,6 +119,7 @@ export function CreateActivityView() {
           completed={completed}
           canNavigate={canNavigate}
           onSelect={setStep}
+          collaboratorsHint="Disponible al editar la actividad, una vez creada."
         />
 
         <div className="min-w-0 flex-1 max-w-3xl">
@@ -273,16 +274,6 @@ export function CreateActivityView() {
                   },
                 })
               }}
-            />
-          )}
-
-          {step === 'collaborators' && (
-            <PlaceholderStep
-              title="Colaboradores docentes"
-              description="Profesores adicionales con acceso a esta actividad."
-              notice="Los profesores de la asignatura seleccionada ya tienen control sobre la actividad. Podrás invitar a colaboradores externos una vez creada cuando se incorpore la gestión de colaboradores."
-              statusText="Sin guardar"
-              onBack={() => setStep('general')}
             />
           )}
         </div>

@@ -1,4 +1,5 @@
 import { Check, UserPlus } from 'lucide-react'
+import { useId } from 'react'
 import { ACTIVITY_STEPS } from '@/constants/activities'
 import { cn } from '@/lib/utils'
 import type { ActivityStep } from '@/types/activities'
@@ -8,6 +9,7 @@ type Props = {
   completed: Set<ActivityStep>
   canNavigate: (step: ActivityStep) => boolean
   onSelect: (step: ActivityStep) => void
+  collaboratorsHint?: string
 }
 
 export function ActivityStepper({
@@ -15,7 +17,10 @@ export function ActivityStepper({
   completed,
   canNavigate,
   onSelect,
+  collaboratorsHint,
 }: Props) {
+  const collaboratorsEnabled = canNavigate('collaborators')
+  const hintId = useId()
   return (
     <aside
       aria-label="Pasos de la actividad"
@@ -67,7 +72,10 @@ export function ActivityStepper({
       <div className="my-3 hidden border-t md:block" />
       <button
         type="button"
-        disabled={!canNavigate('collaborators')}
+        disabled={!collaboratorsEnabled}
+        aria-describedby={
+          !collaboratorsEnabled && collaboratorsHint ? hintId : undefined
+        }
         aria-current={current === 'collaborators' ? 'step' : undefined}
         onClick={() => onSelect('collaborators')}
         className={cn(
@@ -75,7 +83,7 @@ export function ActivityStepper({
           current === 'collaborators'
             ? 'border-border bg-card font-semibold text-foreground shadow-2xs'
             : 'border-transparent font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-          !canNavigate('collaborators') &&
+          !collaboratorsEnabled &&
             'cursor-not-allowed opacity-50 hover:bg-transparent',
         )}
       >
@@ -85,6 +93,11 @@ export function ActivityStepper({
         />
         <span>Colaboradores</span>
       </button>
+      {!collaboratorsEnabled && collaboratorsHint && (
+        <p id={hintId} className="mt-1 px-3 text-xs text-muted-foreground">
+          {collaboratorsHint}
+        </p>
+      )}
     </aside>
   )
 }
