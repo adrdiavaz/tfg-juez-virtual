@@ -70,9 +70,12 @@ vi.mock('@/api/client', () => ({
     if (config.url === '/subjects' && method === 'get') return subjects
     if (config.url === '/groups' && method === 'get') {
       const subjectId = config.params?.subject_id as number | undefined
+      const managed = groups.filter((g) =>
+        subjects.some((s) => s.id === g.subject_id),
+      )
       return subjectId
-        ? groups.filter((g) => g.subject_id === subjectId)
-        : groups
+        ? managed.filter((g) => g.subject_id === subjectId)
+        : managed
     }
 
     if (config.url === '/activities' && method === 'get') {
@@ -162,6 +165,13 @@ vi.mock('@/api/client', () => ({
       target.closes_at = newClose
       target.updated_at = new Date().toISOString()
       return { ...target }
+    }
+
+    const groupsMatch = /^\/activities\/(\d+)\/groups$/.exec(config.url ?? '')
+    if (groupsMatch && method === 'get') {
+      const target = activities.find((a) => a.id === Number(groupsMatch[1]))
+      if (!target) throw apiError(404, { code: 'activity_not_found' })
+      return groups.filter((g) => g.subject_id === target.subject.id)
     }
 
     const detailMatch = /^\/activities\/(\d+)$/.exec(config.url ?? '')
@@ -734,6 +744,22 @@ describe('edición por bloques y bloqueos (IU-012, IU-013, IU-016)', () => {
       title: 'actividad_sin_entregas',
       statement: 'Enunciado 3',
       subject_id: 2,
+    })
+  })
+
+  it('permite al colaborador asignar grupos de una asignatura que no imparte', async () => {
+    subjects = subjects.filter((s) => s.id !== 1)
+    activities[0].my_role = 'collaborator'
+    const user = userEvent.setup()
+    renderPage('/teacher/activities/1?step=participants')
+
+    await user.type(await screen.findByLabelText('Grupos asignados'), 'grupoB')
+    await user.click(await screen.findByRole('option', { name: /grupoB/ }))
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByText('Cambios guardados.')).toBeVisible()
+    expect(sent('patch', '/activities/1')?.data).toEqual({
+      group_ids: [10, 11],
     })
   })
 
