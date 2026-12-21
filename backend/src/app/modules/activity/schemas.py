@@ -19,6 +19,7 @@ from app.modules.activity.models import (
 )
 from app.modules.group.schemas import GroupRef
 from app.modules.subject.schemas import SubjectRef
+from app.modules.user.schemas import AccountOut
 
 ActivityTitle = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
@@ -147,3 +148,7 @@ class ActivityDeleteOutcome(StrEnum):
 class ActivityDeleteResult(BaseModel):
     outcome: ActivityDeleteOutcome
     activity: ActivityDetail | None = None
+
+
+class ActivityTeacherOut(AccountOut):
+    role: ActivityRole

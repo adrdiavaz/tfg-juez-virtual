@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from app.modules.user.schemas import AccountIn, AccountOut
+from app.modules.user.schemas import AccountIn, AccountOut, Text
 
 
 class TeacherIn(AccountIn):
@@ -9,6 +9,10 @@ class TeacherIn(AccountIn):
 
 class TeacherOut(AccountOut):
     pass
+
+
+class TeacherRefIn(BaseModel):
+    credential: Text
 
 
 class TeacherPage(BaseModel):

@@ -28,13 +28,7 @@ class GroupService:
         return group
 
     async def _out(self, group: Group, member_count: int) -> GroupOut:
-        return GroupOut(
-            id=group.id,
-            name=group.name,
-            subject_id=group.subject_id,
-            subject_name=await self.groups.subject_name(group.subject_id),
-            member_count=member_count,
-        )
+        return GroupOut.of(group, await self.groups.subject_name(group.subject_id), member_count)
 
     async def _detail(self, group: Group) -> GroupDetail:
         members = await self.groups.members(group.id)
@@ -45,16 +39,7 @@ class GroupService:
 
     async def list(self, subject_id: int | None) -> list[GroupOut]:
         rows = await self.groups.list_managed(self.teacher.id, subject_id)
-        return [
-            GroupOut(
-                id=group.id,
-                name=group.name,
-                subject_id=group.subject_id,
-                subject_name=subject,
-                member_count=n,
-            )
-            for group, subject, n in rows
-        ]
+        return [GroupOut.of(group, subject, n) for group, subject, n in rows]
 
     async def create(self, data: GroupIn) -> GroupOut:
         if not await self.subjects.is_managed_by(data.subject_id, self.teacher.id):

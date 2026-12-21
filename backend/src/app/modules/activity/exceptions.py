@@ -54,3 +54,18 @@ class ExamCloseNotExtended(HTTPException):
 class InvalidExamSchedule(HTTPException):
     def __init__(self, code: str = "invalid_exam_schedule") -> None:
         super().__init__(status.HTTP_422_UNPROCESSABLE_CONTENT, {"code": code})
+
+
+class CollaboratorNotFound(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(status.HTTP_404_NOT_FOUND, {"code": "collaborator_not_found"})
+
+
+class AlreadyCollaborator(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(status.HTTP_409_CONFLICT, {"code": "already_collaborator"})
+
+
+class TeacherIsSubjectTeacher(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(status.HTTP_409_CONFLICT, {"code": "teacher_is_subject_teacher"})

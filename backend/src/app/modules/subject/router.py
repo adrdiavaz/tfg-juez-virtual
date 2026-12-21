@@ -5,10 +5,12 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_session
+from app.modules.activity.repository import ActivityRepository
 from app.modules.auth.dependencies import require_role
 from app.modules.subject.repository import SubjectRepository
-from app.modules.subject.schemas import SubjectIn, SubjectOut, TeacherRefIn
+from app.modules.subject.schemas import SubjectIn, SubjectOut
 from app.modules.subject.service import SubjectService
+from app.modules.teacher.schemas import TeacherRefIn
 from app.modules.user.models import Role, User
 from app.modules.user.repository import UserRepository
 from app.modules.user.schemas import AccountOut
@@ -23,7 +25,9 @@ Teacher = Annotated[User, Depends(require_teacher)]
 def get_subject_service(
     db: Annotated[AsyncSession, Depends(get_session)], teacher: Teacher
 ) -> SubjectService:
-    return SubjectService(SubjectRepository(db), UserRepository(db), teacher)
+    return SubjectService(
+        SubjectRepository(db), UserRepository(db), ActivityRepository(db), teacher
+    )
 
 
 Service = Annotated[SubjectService, Depends(get_subject_service)]

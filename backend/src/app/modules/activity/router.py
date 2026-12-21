@@ -1,6 +1,7 @@
+from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_session
@@ -11,13 +12,18 @@ from app.modules.activity.schemas import (
     ActivityDeleteResult,
     ActivityDetail,
     ActivityPage,
+    ActivityTeacherOut,
     ActivityUpdateIn,
     ExamCloseExtendIn,
 )
 from app.modules.activity.service import ActivityService
 from app.modules.auth.dependencies import require_role
+from app.modules.group.repository import GroupRepository
+from app.modules.group.schemas import GroupOut
 from app.modules.subject.repository import SubjectRepository
+from app.modules.teacher.schemas import TeacherRefIn
 from app.modules.user.models import Role, User
+from app.modules.user.repository import UserRepository
 
 require_teacher = require_role(Role.TEACHER)
 
@@ -31,7 +37,13 @@ Teacher = Annotated[User, Depends(require_teacher)]
 def get_activity_service(
     db: Annotated[AsyncSession, Depends(get_session)], teacher: Teacher
 ) -> ActivityService:
-    return ActivityService(ActivityRepository(db), SubjectRepository(db), teacher)
+    return ActivityService(
+        ActivityRepository(db),
+        SubjectRepository(db),
+        UserRepository(db),
+        GroupRepository(db),
+        teacher,
+    )
 
 
 Service = Annotated[ActivityService, Depends(get_activity_service)]
@@ -86,3 +98,34 @@ async def extend_exam_close(
 @router.delete("/{activity_id}", response_model=ActivityDeleteResult)
 async def delete_activity(activity_id: int, service: Service) -> ActivityDeleteResult:
     return await service.delete(activity_id)
+
+
+@router.get("/{activity_id}/groups", response_model=list[GroupOut])
+async def list_activity_groups(activity_id: int, service: Service) -> Sequence[GroupOut]:
+    return await service.list_groups(activity_id)
+
+
+@router.get("/{activity_id}/collaborators", response_model=list[ActivityTeacherOut])
+async def list_activity_teachers(
+    activity_id: int, service: Service
+) -> Sequence[ActivityTeacherOut]:
+    return await service.list_teachers(activity_id)
+
+
+@router.post(
+    "/{activity_id}/collaborators",
+    response_model=list[ActivityTeacherOut],
+)
+async def add_collaborator(
+    activity_id: int, body: TeacherRefIn, service: Service
+) -> Sequence[ActivityTeacherOut]:
+    return await service.add_collaborator(activity_id, body.credential)
+
+
+@router.delete(
+    "/{activity_id}/collaborators/{teacher_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
+async def remove_collaborator(activity_id: int, teacher_id: int, service: Service) -> None:
+    await service.remove_collaborator(activity_id, teacher_id)
