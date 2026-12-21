@@ -8,11 +8,14 @@ from app.modules.activity.exceptions import (
     ActivityNotFound,
     ActivityOwnerRequired,
     ActivityRetired,
+    AlreadyCollaborator,
+    CollaboratorNotFound,
     ExamAlreadyOpened,
     ExamCannotRemoveGroup,
     ExamCloseNotExtended,
     ExamNotOpen,
     InvalidExamSchedule,
+    TeacherIsSubjectTeacher,
 )
 from app.modules.activity.models import (
     Activity,
@@ -28,15 +31,20 @@ from app.modules.activity.schemas import (
     ActivityDetail,
     ActivityPage,
     ActivitySummary,
+    ActivityTeacherOut,
     ActivityUpdateIn,
     ExamCloseExtendIn,
 )
 from app.modules.group.exceptions import GroupNotFound
-from app.modules.group.schemas import GroupRef
+from app.modules.group.repository import GroupRepository
+from app.modules.group.schemas import GroupOut, GroupRef
 from app.modules.subject.exceptions import SubjectNotFound
 from app.modules.subject.repository import SubjectRepository
 from app.modules.subject.schemas import SubjectRef
-from app.modules.user.models import User
+from app.modules.teacher.exceptions import TeacherAmbiguous, TeacherDisabled, TeacherNotFound
+from app.modules.user.models import AccountStatus, Role, User
+from app.modules.user.repository import UserRepository
+from app.modules.user.schemas import AccountOut
 
 
 def _pick[T](new: T | None, current: T) -> T:
@@ -48,10 +56,14 @@ class ActivityService:
         self,
         activities: ActivityRepository,
         subjects: SubjectRepository,
+        users: UserRepository,
+        groups: GroupRepository,
         teacher: User,
     ) -> None:
         self.activities = activities
         self.subjects = subjects
+        self.users = users
+        self.groups = groups
         self.teacher = teacher
 
     async def _context(
@@ -208,6 +220,11 @@ class ActivityService:
         activity, role = await self._get(activity_id)
         return await self._detail(activity, role, datetime.now(UTC))
 
+    async def list_groups(self, activity_id: int) -> Sequence[GroupOut]:
+        activity, _ = await self._get(activity_id)
+        rows = await self.groups.list_in_subject(activity.subject_id)
+        return [GroupOut.of(group, subject, n) for group, subject, n in rows]
+
     async def update(self, activity_id: int, data: ActivityUpdateIn) -> ActivityDetail:
         activity, role = await self._get(activity_id)
         if activity.is_retired:
@@ -299,6 +316,8 @@ class ActivityService:
         await self.activities.save(activity)
         if groups_updated:
             await self.activities.set_groups(activity.id, target_group_ids)
+        if subject_changed:
+            await self.activities.drop_subject_teacher_collaborators(activity.id, new_subject_id)
         return await self._detail(activity, role, now)
 
     async def extend_close(self, activity_id: int, data: ExamCloseExtendIn) -> ActivityDetail:
@@ -338,3 +357,56 @@ class ActivityService:
 
         await self.activities.delete(activity)
         return ActivityDeleteResult(outcome=ActivityDeleteOutcome.DELETED, activity=None)
+
+    async def _teachers(self, activity: Activity) -> Sequence[ActivityTeacherOut]:
+        owners = (await self.subjects.teachers([activity.subject_id])).get(activity.subject_id, [])
+        collaborators = await self.activities.collaborators(activity)
+        return [
+            ActivityTeacherOut(**AccountOut.model_validate(u).model_dump(), role=role)
+            for role, users in (
+                (ActivityRole.OWNER, owners),
+                (ActivityRole.COLLABORATOR, collaborators),
+            )
+            for u in users
+        ]
+
+    async def _find_teacher(self, credential: str) -> User:
+        user = await self.users.get_by_credential(credential)
+        if user is None or user.role is not Role.TEACHER:
+            by_name = await self.users.by_full_name(Role.TEACHER, credential, limit=2)
+            if len(by_name) > 1:
+                raise TeacherAmbiguous()
+            if not by_name:
+                raise TeacherNotFound()
+            user = by_name[0]
+        return user
+
+    async def _get_manageable(self, activity_id: int) -> Activity:
+        activity, role = await self._get(activity_id)
+        if role is not ActivityRole.OWNER:
+            raise ActivityOwnerRequired()
+        if activity.is_retired:
+            raise ActivityRetired()
+        return activity
+
+    async def list_teachers(self, activity_id: int) -> Sequence[ActivityTeacherOut]:
+        activity, _ = await self._get(activity_id)
+        return await self._teachers(activity)
+
+    async def add_collaborator(
+        self, activity_id: int, credential: str
+    ) -> Sequence[ActivityTeacherOut]:
+        activity = await self._get_manageable(activity_id)
+        user = await self._find_teacher(credential)
+        if user.status is AccountStatus.DISABLED:
+            raise TeacherDisabled()
+        if await self.subjects.is_managed_by(activity.subject_id, user.id):
+            raise TeacherIsSubjectTeacher()
+        if not await self.activities.add_collaborator(activity.id, user.id):
+            raise AlreadyCollaborator()
+        return await self._teachers(activity)
+
+    async def remove_collaborator(self, activity_id: int, teacher_id: int) -> None:
+        activity = await self._get_manageable(activity_id)
+        if not await self.activities.remove_collaborator(activity.id, teacher_id):
+            raise CollaboratorNotFound()

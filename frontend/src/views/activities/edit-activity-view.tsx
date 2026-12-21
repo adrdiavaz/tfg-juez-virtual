@@ -7,9 +7,9 @@ import { apiErrorCode } from '@/api/errors'
 import {
   useExtendExamCloseActivitiesActivityIdExtendClosePost,
   useGetActivityActivitiesActivityIdGet,
+  useListActivityGroupsActivitiesActivityIdGroupsGet,
   useUpdateActivityActivitiesActivityIdPatch,
 } from '@/api/generated/activities/activities'
-import { useListGroupsGroupsGet } from '@/api/generated/groups/groups'
 import type { ActivityUpdateIn } from '@/api/generated/model'
 import { useListSubjectsSubjectsGet } from '@/api/generated/subjects/subjects'
 import {
@@ -18,6 +18,7 @@ import {
 } from '@/components/activities/activity-badges'
 import { ActivityStepper } from '@/components/activities/activity-stepper'
 import { AvailabilityStepForm } from '@/components/activities/availability-step-form'
+import { CollaboratorsStep } from '@/components/activities/collaborators-step'
 import { EvaluationStepForm } from '@/components/activities/evaluation-step-form'
 import { GeneralStepForm } from '@/components/activities/general-step-form'
 import { ParticipantsStepForm } from '@/components/activities/participants-step-form'
@@ -111,10 +112,7 @@ export function EditActivityView() {
   const activity = activityQuery.data
   const subjects = useListSubjectsSubjectsGet().data ?? []
   const groups =
-    useListGroupsGroupsGet(
-      activity ? { subject_id: activity.subject.id } : undefined,
-      { query: { enabled: !!activity } },
-    ).data ?? []
+    useListActivityGroupsActivitiesActivityIdGroupsGet(activityId).data ?? []
 
   const update = useUpdateActivityActivitiesActivityIdPatch({
     mutation: {
@@ -399,6 +397,7 @@ export function EditActivityView() {
               defaultGroupIds={activity.groups.map((g) => g.id)}
               mode="edit"
               isExamOpened={isExamOpened}
+              canCreateGroups={activity.my_role === 'owner'}
               lockedGroupIds={activity.groups.map((g) => g.id)}
               readOnly={isRetired}
               busy={update.isPending}
@@ -434,12 +433,10 @@ export function EditActivityView() {
           )}
 
           {step === 'collaborators' && (
-            <PlaceholderStep
-              title="Colaboradores docentes"
-              description="Profesores adicionales con acceso a esta actividad."
-              notice="Todos los profesores de la asignatura ya controlan esta actividad. La gestión de colaboradores externos se incorporará en la siguiente tarea."
-              statusText={statusText}
-              onBack={() => setStep('general')}
+            <CollaboratorsStep
+              activityId={activity.id}
+              canManage={activity.my_role === 'owner'}
+              isRetired={isRetired}
             />
           )}
         </div>

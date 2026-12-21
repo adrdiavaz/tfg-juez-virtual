@@ -15,6 +15,7 @@ type Props = {
   mode: 'create' | 'edit'
   isSaved?: boolean
   isExamOpened?: boolean
+  canCreateGroups?: boolean
   lockedGroupIds?: number[]
   readOnly?: boolean
   busy?: boolean
@@ -37,6 +38,7 @@ export function ParticipantsStepForm({
   mode,
   isSaved = false,
   isExamOpened = false,
+  canCreateGroups = true,
   lockedGroupIds = [],
   readOnly = false,
   busy = false,
@@ -104,16 +106,22 @@ export function ParticipantsStepForm({
       ) : groups.length === 0 ? (
         <Alert>
           <AlertDescription>
-            Esta asignatura aún no tiene grupos. Puedes guardar la actividad sin
-            grupos o{' '}
-            <Link
-              to="/teacher/subjects/$subjectId"
-              params={{ subjectId: String(subjectId) }}
-              className="font-semibold underline"
-            >
-              crear un grupo en la asignatura
-            </Link>
-            .
+            {canCreateGroups ? (
+              <>
+                Esta asignatura aún no tiene grupos. Puedes guardar la actividad
+                sin grupos o{' '}
+                <Link
+                  to="/teacher/subjects/$subjectId"
+                  params={{ subjectId: String(subjectId) }}
+                  className="font-semibold underline"
+                >
+                  crear un grupo en la asignatura
+                </Link>
+                .
+              </>
+            ) : (
+              'Esta asignatura aún no tiene grupos.'
+            )}
           </AlertDescription>
         </Alert>
       ) : (

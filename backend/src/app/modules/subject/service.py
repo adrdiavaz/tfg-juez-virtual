@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from sqlalchemy.exc import IntegrityError
 
+from app.modules.activity.repository import ActivityRepository
 from app.modules.subject.exceptions import (
     SubjectHasActivities,
     SubjectNameTaken,
@@ -18,9 +19,16 @@ from app.modules.user.schemas import AccountOut
 
 
 class SubjectService:
-    def __init__(self, subjects: SubjectRepository, users: UserRepository, teacher: User) -> None:
+    def __init__(
+        self,
+        subjects: SubjectRepository,
+        users: UserRepository,
+        activities: ActivityRepository,
+        teacher: User,
+    ) -> None:
         self.subjects = subjects
         self.users = users
+        self.activities = activities
         self.teacher = teacher
 
     async def _get(self, subject_id: int) -> Subject:
@@ -83,6 +91,7 @@ class SubjectService:
         if user is None or user.role is not Role.TEACHER or user.status is AccountStatus.DISABLED:
             raise TeacherNotFound()
         await self.subjects.add_teacher(subject.id, user.id)
+        await self.activities.drop_collaborations(user.id, subject.id)
         return (await self._outs([subject]))[0]
 
     async def remove_teacher(self, subject_id: int, teacher_id: int) -> None:

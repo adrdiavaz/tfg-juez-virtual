@@ -16,6 +16,7 @@ from app.modules.activity.models import (
 from app.modules.group.models import Group
 from app.modules.group.schemas import GroupRef
 from app.modules.subject.models import Subject, SubjectTeacher
+from app.modules.user.models import User
 
 
 def _accessible_to(teacher_id: int) -> ColumnElement[bool]:
@@ -186,6 +187,63 @@ class ActivityRepository:
             .values([{"activity_id": activity_id, "group_id": gid} for gid in unique_ids])
             .on_conflict_do_nothing()
         )
+
+    async def collaborators(self, activity: Activity) -> Sequence[User]:
+        result = await self.db.scalars(
+            select(User)
+            .join(ActivityCollaborator, ActivityCollaborator.teacher_id == User.id)
+            .where(
+                ActivityCollaborator.activity_id == activity.id,
+                ~exists(
+                    select(1).where(
+                        SubjectTeacher.subject_id == activity.subject_id,
+                        SubjectTeacher.teacher_id == User.id,
+                    )
+                ),
+            )
+            .order_by(User.username, User.id)
+        )
+        return result.all()
+
+    async def drop_collaborations(self, teacher_id: int, subject_id: int) -> None:
+        await self.db.execute(
+            delete(ActivityCollaborator).where(
+                ActivityCollaborator.teacher_id == teacher_id,
+                ActivityCollaborator.activity_id.in_(
+                    select(Activity.id).where(Activity.subject_id == subject_id)
+                ),
+            )
+        )
+
+    async def drop_subject_teacher_collaborators(self, activity_id: int, subject_id: int) -> None:
+        await self.db.execute(
+            delete(ActivityCollaborator).where(
+                ActivityCollaborator.activity_id == activity_id,
+                ActivityCollaborator.teacher_id.in_(
+                    select(SubjectTeacher.teacher_id).where(SubjectTeacher.subject_id == subject_id)
+                ),
+            )
+        )
+
+    async def add_collaborator(self, activity_id: int, teacher_id: int) -> bool:
+        added = await self.db.scalar(
+            insert(ActivityCollaborator)
+            .values(activity_id=activity_id, teacher_id=teacher_id)
+            .on_conflict_do_nothing()
+            .returning(ActivityCollaborator.teacher_id)
+        )
+        return added is not None
+
+    async def remove_collaborator(self, activity_id: int, teacher_id: int) -> bool:
+        removed = await self.db.scalar(
+            delete(ActivityCollaborator)
+            .where(
+                ActivityCollaborator.activity_id == activity_id,
+                ActivityCollaborator.teacher_id == teacher_id,
+            )
+            .returning(ActivityCollaborator.teacher_id)
+        )
+        return removed is not None
 
     async def add(self, activity: Activity) -> None:
         self.db.add(activity)

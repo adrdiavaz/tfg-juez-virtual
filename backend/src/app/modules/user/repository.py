@@ -21,6 +21,16 @@ class UserRepository:
     async def get_by_credential(self, credential: str) -> User | None:
         return await self.db.scalar(select(User).where(_matches(credential)))
 
+    async def by_full_name(self, role: Role, full_name: str, *, limit: int) -> Sequence[User]:
+        name = func.lower(func.concat(User.first_name, " ", User.last_name))
+        result = await self.db.scalars(
+            select(User)
+            .where(User.role == role, name == " ".join(full_name.split()).lower())
+            .order_by(User.id)
+            .limit(limit)
+        )
+        return result.all()
+
     async def get(self, user_id: int) -> User | None:
         return await self.db.get(User, user_id)
 

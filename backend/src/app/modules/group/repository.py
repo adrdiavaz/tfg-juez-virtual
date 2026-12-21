@@ -35,20 +35,26 @@ class GroupRepository:
     async def subject_name(self, subject_id: int) -> str:
         return await self.db.scalar(select(Subject.name).where(Subject.id == subject_id)) or ""
 
-    async def list_managed(
-        self, teacher_id: int, subject_id: int | None
-    ) -> list[tuple[Group, str, int]]:
+    async def _list(self, *where: ColumnElement[bool]) -> list[tuple[Group, str, int]]:
         query = (
             select(Group, Subject.name, func.count(GroupMember.student_id))
             .join(Subject, Subject.id == Group.subject_id)
             .outerjoin(GroupMember, GroupMember.group_id == Group.id)
-            .where(_managed(teacher_id))
+            .where(*where)
             .group_by(Group.id, Subject.name)
             .order_by(Subject.name, Group.name, Group.id)
         )
-        if subject_id is not None:
-            query = query.where(Group.subject_id == subject_id)
         return [(group, subject, count) for group, subject, count in (await self.db.execute(query))]
+
+    async def list_managed(
+        self, teacher_id: int, subject_id: int | None
+    ) -> list[tuple[Group, str, int]]:
+        if subject_id is None:
+            return await self._list(_managed(teacher_id))
+        return await self._list(_managed(teacher_id), Group.subject_id == subject_id)
+
+    async def list_in_subject(self, subject_id: int) -> list[tuple[Group, str, int]]:
+        return await self._list(Group.subject_id == subject_id)
 
     async def managed(self, teacher_id: int, group_ids: Collection[int]) -> Sequence[Group]:
         result = await self.db.scalars(
