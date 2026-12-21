@@ -19,6 +19,7 @@ export * from './activityPage';
 export * from './activityRole';
 export * from './activityStatus';
 export * from './activitySummary';
+export * from './activityTeacherOut';
 export * from './activityUpdateIn';
 export * from './bodyImportStudentsStudentsImportPost';
 export * from './csvError';

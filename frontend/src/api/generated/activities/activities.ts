@@ -28,10 +28,13 @@ import type {
   ActivityDeleteResult,
   ActivityDetail,
   ActivityPage,
+  ActivityTeacherOut,
   ActivityUpdateIn,
   ExamCloseExtendIn,
+  GroupOut,
   HTTPValidationError,
-  ListActivitiesActivitiesGetParams
+  ListActivitiesActivitiesGetParams,
+  TeacherRefIn
 } from '../model';
 
 import { apiClient } from '../../client';
@@ -500,4 +503,318 @@ export const useExtendExamCloseActivitiesActivityIdExtendClosePost = <TError = H
         TContext
       > => {
       return useMutation(getExtendExamCloseActivitiesActivityIdExtendClosePostMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary List Activity Groups
+ */
+export const listActivityGroupsActivitiesActivityIdGroupsGet = (
+    activityId: number,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<GroupOut[]>(
+      {url: `/activities/${activityId}/groups`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getListActivityGroupsActivitiesActivityIdGroupsGetQueryKey = (activityId: number,) => {
+    return [
+    `/activities/${activityId}/groups`
+    ] as const;
+    }
+
+
+export const getListActivityGroupsActivitiesActivityIdGroupsGetQueryOptions = <TData = Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError = HTTPValidationError>(activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListActivityGroupsActivitiesActivityIdGroupsGetQueryKey(activityId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>> = ({ signal }) => listActivityGroupsActivitiesActivityIdGroupsGet(activityId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: activityId !== null && activityId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListActivityGroupsActivitiesActivityIdGroupsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>>
+export type ListActivityGroupsActivitiesActivityIdGroupsGetQueryError = HTTPValidationError
+
+
+/** @summary List Activity Groups */
+export function useListActivityGroupsActivitiesActivityIdGroupsGet<TData = Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError = HTTPValidationError>(
+ activityId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Activity Groups */
+export function useListActivityGroupsActivitiesActivityIdGroupsGet<TData = Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError = HTTPValidationError>(
+ activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Activity Groups */
+export function useListActivityGroupsActivitiesActivityIdGroupsGet<TData = Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError = HTTPValidationError>(
+ activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Activity Groups */
+export function useListActivityGroupsActivitiesActivityIdGroupsGet<TData = Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError = HTTPValidationError>(
+ activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityGroupsActivitiesActivityIdGroupsGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListActivityGroupsActivitiesActivityIdGroupsGetQueryOptions(activityId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary List Activity Teachers
+ */
+export const listActivityTeachersActivitiesActivityIdCollaboratorsGet = (
+    activityId: number,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<ActivityTeacherOut[]>(
+      {url: `/activities/${activityId}/collaborators`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getListActivityTeachersActivitiesActivityIdCollaboratorsGetQueryKey = (activityId: number,) => {
+    return [
+    `/activities/${activityId}/collaborators`
+    ] as const;
+    }
+
+
+export const getListActivityTeachersActivitiesActivityIdCollaboratorsGetQueryOptions = <TData = Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError = HTTPValidationError>(activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListActivityTeachersActivitiesActivityIdCollaboratorsGetQueryKey(activityId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>> = ({ signal }) => listActivityTeachersActivitiesActivityIdCollaboratorsGet(activityId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: activityId !== null && activityId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListActivityTeachersActivitiesActivityIdCollaboratorsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>>
+export type ListActivityTeachersActivitiesActivityIdCollaboratorsGetQueryError = HTTPValidationError
+
+
+/** @summary List Activity Teachers */
+export function useListActivityTeachersActivitiesActivityIdCollaboratorsGet<TData = Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError = HTTPValidationError>(
+ activityId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Activity Teachers */
+export function useListActivityTeachersActivitiesActivityIdCollaboratorsGet<TData = Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError = HTTPValidationError>(
+ activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Activity Teachers */
+export function useListActivityTeachersActivitiesActivityIdCollaboratorsGet<TData = Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError = HTTPValidationError>(
+ activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Activity Teachers */
+export function useListActivityTeachersActivitiesActivityIdCollaboratorsGet<TData = Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError = HTTPValidationError>(
+ activityId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listActivityTeachersActivitiesActivityIdCollaboratorsGet>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListActivityTeachersActivitiesActivityIdCollaboratorsGetQueryOptions(activityId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Add Collaborator
+ */
+export const addCollaboratorActivitiesActivityIdCollaboratorsPost = (
+    activityId: number,
+    teacherRefIn: TeacherRefIn,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<ActivityTeacherOut[]>(
+      {url: `/activities/${activityId}/collaborators`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: teacherRefIn, signal
+    },
+      options);
+    }
+
+
+
+
+export const getAddCollaboratorActivitiesActivityIdCollaboratorsPostMutationKey = () => ['addCollaboratorActivitiesActivityIdCollaboratorsPost'] as const;
+
+export const getAddCollaboratorActivitiesActivityIdCollaboratorsPostMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addCollaboratorActivitiesActivityIdCollaboratorsPost>>, TError,AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof addCollaboratorActivitiesActivityIdCollaboratorsPost>>, TError,AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationVariables, TContext> => {
+
+const mutationKey = getAddCollaboratorActivitiesActivityIdCollaboratorsPostMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addCollaboratorActivitiesActivityIdCollaboratorsPost>>, AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationVariables> = (props) => {
+          const {activityId,data} = props ?? {};
+
+          return  addCollaboratorActivitiesActivityIdCollaboratorsPost(activityId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationResult = NonNullable<Awaited<ReturnType<typeof addCollaboratorActivitiesActivityIdCollaboratorsPost>>>
+    export type AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationBody = TeacherRefIn
+    export type AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationError = HTTPValidationError
+    export type AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationVariables = {activityId: number;data: TeacherRefIn}
+
+    /** @summary Add Collaborator */
+export const useAddCollaboratorActivitiesActivityIdCollaboratorsPost = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addCollaboratorActivitiesActivityIdCollaboratorsPost>>, TError,AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addCollaboratorActivitiesActivityIdCollaboratorsPost>>,
+        TError,
+        AddCollaboratorActivitiesActivityIdCollaboratorsPostMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddCollaboratorActivitiesActivityIdCollaboratorsPostMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Remove Collaborator
+ */
+export const removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete = (
+    activityId: number,
+    teacherId: number,
+ options?: SecondParameter<typeof apiClient>,signal?: AbortSignal
+) => {
+
+
+      return apiClient<void>(
+      {url: `/activities/${activityId}/collaborators/${teacherId}`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getRemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationKey = () => ['removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete'] as const;
+
+export const getRemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationOptions = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete>>, TError,RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete>>, TError,RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationVariables, TContext> => {
+
+const mutationKey = getRemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete>>, RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationVariables> = (props) => {
+          const {activityId,teacherId} = props ?? {};
+
+          return  removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete(activityId,teacherId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete>>>
+
+    export type RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationError = HTTPValidationError
+    export type RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationVariables = {activityId: number;teacherId: number}
+
+    /** @summary Remove Collaborator */
+export const useRemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete = <TError = HTTPValidationError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete>>, TError,RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDelete>>,
+        TError,
+        RemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveCollaboratorActivitiesActivityIdCollaboratorsTeacherIdDeleteMutationOptions(options), queryClient);
     }
