@@ -1,0 +1,2 @@
+export const MAX_CASE_TEXT_LENGTH = 1024 * 1024
+export const MAX_CASES_ARCHIVE_BYTES = 10 * 1024 * 1024

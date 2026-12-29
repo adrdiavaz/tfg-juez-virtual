@@ -18,6 +18,7 @@ from app.modules.activity.schemas import (
 )
 from app.modules.activity.service import ActivityService
 from app.modules.auth.dependencies import require_role
+from app.modules.evaluation.repository import EvaluationRepository
 from app.modules.group.repository import GroupRepository
 from app.modules.group.schemas import GroupOut
 from app.modules.subject.repository import SubjectRepository
@@ -42,6 +43,7 @@ def get_activity_service(
         SubjectRepository(db),
         UserRepository(db),
         GroupRepository(db),
+        EvaluationRepository(db),
         teacher,
     )
 

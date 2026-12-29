@@ -23,5 +23,27 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  go-judge:
+    build: ./docker/go-judge
+    restart: unless-stopped
+    privileged: true
+    shm_size: 256m
+    environment:
+      ES_HTTP_ADDR: ":5050"
+      ES_AUTH_TOKEN: ${GO_JUDGE_AUTH_TOKEN:?define GO_JUDGE_AUTH_TOKEN en .env}
+    ports:
+      - "127.0.0.1:5050:5050"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, urllib.request; r = urllib.request.Request('http://127.0.0.1:5050/version', headers={'Authorization': 'Bearer ' + os.environ['ES_AUTH_TOKEN']}); urllib.request.urlopen(r, timeout=2)",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
 volumes:
   pgdata:

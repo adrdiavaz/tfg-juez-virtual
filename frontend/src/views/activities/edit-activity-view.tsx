@@ -12,6 +12,7 @@ import {
 } from '@/api/generated/activities/activities'
 import type { ActivityUpdateIn } from '@/api/generated/model'
 import { useListSubjectsSubjectsGet } from '@/api/generated/subjects/subjects'
+import { useListTestCasesActivitiesActivityIdTestCasesGet } from '@/api/generated/test-cases/test-cases'
 import {
   ActivityModeBadge,
   ActivityStatusBadge,
@@ -22,8 +23,8 @@ import { CollaboratorsStep } from '@/components/activities/collaborators-step'
 import { EvaluationStepForm } from '@/components/activities/evaluation-step-form'
 import { GeneralStepForm } from '@/components/activities/general-step-form'
 import { ParticipantsStepForm } from '@/components/activities/participants-step-form'
-import { PlaceholderStep } from '@/components/activities/placeholder-step'
 import { ReviewStep } from '@/components/activities/review-step'
+import { TestCasesStep } from '@/components/activities/test-cases-step'
 import { LoadError } from '@/components/shared/load-error'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
@@ -52,6 +53,7 @@ import {
   submissionsLabel,
   toDateTimeLocalValue,
 } from '@/utils/activities'
+import { publicCasesLabel } from '@/utils/test-cases'
 
 const route = getRouteApi('/_app/teacher/activities/$activityId')
 
@@ -113,6 +115,8 @@ export function EditActivityView() {
   const subjects = useListSubjectsSubjectsGet().data ?? []
   const groups =
     useListActivityGroupsActivitiesActivityIdGroupsGet(activityId).data ?? []
+  const testCases =
+    useListTestCasesActivitiesActivityIdTestCasesGet(activityId).data ?? []
 
   const update = useUpdateActivityActivitiesActivityIdPatch({
     mutation: {
@@ -267,7 +271,11 @@ export function EditActivityView() {
       <div className="flex flex-col gap-8 md:flex-row">
         <ActivityStepper
           current={step}
-          completed={COMPLETED_EDIT_STEPS}
+          completed={
+            testCases.length > 0
+              ? new Set([...COMPLETED_EDIT_STEPS, 'tests'])
+              : COMPLETED_EDIT_STEPS
+          }
           canNavigate={() => true}
           onSelect={setStep}
         />
@@ -379,11 +387,26 @@ export function EditActivityView() {
           )}
 
           {step === 'tests' && (
-            <PlaceholderStep
-              title="Casos de prueba"
-              description="Entrada, salida esperada y visibilidad pública o privada de las pruebas."
-              notice="La gestión e importación de casos de prueba se habilitará en el siguiente sprint."
-              statusText={statusText}
+            <TestCasesStep
+              activityId={activity.id}
+              language={activity.language}
+              readOnly={isRetired || hasSubmissions || isExamOpened}
+              canValidate={!isRetired && !hasSubmissions}
+              lockedNotice={
+                isRetired
+                  ? null
+                  : hasSubmissions
+                    ? 'Los casos no se pueden modificar porque la actividad ya tiene entregas.'
+                    : isExamOpened
+                      ? 'Los casos no se pueden modificar porque el examen ya se ha abierto.'
+                      : null
+              }
+              statusText={
+                hasSubmissions
+                  ? statusText
+                  : `${activity.title} no tiene entregas`
+              }
+              onDirtyChange={setIsDirty}
               onBack={() => setStep('evaluation')}
               onNext={() => setStep('participants')}
             />
@@ -425,6 +448,11 @@ export function EditActivityView() {
               }}
               subjectName={activity.subject.name}
               groupNames={activity.groups.map((g) => g.name)}
+              casesSummary={
+                testCases.length > 0
+                  ? `${testCases.length}, ${publicCasesLabel(testCases)}`
+                  : 'Sin casos de prueba'
+              }
               mode="edit"
               statusText={statusText}
               onEditStep={setStep}

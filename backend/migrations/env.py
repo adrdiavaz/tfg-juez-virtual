@@ -6,8 +6,10 @@ from sqlalchemy.engine import Connection
 
 import app.modules.activity.models  # type: ignore # noqa: F401, I001
 import app.modules.auth.models  # type: ignore # noqa: F401, I001
+import app.modules.evaluation.models  # type: ignore # noqa: F401, I001
 import app.modules.group.models  # type: ignore # noqa: F401, I001
 import app.modules.subject.models  # type: ignore # noqa: F401, I001
+import app.modules.test_case.models  # type: ignore # noqa: F401, I001
 import app.modules.user.models  # type: ignore # noqa: F401, I001
 from app.db.database import DATABASE_URL, Base, engine
 
@@ -19,6 +21,10 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+
+
+def include_name(name: str | None, type_: str, _: object) -> bool:
+    return not (type_ == "table" and (name or "").startswith("procrastinate_"))
 
 
 def run_migrations_offline() -> None:
@@ -45,7 +51,9 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection, target_metadata=target_metadata, include_name=include_name
+    )
 
     with context.begin_transaction():
         context.run_migrations()

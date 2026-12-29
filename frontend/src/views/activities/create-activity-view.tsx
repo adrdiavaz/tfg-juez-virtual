@@ -203,7 +203,7 @@ export function CreateActivityView() {
             <PlaceholderStep
               title="Casos de prueba"
               description="Entrada, salida esperada y visibilidad pública o privada de las pruebas."
-              notice="La gestión e importación de casos de prueba estará disponible tras crear la actividad cuando se incorpore en el siguiente sprint."
+              notice="Los casos de prueba se añaden o se importan al editar la actividad, una vez creada."
               statusText="Sin guardar"
               onBack={() => setStep('evaluation')}
               onNext={() => markDoneAndGo('tests', 'participants')}
@@ -242,6 +242,7 @@ export function CreateActivityView() {
               }}
               subjectName={selectedSubject?.name ?? ''}
               groupNames={selectedGroupNames}
+              casesSummary="Se añaden una vez creada la actividad"
               mode="create"
               busy={create.isPending}
               statusText="Sin guardar"
