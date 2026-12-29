@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql+psycopg://juez:juez@localhost:5432/juez_virtual
+      GO_JUDGE_AUTH_TOKEN: ci
     services:
       postgres:
         image: postgres:17-alpine
@@ -47,7 +48,7 @@ jobs:
           - { name: "Tipos (pyright)", run: "uv run pyright" }
           - {
               name: "Tests unitarios y cobertura (pytest)",
-              run: "uv run alembic upgrade head && uv run pytest --cov=app --cov-report=term-missing",
+              run: "docker compose up -d --build --wait go-judge && uv run alembic upgrade head && uv run pytest --cov=app --cov-report=term-missing",
             }
           - { name: "Build del paquete (uv build)", run: "uv build" }
     steps:
