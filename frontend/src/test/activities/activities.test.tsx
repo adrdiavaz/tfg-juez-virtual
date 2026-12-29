@@ -506,16 +506,20 @@ describe('asistente de creación (IU-012, IU-013, IU-016)', () => {
     await user.click(await screen.findByRole('radio', { name: /Examen/ }))
     await user.click(screen.getByRole('radio', { name: /Por equipos/ }))
 
-    const todayDay = new Date().getDate()
-    const tomorrowDay = new Date(Date.now() + 24 * 3600_000).getDate()
+    const today = new Date()
+    const tomorrow = new Date(Date.now() + 24 * 3600_000)
+    const dayPattern = (date: Date) =>
+      new RegExp(
+        `, ${date.getDate()} de ${date.toLocaleString('es-ES', { month: 'long' })}`,
+      )
 
     // Apertura en el pasado (hoy a las 00:01) debe rechazarse
     await user.click(await screen.findByLabelText('Apertura'))
     const gridPast = await screen.findByRole('grid')
     await user.click(
-      within(gridPast).getAllByRole('button', {
-        name: new RegExp(`, ${todayDay} de `),
-      })[0],
+      within(gridPast).getByRole('button', {
+        name: dayPattern(today),
+      }),
     )
     fireEvent.change(screen.getByLabelText('Hora'), {
       target: { value: '00:01' },
@@ -525,9 +529,9 @@ describe('asistente de creación (IU-012, IU-013, IU-016)', () => {
     await user.click(screen.getByLabelText('Cierre'))
     const gridClose = await screen.findByRole('grid')
     await user.click(
-      within(gridClose).getAllByRole('button', {
-        name: new RegExp(`, ${tomorrowDay} de `),
-      })[0],
+      within(gridClose).getByRole('button', {
+        name: dayPattern(tomorrow),
+      }),
     )
     fireEvent.change(screen.getByLabelText('Hora'), {
       target: { value: '10:00' },
@@ -547,9 +551,9 @@ describe('asistente de creación (IU-012, IU-013, IU-016)', () => {
     await user.click(screen.getByLabelText('Apertura'))
     const gridOpen = await screen.findByRole('grid')
     await user.click(
-      within(gridOpen).getAllByRole('button', {
-        name: new RegExp(`, ${tomorrowDay} de `),
-      })[0],
+      within(gridOpen).getByRole('button', {
+        name: dayPattern(tomorrow),
+      }),
     )
     fireEvent.change(screen.getByLabelText('Hora'), {
       target: { value: '12:00' },
