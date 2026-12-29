@@ -8,6 +8,7 @@ type Props = {
   draft: ActivityDraft
   subjectName: string
   groupNames: string[]
+  casesSummary: string
   mode: 'create' | 'edit'
   busy?: boolean
   statusText: string
@@ -54,6 +55,7 @@ export function ReviewStep({
   draft,
   subjectName,
   groupNames,
+  casesSummary,
   mode,
   busy = false,
   statusText,
@@ -109,10 +111,15 @@ export function ReviewStep({
         />
 
         <SummarySection
-          title="Casos de prueba y participantes"
+          title="Casos de prueba"
+          onEdit={() => onEditStep('tests')}
+          rows={[{ label: 'Casos', value: casesSummary }]}
+        />
+
+        <SummarySection
+          title="Participantes"
           onEdit={() => onEditStep('participants')}
           rows={[
-            { label: 'Casos', value: 'Pendiente de configurar (Sprint 4)' },
             {
               label: 'Asignada a',
               value:
