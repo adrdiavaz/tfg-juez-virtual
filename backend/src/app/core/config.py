@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     smtp_starttls: bool = False
     mail_from: str = "Juez virtual <no-reply@juez-virtual.local>"
+    go_judge_url: str = "http://localhost:5050"
+    go_judge_auth_token: str = ""
+    go_judge_timeout: float = 30.0
     admin_username: str | None = None
     admin_email: str | None = None
     admin_password: str | None = None
