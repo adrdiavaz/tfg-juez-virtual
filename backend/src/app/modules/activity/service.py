@@ -35,6 +35,7 @@ from app.modules.activity.schemas import (
     ActivityUpdateIn,
     ExamCloseExtendIn,
 )
+from app.modules.evaluation.repository import EvaluationRepository
 from app.modules.group.exceptions import GroupNotFound
 from app.modules.group.repository import GroupRepository
 from app.modules.group.schemas import GroupOut, GroupRef
@@ -58,12 +59,14 @@ class ActivityService:
         subjects: SubjectRepository,
         users: UserRepository,
         groups: GroupRepository,
+        evaluations: EvaluationRepository,
         teacher: User,
     ) -> None:
         self.activities = activities
         self.subjects = subjects
         self.users = users
         self.groups = groups
+        self.evaluations = evaluations
         self.teacher = teacher
 
     async def _context(
@@ -301,6 +304,12 @@ class ActivityService:
             if activity.is_exam_opened(now) and set(current_group_ids) - set(target_group_ids):
                 raise ExamCannotRemoveGroup()
 
+        evaluation_changed = (
+            new_language != activity.language
+            or new_time_limit != activity.time_limit_seconds
+            or new_memory_limit != activity.memory_limit_mb
+        )
+
         activity.title = new_title
         activity.statement = new_statement
         activity.subject_id = new_subject_id
@@ -314,6 +323,8 @@ class ActivityService:
         activity.updated_at = now
 
         await self.activities.save(activity)
+        if evaluation_changed:
+            await self.evaluations.mark_outdated(activity.id)
         if groups_updated:
             await self.activities.set_groups(activity.id, target_group_ids)
         if subject_changed:
