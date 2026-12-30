@@ -1,0 +1,102 @@
+% !TEX root = ../proyect.tex
+
+\section{Estudio tecnol\'ogico}\label{sec:estudio-tecnologico}
+
+Una vez especificados los requisitos del MVP preservando la independencia tecnológica (\texttt{RT-007}), resulta necesario seleccionar y justificar la pila tecnológica más adecuada para implementar el sistema. Las decisiones adoptadas responden a cinco criterios derivados del alcance y las restricciones del proyecto: adecuación a los requisitos funcionales y de seguridad del MVP, aislamiento estricto y reproducible del código no confiable (\texttt{RT-002}, \texttt{RQNF-010}, \texttt{RQNF-014}), tipado estricto y facilidad de mantenimiento para un único desarrollador (\texttt{RQNF-005}, \texttt{RQNF-006}), madurez con licencias de código abierto, y viabilidad de despliegue sin coste monetario mediante planes gratuitos y crédito educativo.
+
+El cuadro~\ref{tab:tecnologias} sintetiza las tecnologías seleccionadas por capa, cuya justificación frente a las alternativas valoradas se desarrolla en los apartados siguientes.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|p{3.1cm}|p{10.9cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{Parte} & \textbf{Tecnologías seleccionadas} \\
+    \hline
+    Backend & Python 3.13, FastAPI, SQLAlchemy 2 (asíncrono con \texttt{psycopg}), Alembic, Procrastinate, \texttt{pwdlib} (Argon2), \texttt{aiosmtplib}; gestión de dependencias con \texttt{uv} \\
+    \hline
+    Base de datos & PostgreSQL 17 (contenedor local en desarrollo y Neon en despliegue en la UE) \\
+    \hline
+    Ejecución aislada & \emph{go-judge} en contenedor aislado (máquina virtual en Azure con crédito educativo) \\
+    \hline
+    Frontend & React 19, TypeScript, Vite, TanStack Router y Query, Tailwind CSS 4, shadcn/ui, Base UI, React Hook Form, Zod, Orval; gestión de dependencias con \texttt{pnpm} \\
+    \hline
+    Servicios de apoyo & Docker Compose, Mailpit (servidor SMTP de pruebas local), Penpot (prototipado) \\
+    \hline
+    Calidad estática & Ruff y Pyright (modo estricto) en el backend; oxlint, Prettier y \texttt{tsc} en el frontend \\
+    \hline
+    Pruebas & pytest (\texttt{pytest-asyncio}, \texttt{pytest-cov}) en el backend; Vitest con Testing Library en el frontend \\
+    \hline
+  \end{tabular}
+  \caption{Pila tecnológica seleccionada para el sistema}
+  \label{tab:tecnologias}
+\end{table}
+
+\FloatBarrier
+\subsection{Backend y procesamiento as\'incrono}\label{sec:tec-backend}
+
+Para la API de aplicación se compararon tres ecosistemas consolidados: \textbf{Python con FastAPI}, \textbf{Java con Spring Boot} y \textbf{TypeScript con NestJS}. Se descartó Spring Boot por su mayor consumo base de memoria en entornos gratuitos de despliegue y por el exceso de código repetitivo para un desarrollo individual de 300 horas; frente a NestJS y Django REST Framework, \textbf{FastAPI} (sobre Python 3.13) ofrece tres ventajas decisivas para este dominio:
+\begin{itemize}
+  \item \textbf{Asincronía nativa (ASGI):} resulta idónea para atender peticiones concurrentes y coordinar llamadas de red hacia el servicio de ejecución aislada y el servidor de correo sin bloquear procesos del servidor.
+  \item \textbf{Validación y contrato OpenAPI automático:} integrado con Pydantic v2, valida las entradas en servidor (\texttt{RQNF-003}) y genera automáticamente la especificación OpenAPI que permite construir el cliente tipado del frontend sin duplicar definiciones.
+  \item \textbf{Modularidad y simplicidad operativa:} facilita organizar el código por funcionalidades y mantener una separación nítida entre rutas HTTP, servicios de dominio, repositorios y adaptadores externos (\texttt{RQNF-005}).
+\end{itemize}
+
+Para el acceso a datos se eligió \textbf{SQLAlchemy 2} en modo asíncrono con el controlador \texttt{psycopg} y migraciones versionadas con \textbf{Alembic}, combinando tipado estricto con control directo de transacciones y bloqueos de fila (\texttt{SELECT \dots{} FOR UPDATE}) necesarios para consumir enlaces de un solo uso sin condiciones de carrera.
+
+En cuanto al procesamiento asíncrono de evaluaciones (\texttt{DD-01}, \texttt{RQNF-001}), frente a la combinación habitual de \textbf{Celery y Redis} se seleccionó \textbf{Procrastinate}, una cola de trabajos asíncrona respaldada directamente por PostgreSQL. Esta elección permite encolar cada evaluación dentro de la misma transacción que persiste la entrega, evita desplegar y monitorizar un \emph{broker} adicional (Redis o RabbitMQ) y mantiene la infraestructura dentro del presupuesto nulo.
+
+La seguridad de credenciales (\texttt{RQNF-015}) se resuelve con \textbf{\texttt{pwdlib}} configurado con \textbf{Argon2}, algoritmo ganador de la \emph{Password Hashing Competition} resistente a ataques por fuerza bruta con GPU. El envío de correo (\texttt{RINT-005}) emplea \textbf{\texttt{aiosmtplib}} encapsulado tras una interfaz propia, y la gestión de entornos y dependencias se realiza con \textbf{\texttt{uv}}, cuyo fichero de bloqueo garantiza instalaciones deterministas y reproducibles (\texttt{RQNF-008}).
+
+\subsection{Persistencia de datos}\label{sec:tec-bd}
+
+Se evaluó el uso de un sistema relacional (\textbf{PostgreSQL 17} frente a MySQL/MariaDB) frente a bases de datos documentales como MongoDB. Dado que el modelo del dominio del MVP (apartado~\ref{sec:dis-modelo-clases}) se apoya en relaciones estrictas entre cuentas, grupos, equipos, actividades, asignaciones, entregas y ejecuciones, una base de datos relacional con transacciones ACID resulta esencial para hacer cumplir invariantes críticas en la propia base de datos mediante claves únicas, claves ajenas y restricciones \texttt{CHECK}.
+
+Entre las opciones relacionales, \textbf{PostgreSQL 17} destaca por su rigor con los tipos de datos (incluidos sellos temporales con zona horaria para ventanas de examen, \texttt{REGN-005}), su soporte robusto de bloqueos transaccionales y su compatibilidad nativa con \texttt{Procrastinate}. En desarrollo se ejecuta mediante contenedor oficial en Docker Compose; en despliegue se utiliza \textbf{Neon}, que ofrece PostgreSQL gestionado con plan gratuito y almacenamiento en la Unión Europea, facilitando el cumplimiento del RGPD (\texttt{RQNF-015}).
+
+\subsection{Motor de ejecuci\'on aislada (\emph{sandbox})}\label{sec:tec-sandbox}
+
+La selección del servicio de ejecución aislada (\texttt{RT-002}, \texttt{RINT-002}) constituye la decisión técnica de mayor impacto en seguridad y fiabilidad. El cuadro~\ref{tab:tec-sandbox} compara las cuatro alternativas analizadas.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|p{2.6cm}|p{3.4cm}|p{3.4cm}|p{3.8cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{Alternativa} & \textbf{Mecanismo de aislamiento} & \textbf{Ventajas} & \textbf{Inconvenientes para el TFG} \\
+    \hline
+    \emph{go-judge} \cite{GoJudge} & \emph{Namespaces}, \emph{cgroups}, \emph{seccomp} y FS de solo lectura & Binario ligero en Go, API HTTP limpia, baja latencia, licencia MIT & Requiere configurar imagen con compiladores y máquina Linux dedicada \\
+    \hline
+    Judge0 \cite{Judge0} & \emph{isolate} sobre Linux & Muy maduro, decenas de lenguajes listos & Pila pesada (API, \emph{workers}, Redis y PostgreSQL propios); licencia GPL v3 \\
+    \hline
+    Contenedores Docker efímeros & Aislamiento de contenedor por ejecución & No requiere servicio especializado adicional & Alta latencia de arranque por caso y riesgo al exponer el demonio Docker \\
+    \hline
+    \emph{isolate} / \emph{nsjail} vía CLI & \emph{Namespaces} y \emph{cgroups} invocados por subproceso & Control de bajo nivel máximo & Acopla la API a privilegios del host y exige construir protocolo propio \\
+    \hline
+  \end{tabular}
+  \caption{Comparativa de alternativas para el motor de ejecución aislada}
+  \label{tab:tec-sandbox}
+\end{table}
+
+Se seleccionó \textbf{\emph{go-judge}} desplegado en una máquina virtual Linux independiente en \textbf{Azure} (cubierta por el crédito educativo de estudiante). Ofrece un aislamiento a nivel de núcleo acorde con \texttt{RQNF-010}, impone límites precisos de tiempo de CPU, tiempo real, memoria y procesos (\texttt{RQNF-007}), garantiza reproducibilidad entre ejecuciones (\texttt{RQNF-014}), se comunica con el backend mediante una API HTTP desacoplada (\texttt{DD-02}) y su licencia MIT evita restricciones de copyleft.
+
+\subsection{Frontend y contrato tipado}\label{sec:tec-frontend}
+
+Para la aplicación web (\texttt{RT-001}) se eligió \textbf{React 19} con \textbf{TypeScript} y \textbf{Vite} frente a alternativas como Angular o Vue. React dispone de un ecosistema especialmente maduro para componentes accesibles y gestión de formularios complejos (como el asistente por pasos de creación de actividades, \texttt{DD-10}), mientras que Vite proporciona recarga instantánea en desarrollo y empaquetado optimizado para producción.
+
+Sobre esta base se integran piezas especializadas con tipado estricto:
+\begin{itemize}
+  \item \textbf{TanStack Router y TanStack Query:} el primero aporta enrutado con verificación de tipos en compilación y guardas declarativas de sesión y rol; el segundo gestiona la caché del servidor, las mutaciones y la actualización periódica del estado de las entregas (\emph{recibida}, \emph{en evaluación}, \emph{finalizada}) sin recargar la página (\texttt{RQNF-004}).
+  \item \textbf{Tailwind CSS 4, shadcn/ui y Base UI:} permiten materializar el sistema visual «Académico» (\texttt{DD-11}) mediante variables CSS para modo claro y oscuro, manteniendo control completo sobre el código de cada componente y garantizando accesibilidad por teclado y atributos ARIA (\texttt{RQNF-009}). La validación en cliente se construye con \textbf{React Hook Form} y \textbf{Zod}.
+  \item \textbf{Orval y \texttt{pnpm}:} Orval genera automáticamente el cliente HTTP y los tipos TypeScript a partir del esquema OpenAPI publicado por FastAPI, de modo que cualquier cambio incompatible en la API se detecta al compilar el frontend. Por su parte, \texttt{pnpm} asegura instalaciones rápidas y deterministas mediante fichero de bloqueo.
+\end{itemize}
+
+\subsection{Entorno de desarrollo, calidad y pruebas}\label{sec:tec-calidad}
+
+Para garantizar la reproducibilidad del entorno local (\texttt{RQNF-008}), \textbf{Docker Compose} levanta con un único comando PostgreSQL y \textbf{Mailpit}, un servidor SMTP de pruebas con interfaz web que intercepta las invitaciones de activación y enlaces de restablecimiento sin enviar correos externos. El diseño de pantallas previas a la implementación se realiza con \textbf{Penpot}, herramienta de prototipado de código abierto.
+
+Por último, el cumplimiento de \texttt{RQNF-006} y de los objetivos de calidad definidos en el capítulo~\ref{planificacion} se respalda en integración continua (GitHub Actions) mediante dos baterías equivalentes: \textbf{Ruff} (análisis estático y formato), \textbf{Pyright} en modo estricto y \textbf{pytest} (con \texttt{pytest-asyncio} y \texttt{pytest-cov}) en el backend; y \textbf{oxlint}, \textbf{Prettier}, \textbf{\texttt{tsc}} y \textbf{Vitest} con \textbf{Testing Library} en el frontend.

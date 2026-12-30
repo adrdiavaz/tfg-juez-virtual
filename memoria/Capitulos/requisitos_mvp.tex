@@ -1,0 +1,1064 @@
+% !TEX root = ../proyect.tex
+
+\section{Especificaci\'on de requisitos del sistema (MVP)}\label{sec:ers-mvp}
+
+Esta sección recoge la especificación de requisitos correspondiente al Producto Mínimo Viable (MVP) del sistema, derivada de las historias de usuario \texttt{HU-01} a \texttt{HU-41}. Las ampliaciones planificadas para sprints posteriores (\texttt{HU-42} a \texttt{HU-72}) quedan fuera del núcleo aquí especificado y se tratan en la planificación del capítulo~\ref{planificacion}.
+
+\subsection{Alcance del MVP y dominio del problema}\label{sec:ers-alcance-dominio}
+
+La evaluación automática de ejercicios de programación exige relacionar cada actividad con sus participantes autorizados, las soluciones entregadas y una batería de casos de prueba que permita determinar de forma objetiva si el comportamiento del programa es correcto. El dominio combina, por tanto, gestión académica básica, entrega de código fuente y ejecución controlada en entorno aislado. Las definiciones de los términos principales del dominio (actividad, cuenta, grupo, equipo, participante, entrega, intento, caso de prueba, modo estudio, modo examen, veredicto, solución de referencia y reevaluación) se recogen en el glosario al inicio de esta memoria.
+
+El núcleo funcional del MVP persigue cuatro objetivos operativos:
+\begin{itemize}
+  \item Centralizar la gestión de cuentas, participantes, actividades, casos de prueba y colaboración docente.
+  \item Reducir la corrección manual mediante comprobaciones automáticas y reproducibles de las soluciones.
+  \item Facilitar la práctica y el examen con reglas de disponibilidad e intentos diferenciadas.
+  \item Conservar el historial inmutable de entregas y resultados por estudiante o equipo para su seguimiento.
+\end{itemize}
+
+El MVP se considera cubierto al satisfacer los criterios de aceptación de los requisitos de conducta \texttt{RQF-001} a \texttt{RQF-041} y los requisitos de información, reglas de negocio, requisitos no funcionales, restricciones e integraciones asociados. El acceso mediante la identidad institucional de la Universidad de Sevilla (\texttt{RINT-001}) constituye una incorporación opcional que no condiciona la aceptación del MVP.
+
+\subsection{Subsistemas funcionales del MVP}\label{sec:ers-subsistemas}
+
+Los subsistemas del cuadro~\ref{tab:ers-subsistemas} organizan las responsabilidades funcionales del MVP sin prescribir unidades de despliegue. El control de funciones por rol (\texttt{RQF-002}) es transversal a todos ellos.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{2.3cm}|p{4.3cm}|p{1.5cm}|p{1.9cm}|p{1.6cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Nombre} & \textbf{Descripción (alcance MVP)} & \textbf{Req. gen.} & \textbf{Req. conducta} & \textbf{Casos de uso} \\
+    \hline
+    SUB-001 & Acceso y cuentas & Acceso a la plataforma, activación y recuperación de cuentas, control por rol y gestión de cuentas de profesores. & RQG-001 & RQF-001 a RQF-007 & CU-001 a CU-006 \\
+    \hline
+    SUB-002 & Gestión académica & Registro e importación de alumnos, organización en grupos y formación y consulta de equipos participantes. & RQG-002 & RQF-008 a RQF-013, RQF-039 & CU-007 a CU-013 \\
+    \hline
+    SUB-003 & Actividades, pruebas y modos & Creación, configuración, edición, retirada, colaboración y asignación de actividades, casos de prueba, solución de referencia y modos estudio y examen. & RQG-003, RQG-004 & RQF-014 a RQF-025, RQF-027, RQF-038 & CU-014 a CU-023 \\
+    \hline
+    SUB-004 & Entregas y evaluación & Registro de entregas, evaluación automática mediante ejecución aislada y reevaluación de fallos técnicos. & RQG-005 & RQF-026, RQF-028, RQF-029, RQF-031, RQF-041 & CU-024 a CU-026 \\
+    \hline
+    SUB-005 & Consulta y seguimiento & Consulta por estudiantes y profesores de actividades asignadas, entregas, código fuente y resultados. & RQG-005, RQG-006 & RQF-030 a RQF-037, RQF-040 & CU-027 a CU-030 \\
+    \hline
+  \end{tabular}
+  \caption{Subsistemas funcionales del MVP}
+  \label{tab:ers-subsistemas}
+\end{table}
+
+\FloatBarrier
+\subsection{Requisitos generales del sistema}\label{sec:ers-rqg}
+
+El cuadro~\ref{tab:ers-rqg} resume los seis requisitos generales que delimitan el alcance del MVP (\texttt{RQG-001} a \texttt{RQG-006}), todos ellos en estado \emph{Propuesto} y estabilidad \emph{Alta}.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{2.5cm}|p{5.8cm}|p{1.3cm}|p{2.3cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Imp.} & \textbf{Origen} \\
+    \hline
+    RQG-001 & Acceso y control de roles & El sistema deberá permitir el acceso de las cuentas dadas de alta, la activación en el primer acceso, el restablecimiento de contraseñas, el cierre de sesión, el alta y gestión de profesores por el administrador y la restricción de funciones según el rol. & Crítica & HU-01 a HU-07 \\
+    \hline
+    RQG-002 & Gestión de alumnos, grupos y equipos & El sistema deberá permitir registrar alumnos, organizar asignaturas y grupos, gestionar participantes individuales o equipos y consultar los integrantes de cada equipo. & Alta & HU-08 a HU-13, HU-39 \\
+    \hline
+    RQG-003 & Gestión de actividades y pruebas & El sistema deberá permitir crear, configurar, editar, eliminar y asignar actividades de programación, validarlas con una solución de referencia y gestionar sus casos de prueba, lenguaje, límites y colaboradores. & Crítica & HU-14 a HU-22, HU-38 \\
+    \hline
+    RQG-004 & Modos de evaluación & El sistema deberá gestionar actividades en modo estudio y en modo examen, aplicando sus reglas de intentos, disponibilidad y ampliación del cierre. & Crítica & HU-23 a HU-27 \\
+    \hline
+    RQG-005 & Entregas, evaluación y resultados & El sistema deberá registrar entregas, evaluarlas automáticamente, permitir consultar sus resultados y su código a los estudiantes y profesores autorizados, y reevaluar las entregas con fallo técnico. & Crítica & HU-28 a HU-32, HU-40, HU-41 \\
+    \hline
+    RQG-006 & Consulta de actividades y entregas por el estudiante & El sistema deberá permitir a los estudiantes consultar sus actividades asignadas, el detalle de cada una, el tiempo restante de un examen, el código de sus entregas y el estado de estas. & Alta & HU-33 a HU-37 \\
+    \hline
+  \end{tabular}
+  \caption{Requisitos generales del MVP}
+  \label{tab:ers-rqg}
+\end{table}
+
+\FloatBarrier
+\subsection{Actores y casos de uso del MVP}\label{sec:ers-cu}
+
+\subsubsection{Especificación de actores}\label{sec:ers-actores}
+
+Los actores que interactúan con el sistema en el alcance del MVP se detallan en el cuadro~\ref{tab:ers-actores}, y la jerarquía de generalización de los actores humanos se representa en la figura~\ref{fig:ers-actores}.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{2.6cm}|p{1.6cm}|p{8.0cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Actor} & \textbf{Tipo} & \textbf{Descripción (alcance MVP)} \\
+    \hline
+    ACT-001 & Estudiante & Principal & Usuario que participa en actividades asignadas, entrega soluciones y consulta sus intentos, su código fuente y sus resultados. \\
+    \hline
+    ACT-002 & Profesor & Principal & Usuario que registra alumnos, organiza asignaturas, grupos y equipos, configura actividades, pruebas, asignaciones y participantes, y consulta entregas y resultados. Sus permisos sobre cada actividad dependen de si es responsable o colaborador (REGN-009). \\
+    \hline
+    ACT-003 & Administrador & Principal & Usuario con rol de administrador que da de alta y gestiona las cuentas de los profesores. No gestiona alumnos, actividades ni entregas. \\
+    \hline
+    ACT-004 & Usuario & Abstracto & Generalización de Estudiante, Profesor y Administrador en las operaciones comunes de acceso: iniciar sesión, activar la cuenta, restablecer la contraseña y cerrar sesión. \\
+    \hline
+    ACT-005 & Servicio de ejecución aislada & Secundario & Sistema externo que compila y ejecuta las soluciones de forma aislada y devuelve sus estados y resultados técnicos (RINT-002). \\
+    \hline
+    ACT-006 & Servicio de correo electrónico & Secundario & Sistema externo que envía las invitaciones de activación de cuentas y los enlaces de restablecimiento de contraseña (RINT-005). \\
+    \hline
+    ACT-007 & Servicio de identidad institucional & Secundario & Sistema externo de inicio de sesión único de la Universidad de Sevilla (UVUS). Incorporación opcional en el MVP (RINT-001). \\
+    \hline
+  \end{tabular}
+  \caption{Especificación de actores del MVP}
+  \label{tab:ers-actores}
+\end{table}
+
+\begin{figure}[hbtp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{img/actores}
+  \caption{Diagrama general de actores del sistema}
+  \label{fig:ers-actores}
+\end{figure}
+
+\FloatBarrier
+\subsubsection{Diagramas de casos de uso por subsistema}\label{sec:ers-diagramas-cu}
+
+Las figuras~\ref{fig:cu-sub001} a~\ref{fig:cu-sub005} muestran los diagramas de casos de uso del MVP para los cinco subsistemas funcionales. Las relaciones \guillemotleft include\guillemotright{} se representan mediante flechas discontinuas y los casos de uso pertenecientes a otro subsistema aparecen fuera del límite del subsistema en tono gris.
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    uc/.style={ellipse, draw=black!80, fill=white, font=\scriptsize, align=center, minimum width=3.5cm, minimum height=0.85cm, inner sep=2pt},
+    sys/.style={rectangle, draw=black!75, thick, inner sep=10pt}
+  ]
+    \umlactor{usr}{(-5.0, 1.5)}{Usuario}
+    \umlactor{adm}{(-5.0,-2.0)}{Administrador}
+    \umlactor{idn}{( 5.2, 1.8)}{Servicio de identidad\\institucional (opc.)}
+    \umlactor{cor}{( 5.2,-1.5)}{Servicio de correo\\electrónico}
+
+    \node[uc] (cu1) at (0, 2.7) {\textbf{CU-001}\\Iniciar sesión};
+    \node[uc] (cu2) at (0, 1.6) {\textbf{CU-002}\\Activar cuenta};
+    \node[uc] (cu3) at (0, 0.5) {\textbf{CU-003}\\Restablecer contraseña};
+    \node[uc] (cu4) at (0,-0.6) {\textbf{CU-004}\\Cerrar sesión};
+    \node[uc] (cu5) at (0,-1.7) {\textbf{CU-005}\\Dar de alta a un profesor};
+    \node[uc] (cu6) at (0,-2.8) {\textbf{CU-006}\\Gestionar cuentas de profesores};
+
+    \begin{scope}[on background layer]
+      \node[sys, fit=(cu1)(cu6), label={[font=\footnotesize\bfseries]above:SUB-001 Acceso y cuentas}] {};
+    \end{scope}
+
+    \draw (usr-e) -- (cu1.west);
+    \draw (usr-e) -- (cu2.west);
+    \draw (usr-e) -- (cu3.west);
+    \draw (usr-e) -- (cu4.west);
+    \draw (adm-e) -- (cu5.west);
+    \draw (adm-e) -- (cu6.west);
+    \draw[dashed] (cu1.east) -- (idn-w);
+    \draw (cu3.east) -- (cor-w);
+    \draw (cu5.east) -- (cor-w);
+    \draw (cu6.east) -- (cor-w);
+  \end{tikzpicture}
+  \caption{Diagrama de casos de uso del subsistema SUB-001 (MVP)}
+  \label{fig:cu-sub001}
+\end{figure}
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    uc/.style={ellipse, draw=black!80, fill=white, font=\scriptsize, align=center, minimum width=3.8cm, minimum height=0.82cm, inner sep=2pt},
+    sys/.style={rectangle, draw=black!75, thick, inner sep=10pt}
+  ]
+    \umlactor{pro}{(-5.2, 0.8)}{Profesor}
+    \umlactor{est}{(-5.2,-2.4)}{Estudiante}
+    \umlactor{cor}{( 5.2, 1.8)}{Servicio de correo\\electrónico}
+
+    \node[uc] (cu7)  at (0, 3.0) {\textbf{CU-007}\\Registrar un alumno};
+    \node[uc] (cu8)  at (0, 1.95) {\textbf{CU-008}\\Importar alumnos desde CSV};
+    \node[uc] (cu9)  at (0, 0.9) {\textbf{CU-009}\\Editar o retirar un alumno};
+    \node[uc] (cu10) at (0,-0.15) {\textbf{CU-010}\\Gestionar asignaturas y grupos};
+    \node[uc] (cu11) at (0,-1.2) {\textbf{CU-011}\\Gestionar equipos de una actividad};
+    \node[uc] (cu13) at (0,-2.25) {\textbf{CU-013}\\Consultar participantes};
+    \node[uc] (cu12) at (0,-3.3) {\textbf{CU-012}\\Consultar mi equipo};
+
+    \begin{scope}[on background layer]
+      \node[sys, fit=(cu7)(cu11)(cu12), label={[font=\footnotesize\bfseries]above:SUB-002 Gestión académica}] {};
+    \end{scope}
+
+    \draw (pro-e) -- (cu7.west);
+    \draw (pro-e) -- (cu8.west);
+    \draw (pro-e) -- (cu9.west);
+    \draw (pro-e) -- (cu10.west);
+    \draw (pro-e) -- (cu11.west);
+    \draw (pro-e) -- (cu13.west);
+    \draw (est-e) -- (cu12.west);
+    \draw (cu7.east) -- (cor-w);
+    \draw (cu8.east) -- (cor-w);
+    \draw (cu9.east) -- (cor-w);
+  \end{tikzpicture}
+  \caption{Diagrama de casos de uso del subsistema SUB-002 (MVP)}
+  \label{fig:cu-sub002}
+\end{figure}
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    uc/.style={ellipse, draw=black!80, fill=white, font=\scriptsize, align=center, minimum width=3.9cm, minimum height=0.78cm, inner sep=2pt},
+    ext/.style={ellipse, draw=black!45, fill=gray!8, text=black!65, font=\scriptsize, align=center, minimum width=2.8cm, minimum height=0.85cm, inner sep=2pt},
+    sys/.style={rectangle, draw=black!75, thick, inner sep=10pt}
+  ]
+    \umlactor{pro}{(-5.3, 0.0)}{Profesor}
+
+    \node[uc] (cu14) at (-0.6, 4.5) {\textbf{CU-014}\\Crear actividad};
+    \node[uc] (cu15) at (-0.6, 3.5) {\textbf{CU-015}\\Editar actividad};
+    \node[uc] (cu16) at (-0.6, 2.5) {\textbf{CU-016}\\Eliminar o retirar actividad};
+    \node[uc] (cu17) at (-0.6, 1.5) {\textbf{CU-017}\\Importar casos de prueba};
+    \node[uc] (cu18) at (-0.6, 0.5) {\textbf{CU-018}\\Gestionar casos individualmente};
+    \node[uc] (cu19) at (-0.6,-0.5) {\textbf{CU-019}\\Validar con solución de referencia};
+    \node[uc] (cu20) at (-0.6,-1.5) {\textbf{CU-020}\\Gestionar colaboradores};
+    \node[uc] (cu21) at (-0.6,-2.5) {\textbf{CU-021}\\Asignar actividad};
+    \node[uc] (cu22) at (-0.6,-3.5) {\textbf{CU-022}\\Ampliar cierre de examen};
+    \node[uc] (cu23) at (-0.6,-4.5) {\textbf{CU-023}\\Consultar panel de actividades};
+
+    \begin{scope}[on background layer]
+      \node[sys, fit=(cu14)(cu23), label={[font=\footnotesize\bfseries]above:SUB-003 Actividades, pruebas y modos}] {};
+    \end{scope}
+
+    \node[ext] (cu25) at (5.1,-0.5) {\textbf{CU-025}\\Evaluar solución\\(SUB-004)};
+
+    \foreach \n in {cu14,cu15,cu16,cu17,cu18,cu19,cu20,cu21,cu22,cu23} {
+      \draw (pro-e) -- (\n.west);
+    }
+    \draw[dashed,-{Stealth[length=2mm]}] (cu19.east) -- node[above,font=\tiny]{\guillemotleft include\guillemotright} (cu25.west);
+  \end{tikzpicture}
+  \caption{Diagrama de casos de uso del subsistema SUB-003 (MVP)}
+  \label{fig:cu-sub003}
+\end{figure}
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    uc/.style={ellipse, draw=black!80, fill=white, font=\scriptsize, align=center, minimum width=3.5cm, minimum height=0.85cm, inner sep=2pt},
+    sys/.style={rectangle, draw=black!75, thick, inner sep=10pt}
+  ]
+    \umlactor{est}{(-5.2, 1.2)}{Estudiante}
+    \umlactor{pro}{(-5.2,-1.4)}{Profesor}
+    \umlactor{eje}{( 5.3, 0.0)}{Servicio de\\ejecución aislada}
+
+    \node[uc] (cu24) at (-1.1, 1.2) {\textbf{CU-024}\\Entregar solución};
+    \node[uc] (cu26) at (-1.1,-1.4) {\textbf{CU-026}\\Reevaluar entregas\\con fallo técnico};
+    \node[uc] (cu25) at ( 2.2, 0.0) {\textbf{CU-025}\\Evaluar solución};
+
+    \begin{scope}[on background layer]
+      \node[sys, fit=(cu24)(cu26)(cu25), label={[font=\footnotesize\bfseries]above:SUB-004 Entregas y evaluación}] {};
+    \end{scope}
+
+    \draw (est-e) -- (cu24.west);
+    \draw (pro-e) -- (cu26.west);
+    \draw (cu25.east) -- (eje-w);
+    \draw[dashed,-{Stealth[length=2mm]}] (cu24.east) -- node[above,sloped,font=\tiny]{\guillemotleft include\guillemotright} (cu25.north west);
+    \draw[dashed,-{Stealth[length=2mm]}] (cu26.east) -- node[below,sloped,font=\tiny]{\guillemotleft include\guillemotright} (cu25.south west);
+  \end{tikzpicture}
+  \caption{Diagrama de casos de uso del subsistema SUB-004 (MVP)}
+  \label{fig:cu-sub004}
+\end{figure}
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    uc/.style={ellipse, draw=black!80, fill=white, font=\scriptsize, align=center, minimum width=4.0cm, minimum height=0.85cm, inner sep=2pt},
+    sys/.style={rectangle, draw=black!75, thick, inner sep=10pt}
+  ]
+    \umlactor{est}{(-4.8, 0.9)}{Estudiante}
+    \umlactor{pro}{(-4.8,-1.8)}{Profesor}
+
+    \node[uc] (cu27) at (0.6, 1.9) {\textbf{CU-027}\\Consultar actividades asignadas};
+    \node[uc] (cu28) at (0.6, 0.7) {\textbf{CU-028}\\Consultar detalle de una actividad};
+    \node[uc] (cu29) at (0.6,-0.5) {\textbf{CU-029}\\Consultar mis entregas y resultados};
+    \node[uc] (cu30) at (0.6,-1.8) {\textbf{CU-030}\\Consultar entregas de los participantes};
+
+    \begin{scope}[on background layer]
+      \node[sys, fit=(cu27)(cu30), label={[font=\footnotesize\bfseries]above:SUB-005 Consulta y seguimiento}] {};
+    \end{scope}
+
+    \draw (est-e) -- (cu27.west);
+    \draw (est-e) -- (cu28.west);
+    \draw (est-e) -- (cu29.west);
+    \draw (pro-e) -- (cu30.west);
+  \end{tikzpicture}
+  \caption{Diagrama de casos de uso del subsistema SUB-005 (MVP)}
+  \label{fig:cu-sub005}
+\end{figure}
+
+\FloatBarrier
+\subsubsection{Especificación de los casos de uso del MVP}\label{sec:ers-fichas-cu}
+
+A continuación se especifican los treinta casos de uso del MVP (\texttt{CU-001} a \texttt{CU-030}) empleando la plantilla estándar de Ingeniería de Requisitos, organizados por subsistema. Todos ellos se encuentran en estado \emph{Propuesto} y estabilidad \emph{Alta}.
+
+\newcommand{\fichacu}[9]{%
+  \par\noindent\begin{minipage}{\textwidth}
+  \vspace{0.35em}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|p{2.5cm}|p{11.7cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{#1} & \textbf{#2} \\
+    \hline
+    Dependencias & #3 \\
+    \hline
+    Actores & #4 \\
+    \hline
+    Descripción & #5 \\
+    \hline
+    Precondición & #6 \\
+    \hline
+    Secuencia normal & #7 \\
+    \hline
+    Postcondición & #8 \\
+    \hline
+    Excepciones & #9 \\
+    \hline
+  \end{tabular}
+  \vspace{0.35em}
+  \end{minipage}\par
+}
+
+\medskip\noindent\textbf{SUB-001. Acceso y cuentas}\par\nobreak
+
+\fichacu{CU-001 (Alta)}{Iniciar sesión}
+{RQF-001, RQF-002, REGN-016, REGN-018, REGN-022, RINT-001}
+{Usuario; Servicio de identidad institucional (opcional)}
+{El sistema deberá comportarse tal como se describe cuando un usuario quiera acceder a la plataforma.}
+{El usuario no ha iniciado sesión.}
+{1. El usuario introduce su identificador institucional, su nombre de usuario o su correo electrónico y su contraseña. 2. El sistema comprueba las credenciales y el estado de la cuenta. 3. El sistema inicia la sesión y muestra solo las funciones del rol de la cuenta.}
+{El usuario tiene una sesión iniciada con acceso a las funciones de su rol.}
+{1a. Si elige el inicio de sesión institucional y la integración está incorporada, delega la autenticación en el servicio de identidad institucional y continúa en el paso 3 con la cuenta vinculada (REGN-016). 2a. Credenciales no válidas: informa de que no es posible iniciar sesión y el caso queda sin efecto. 2b. Cuenta desactivada: impide el acceso (REGN-022). 2c. Cuenta pendiente de activación: indica que debe activarse antes (CU-002).}
+
+\fichacu{CU-002 (Alta)}{Activar cuenta}
+{RQF-004, REGN-015, RQNF-003, RQNF-015}
+{Usuario}
+{El sistema deberá comportarse tal como se describe cuando un usuario dado de alta acceda por primera vez a la plataforma.}
+{La cuenta ha sido dada de alta por el administrador o por un profesor y está pendiente de activación.}
+{1. El usuario accede al enlace de activación recibido por correo. 2. El sistema solicita una contraseña. 3. El usuario introduce y confirma su contraseña. 4. El sistema guarda la contraseña mediante una función de derivación irreversible (RQNF-015) y activa la cuenta.}
+{La cuenta queda activa y el usuario puede iniciar sesión (CU-001).}
+{1a. Enlace no válido o cuenta ya activa: lo indica y el caso queda sin efecto (si sigue pendiente, puede reenviarse la invitación en CU-006 o CU-009). 3a. Contraseña no válida o no coincide con su confirmación: indica el dato a corregir (RQNF-003) y vuelve al paso 2.}
+
+\fichacu{CU-003 (Media)}{Restablecer contraseña}
+{RQF-005, REGN-022, RQNF-003, RQNF-015, RINT-005}
+{Usuario; Servicio de correo electrónico}
+{El sistema deberá comportarse tal como se describe cuando un usuario haya olvidado su contraseña.}
+{El usuario no ha iniciado sesión.}
+{1. El usuario solicita restablecer su contraseña indicando su identificador o su correo electrónico. 2. El sistema envía un enlace de restablecimiento al correo de la cuenta e informa de que, si existe una cuenta activa con ese dato, recibirá el enlace. 3. El usuario accede al enlace e introduce una nueva contraseña. 4. El sistema sustituye la contraseña (RQNF-015) y confirma el cambio.}
+{La cuenta tiene una nueva contraseña.}
+{2a. No existe cuenta activa con ese dato: no envía enlace y muestra el mismo mensaje del paso 2 sin revelar si la cuenta existe (REGN-022). 3a. Enlace no válido: lo indica y queda sin efecto. 3b. Contraseña no válida: indica el dato a corregir (RQNF-003) y vuelve al paso 3.}
+
+\fichacu{CU-004 (Media)}{Cerrar sesión}
+{RQF-006}
+{Usuario}
+{El sistema deberá comportarse tal como se describe cuando un usuario quiera finalizar su sesión.}
+{El usuario tiene una sesión iniciada.}
+{1. El usuario solicita cerrar la sesión. 2. El sistema finaliza la sesión y muestra la pantalla de inicio de sesión.}
+{La sesión deja de ser válida.}
+{No se contemplan.}
+
+\fichacu{CU-005 (Alta)}{Dar de alta a un profesor}
+{RQF-003, REGN-014, REGN-015, REGN-018, RQNF-003, RINT-005}
+{Administrador; Servicio de correo electrónico}
+{El sistema deberá comportarse tal como se describe cuando el administrador quiera registrar un profesor en la plataforma.}
+{El administrador ha iniciado sesión con rol de administrador (RQF-002).}
+{1. El administrador introduce los datos del profesor, incluidos identificador y correo. 2. El sistema comprueba que identificador y correo no pertenecen a otra cuenta (REGN-018). 3. Crea una cuenta con rol de profesor pendiente de activación (REGN-014). 4. Envía la invitación de activación por correo.}
+{Existe una cuenta de profesor pendiente de activación (CU-002).}
+{1a. Dato obligatorio ausente o inválido: indica el dato a corregir (RQNF-003). 2a. Identificador o correo ya existente: lo indica y no crea la cuenta. 4a. Fallo de envío de correo: crea la cuenta e informa de que la invitación no se envió (reenviable en CU-006).}
+
+\fichacu{CU-006 (Media)}{Gestionar cuentas de profesores}
+{RQF-007, REGN-018, REGN-022, RQNF-003, RINT-005}
+{Administrador; Servicio de correo electrónico}
+{El sistema deberá comportarse tal como se describe cuando el administrador quiera consultar, editar, desactivar o reactivar la cuenta de un profesor o reenviar su invitación.}
+{El administrador ha iniciado sesión con rol de administrador (RQF-002).}
+{1. Consulta el listado de cuentas de profesores. 2. El sistema muestra datos y estado. 3. Selecciona una cuenta. 4. Si edita datos, el sistema los valida y guarda. 5. Si desactiva, impide su acceso (REGN-022). 6. Si reactiva una cuenta desactivada, restaura su estado anterior. 7. Si está pendiente y reenvía invitación, envía nuevo correo e invalida el enlace previo.}
+{Datos o estado actualizados. Una cuenta desactivada no inicia sesión y sus datos y actividades se conservan (sus colaboradores mantienen los permisos de REGN-009).}
+{4a. Nuevo identificador o correo duplicado: lo indica y no guarda (REGN-018). 4b. Dato inválido: indica el dato a corregir (RQNF-003). 7a. Fallo de envío de correo: informa de que no se ha enviado la invitación.}
+
+\medskip\noindent\textbf{SUB-002. Gestión académica}\par\nobreak
+
+\fichacu{CU-007 (Alta)}{Registrar un alumno}
+{RQF-008, REGN-014, REGN-015, REGN-018, REGN-035, RQNF-003, RINT-005}
+{Profesor; Servicio de correo electrónico}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera registrar un alumno en la plataforma.}
+{El profesor ha iniciado sesión con rol de profesor (RQF-002).}
+{1. El profesor introduce los datos del alumno, incluidos identificador y correo. 2. El sistema comprueba que no pertenecen a otra cuenta (REGN-018). 3. Crea una cuenta con rol de estudiante pendiente de activación. 4. Envía la invitación de activación por correo y confirma el registro.}
+{Existe una cuenta de estudiante (nueva pendiente de activación o ya existente) que el profesor puede añadir a grupos y asignaciones.}
+{1a. Dato ausente o inválido: indica qué corregir (RQNF-003). 2a. Ya existe cuenta de estudiante con ese identificador o correo: no crea ni modifica la cuenta, lo indica y permite añadirla a los grupos de las asignaturas que gestiona (CU-010). 2b. Pertenece a otro rol: lo indica y rechaza (REGN-014, REGN-018). 4a. Fallo de correo: crea la cuenta e informa (reenviable en CU-009).}
+
+\fichacu{CU-008 (Media)}{Importar alumnos desde CSV}
+{RQF-009, RT-006, REGN-014, REGN-018, REGN-032, REGN-035, RQNF-003, RINT-005}
+{Profesor; Servicio de correo electrónico}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera registrar varios alumnos a la vez.}
+{El profesor ha iniciado sesión con rol de profesor (RQF-002).}
+{1. El profesor selecciona un archivo CSV con los datos de los alumnos. 2. El sistema valida el formato y cada registro. 3. Crea cuentas de estudiante pendientes de activación para los alumnos sin cuenta y envía sus invitaciones. 4. Muestra un resumen con cuentas nuevas, cuentas existentes e invitaciones no enviadas.}
+{Todos los alumnos del archivo tienen cuenta de estudiante; las cuentas previas no se modifican.}
+{2a. Archivo CSV no válido o algún registro inválido o de otro rol: rechaza el archivo completo indicando cada error sin incorporar ningún alumno (REGN-014, REGN-018, REGN-032, RQNF-003). 3a. Fallo en algún correo: las cuentas se crean igualmente y se informa en el resumen (reenviable en CU-009).}
+
+\fichacu{CU-009 (Media)}{Editar o retirar un alumno}
+{RQF-012, REGN-018, REGN-023, REGN-035, RQNF-003, RINT-005}
+{Profesor; Servicio de correo electrónico}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera corregir los datos de un alumno, retirarlo de los grupos que gestiona o reenviar su invitación.}
+{El profesor ha iniciado sesión con rol de profesor (RQF-002).}
+{1. Selecciona un alumno del censo común de estudiantes (REGN-035). 2. El sistema muestra datos, estado y los grupos de las asignaturas que gestiona el profesor. 3. Si edita datos, valida y guarda. 4. Si retira de grupos, lo quita de los seleccionados. 5. Si está pendiente y reenvía invitación, envía nuevo correo e invalida el enlace previo.}
+{Datos o pertenencia actualizados; entregas y resultados anteriores se conservan y siguen siendo consultables (REGN-023, CU-029).}
+{3a. Nuevo identificador o correo pertenece a otra cuenta: lo indica y no guarda (REGN-018). 3b. Dato inválido: indica qué corregir (RQNF-003). 5a. Fallo de envío de correo: informa al profesor.}
+
+\fichacu{CU-010 (Alta)}{Gestionar asignaturas y grupos}
+{RQF-010, REGN-023, REGN-034, RQNF-003}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera organizar una asignatura, crear un grupo en ella o modificar su composición.}
+{El profesor ha iniciado sesión con rol de profesor (RQF-002).}
+{1. El profesor consulta las asignaturas que gestiona y sus grupos. 2. Para crear una asignatura, indica su nombre y el sistema la crea con él como profesor. 3. Puede cambiar su nombre, añadir o retirar profesores de la asignatura (siempre quedará al menos uno) o eliminarla. 4. Para crear un grupo, elige la asignatura, indica su nombre y el sistema lo crea. 5. Para modificar su composición, añade alumnos registrados o quita alumnos y el sistema guarda el cambio.}
+{La asignatura y el grupo existen con su composición actualizada y el grupo puede usarse en asignaciones (CU-021). Quitar a un alumno no elimina entregas ni resultados (REGN-023).}
+{2a. Falta el nombre o ya existe otra asignatura con él, o el nombre del grupo ya existe en la asignatura: lo indica y no guarda (RQNF-003, REGN-034). 3a. El profesor intenta retirar al último profesor de la asignatura o añadir una cuenta que no es de un profesor o que está desactivada: lo rechaza (REGN-034). 4a. La asignatura no pertenece a las que gestiona: no la encuentra (REGN-034).}
+
+\fichacu{CU-011 (Alta)}{Gestionar equipos de una actividad}
+{RQF-011, REGN-003}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera formar o modificar los equipos que participan en una actividad.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de una actividad por equipos.}
+{1. Selecciona la actividad y consulta sus participantes. 2. Para formar un equipo, selecciona estudiantes asignados directa o colectivamente. 3. Para modificar uno existente, añade o quita integrantes. 4. El sistema comprueba que ningún estudiante pertenezca ya a otro equipo de la actividad (REGN-003). 5. Guarda el equipo como participante.}
+{El equipo participa como unidad evaluable: cualquier integrante entrega y todos consultan las entregas (REGN-003). Formar equipos concreta la asignación a equipos de RQF-019.}
+{3a. El equipo ya tiene entregas: no permite quitar integrantes (REGN-003). 4a. Algún estudiante ya pertenece a otro equipo de la actividad: lo indica y no guarda.}
+
+\fichacu{CU-012 (Media)}{Consultar mi equipo}
+{RQF-013, REGN-003}
+{Estudiante}
+{El sistema deberá comportarse tal como se describe cuando un estudiante quiera saber con quién comparte las entregas de una actividad.}
+{El estudiante ha iniciado sesión (RQF-002) y tiene asignada la actividad.}
+{1. El estudiante selecciona una actividad asignada. 2. El sistema muestra los integrantes de su equipo en esa actividad.}
+{No se modifica ninguna información.}
+{2a. Actividad individual: indica que no hay equipos. 2b. Actividad por equipos sin equipo asignado al estudiante: lo indica.}
+
+\fichacu{CU-013 (Alta)}{Consultar participantes de una actividad}
+{RQF-039}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera conocer los participantes de una actividad.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. El profesor selecciona una actividad. 2. El sistema muestra los alumnos y grupos asignados y, si es por equipos, sus equipos.}
+{No se modifica ninguna información.}
+{2a. Si la actividad no tiene participantes asignados, el sistema lo indica.}
+
+\medskip\noindent\textbf{SUB-003. Actividades, pruebas y modos de evaluación}\par\nobreak
+
+\fichacu{CU-014 (Alta)}{Crear actividad}
+{RQF-014, RQF-020, RQF-023, RQF-024, RQF-025, REGN-005, RQNF-003}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera crear una actividad de programación.}
+{El profesor ha iniciado sesión con rol de profesor (RQF-002).}
+{1. Solicita crear una actividad. 2. Introduce título, enunciado, modalidad (individual o por equipos), modo (estudio o examen), lenguaje, límites de tiempo y memoria y, en examen, apertura y cierre. 3. El sistema valida los datos. 4. Crea la actividad con el profesor como responsable.}
+{La actividad existe con el profesor como responsable y admite casos de prueba (CU-017, CU-018) y asignaciones (CU-021).}
+{3a. Dato obligatorio ausente o inválido: indica qué corregir (RQNF-003) y vuelve al paso 2. 3b. Cierre no posterior a apertura: lo indica (REGN-005) y vuelve al paso 2.}
+
+\fichacu{CU-015 (Alta)}{Editar actividad}
+{RQF-015, RQF-020, RQF-023, RQF-024, RQF-025, REGN-005, REGN-017, REGN-019, RQNF-003}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera modificar la configuración de una actividad.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Selecciona la actividad y solicita editarla. 2. El sistema muestra la configuración actual indicando qué datos son editables. 3. El profesor modifica los datos. 4. El sistema valida y guarda los cambios.}
+{La configuración de la actividad queda actualizada.}
+{2a. Con entregas: no permite cambiar pruebas, lenguaje ni límites (REGN-017). 2b. Con entregas: tampoco cambia modo ni modalidad individual/equipos. 2c. Examen ya abierto: no permite editar apertura ni cierre (solo ampliar cierre en CU-022, REGN-019). 4a. Dato inválido: indica qué corregir (RQNF-003). 4b. Cierre no posterior a apertura: lo indica (REGN-005).}
+
+\fichacu{CU-016 (Alta)}{Eliminar o retirar actividad}
+{RQF-015, REGN-009, REGN-017}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera eliminar una actividad.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Solicita eliminar la actividad. 2. El sistema solicita confirmación. 3. El profesor confirma. 4. El sistema elimina la actividad.}
+{La actividad deja de existir o, si tenía entregas, queda retirada.}
+{1a. Profesor colaborador (no responsable): no permite la operación (REGN-009). 3a. No confirma: queda sin efecto. 4a. Actividad con entregas: se retira en lugar de eliminarse, deja de admitir entregas y conserva entregas y resultados consultables (REGN-017, CU-027, CU-029).}
+
+\fichacu{CU-017 (Alta)}{Importar casos de prueba}
+{RQF-016, RQF-017, REGN-008, REGN-017, REGN-032, RQNF-003}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera incorporar a una actividad varios casos de prueba desde un archivo.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Selecciona la actividad y el archivo de pruebas. 2. El sistema valida el formato y cada caso. 3. Muestra los casos y el profesor indica cuáles son públicos y cuáles privados. 4. El sistema añade los casos a los existentes.}
+{La actividad incorpora los casos importados con su visibilidad; los privados permanecen ocultos a los estudiantes (REGN-008).}
+{1a. Actividad con entregas: no permite la importación (REGN-017). 2a. Archivo o algún caso no válido: rechaza el archivo completo, indica cada error y no incorpora ningún caso (REGN-032, RQNF-003).}
+
+\fichacu{CU-018 (Alta)}{Gestionar casos de prueba individualmente}
+{RQF-017, RQF-021, REGN-008, REGN-017, RQNF-003}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera crear, modificar o eliminar un caso de prueba concreto.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Selecciona la actividad y consulta sus casos. 2. Para crear, indica entrada, salida esperada y visibilidad. 3. Para modificar, cambia esos datos. 4. Para eliminar, selecciona y confirma. 5. El sistema valida y guarda.}
+{Casos de prueba actualizados; los privados no se muestran a los estudiantes (REGN-008).}
+{1a. Actividad con entregas: muestra los casos en solo lectura sin permitir crear, editar ni eliminar (REGN-017). 5a. Dato inválido: indica qué corregir (RQNF-003).}
+
+\fichacu{CU-019 (Alta)}{Validar con solución de referencia}
+{RQF-022, REGN-020, RQNF-002}
+{Profesor; Servicio de ejecución aislada}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera comprobar los casos de prueba y límites de una actividad con una solución válida.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Selecciona la actividad y aporta un archivo con la solución de referencia. 2. El sistema la evalúa con los casos y límites de la actividad (incluye CU-025). 3. Muestra el veredicto por caso y el global.}
+{La solución de referencia y su resultado quedan guardados en la actividad; no constituyen entrega ni son visibles para estudiantes (REGN-020). Validación opcional.}
+{1a. Actividad sin casos de prueba: lo indica y queda sin efecto. 2a. Fallo técnico: lo indica sin registrar veredicto (RQNF-002).}
+
+\fichacu{CU-020 (Media)}{Gestionar colaboradores}
+{RQF-018, REGN-009, REGN-022}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera añadir o retirar colaboradores de una actividad.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Selecciona la actividad y consulta sus colaboradores. 2. Para añadir, indica un profesor registrado. 3. Para retirar, lo selecciona. 4. El sistema guarda el cambio.}
+{Los colaboradores gestionan la actividad salvo retirarla, eliminarla y gestionar colaboradores (REGN-009).}
+{1a. Profesor colaborador (no responsable): muestra los colaboradores sin permitir cambios (REGN-009). 2a. Profesor inexistente o cuenta desactivada: lo indica y no guarda. 2b. Ya es colaborador o es el responsable: lo indica y no guarda.}
+
+\fichacu{CU-021 (Alta)}{Asignar actividad}
+{RQF-019, REGN-002, RQNF-003}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera indicar quién debe realizar una actividad.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Selecciona una actividad. 2. Para asignar, selecciona alumnos o grupos. 3. Para retirar asignaciones, las selecciona. 4. El sistema guarda las asignaciones.}
+{Los alumnos asignados ven la actividad (CU-027) y pueden entregar (REGN-002); en actividades por equipos, se forman los equipos con ellos (CU-011).}
+{2a. Sin alumno ni grupo seleccionado: lo indica (RQNF-003). 2b. Actividad sin casos de prueba: lo indica y no permite asignar. 3a. Asignación retirada con entregas: se retira, impide nuevas entregas y conserva el historial consultable (CU-029).}
+
+\fichacu{CU-022 (Media)}{Ampliar el cierre de un examen}
+{RQF-027, REGN-005, REGN-019}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera ampliar el periodo de un examen abierto.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad en modo examen.}
+{1. Selecciona un examen abierto y solicita ampliar su cierre. 2. Introduce la nueva fecha y hora de cierre. 3. El sistema comprueba que sigue abierto y que la nueva fecha es posterior a la vigente (REGN-019). 4. Guarda el nuevo cierre.}
+{El examen admite entregas hasta el nuevo cierre (REGN-005).}
+{3a. Examen ya finalizado o nueva fecha no posterior a la vigente: lo indica y no modifica el cierre.}
+
+\fichacu{CU-023 (Alta)}{Consultar el panel de actividades}
+{RQF-038}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera gestionar sus actividades desde un único lugar.}
+{El profesor ha iniciado sesión con rol de profesor (RQF-002).}
+{1. Accede a su panel. 2. El sistema muestra las actividades de las que es responsable o colaborador con su modo y su estado. 3. Selecciona una actividad para gestionarla.}
+{No se modifica ninguna información.}
+{2a. Sin actividades: el sistema lo indica y ofrece crear una (CU-014).}
+
+\medskip\noindent\textbf{SUB-004. Entregas y evaluación}\par\nobreak
+
+\fichacu{CU-024 (Alta)}{Entregar solución}
+{RQF-026, RQF-028, REGN-002, REGN-003, REGN-004, REGN-005, REGN-006, REGN-010, REGN-017, RQNF-001, RQNF-003, RQNF-004}
+{Estudiante}
+{El sistema deberá comportarse tal como se describe cuando un estudiante quiera entregar su solución a una actividad.}
+{El estudiante ha iniciado sesión con rol de estudiante (RQF-002).}
+{1. Selecciona la actividad y aporta un archivo con su solución. 2. El sistema comprueba asignación (REGN-002), admisión de entregas y, en examen, ventana de apertura y cierre (REGN-005). 3. Registra la entrega como nuevo intento en estado \emph{recibida} conservando los anteriores (REGN-006). 4. Confirma la recepción. 5. Evalúa la entrega (incluye CU-025).}
+{Entrega registrada y conservada aunque falle su evaluación (RQNF-001). En equipo pertenece al equipo (REGN-003). En estudio no hay límite de intentos (REGN-004).}
+{1a. No se aporta exactamente un archivo (REGN-010) o extensión incompatible con el lenguaje: indica el problema (RQNF-003). 2a. No asignado: rechaza. 2b. Actividad retirada: rechaza (REGN-017). 2c. Sin casos de prueba: rechaza. 2d. Actividad por equipos y sin equipo: rechaza (REGN-003). 2e. Examen no abierto o ya cerrado: rechaza (REGN-005).}
+
+\fichacu{CU-025 (Alta)}{Evaluar solución}
+{RQF-029, RQF-031, REGN-007, REGN-020, RQNF-002, RQNF-004, RQNF-007, RQNF-010, RQNF-014, RINT-002}
+{Servicio de ejecución aislada}
+{El sistema deberá comportarse tal como se describe cuando haya que evaluar una solución (entrega o solución de referencia). Incluido por CU-019, CU-024 y CU-026.}
+{La solución está registrada y la actividad tiene casos de prueba.}
+{1. Si es entrega, la marca como \emph{en evaluación} (RQNF-004). 2. Envía al servicio de ejecución aislada código, lenguaje, límites y casos. 3. El servicio compila y ejecuta cada caso deteniendo excesos de límites (RQNF-007) y devuelve resultados. 4. El sistema compara salidas y determina veredictos por caso y global (REGN-007). 5. Si es entrega, guarda resultado, marca \emph{finalizada} y lo pone a disposición de estudiante y profesores (RQF-031). 6. Si es solución de referencia, guarda el resultado solo para los profesores (REGN-020).}
+{La solución tiene resultado con veredicto por caso y veredicto global.}
+{3a. Error al compilar: asigna \emph{Error de compilación} y continúa en paso 5 o 6. 3b. Servicio indisponible o fallo interno: registra fallo técnico sin veredicto (RQNF-002); si es entrega, admite reevaluación (CU-026).}
+
+\fichacu{CU-026 (Media)}{Reevaluar entregas con fallo técnico}
+{RQF-041, REGN-021, RQNF-002}
+{Profesor; Servicio de ejecución aislada}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera relanzar la evaluación de entregas que sufrieron un fallo técnico.}
+{El profesor ha iniciado sesión (RQF-002) y es responsable o colaborador de la actividad.}
+{1. Consulta las entregas de la actividad en estado de fallo técnico. 2. Selecciona una o varias y solicita su reevaluación. 3. El sistema evalúa de nuevo cada entrega con la configuración de su recepción (incluye CU-025). 4. Muestra el nuevo estado.}
+{Las entregas reevaluadas tienen resultado y la reevaluación no cuenta como un intento nuevo (REGN-021).}
+{2a. Se selecciona una entrega sin fallo técnico: no permite reevaluarla (REGN-021).}
+
+\medskip\noindent\textbf{SUB-005. Consulta y seguimiento}\par\nobreak
+
+\fichacu{CU-027 (Alta)}{Consultar actividades asignadas}
+{RQF-033, REGN-002}
+{Estudiante}
+{El sistema deberá comportarse tal como se describe cuando un estudiante quiera saber qué actividades tiene pendientes.}
+{El estudiante ha iniciado sesión con rol de estudiante (RQF-002).}
+{1. Accede a sus actividades. 2. El sistema muestra las asignadas directamente o por grupo, con modo y estado (próxima, abierta, cerrada o retirada). 3. Muestra también, solo para consultar entregas, aquellas cuya asignación se retiró pero que tienen entregas suyas. 4. Selecciona una actividad para ver detalle (CU-028) o entregas (CU-029).}
+{No se modifica ninguna información.}
+{2a. Si no tiene actividades asignadas, el sistema lo indica.}
+
+\fichacu{CU-028 (Alta)}{Consultar el detalle de una actividad}
+{RQF-034, RQF-035, REGN-008, RQNF-011}
+{Estudiante}
+{El sistema deberá comportarse tal como se describe cuando un estudiante quiera consultar la información necesaria para resolver una actividad.}
+{El estudiante ha iniciado sesión con rol de estudiante (RQF-002).}
+{1. Selecciona una actividad asignada. 2. El sistema muestra enunciado, lenguaje, límites, fechas y casos públicos con entrada y salida esperada, ocultando los privados (REGN-008). 3. Si es un examen abierto, muestra el tiempo restante hasta el cierre.}
+{No se modifica ninguna información.}
+{1a. Actividad no asignada al estudiante: deniega el acceso (RQNF-011).}
+
+\fichacu{CU-029 (Alta)}{Consultar mis entregas y resultados}
+{RQF-030, RQF-036, RQF-037, REGN-001, REGN-003, REGN-006, REGN-008, REGN-033, RQNF-002, RQNF-004}
+{Estudiante}
+{El sistema deberá comportarse tal como se describe cuando un estudiante quiera consultar sus entregas, su estado y sus resultados.}
+{El estudiante ha iniciado sesión (RQF-002) y tiene asignada la actividad o tiene entregas en ella.}
+{1. Selecciona una actividad y consulta sus entregas. 2. El sistema muestra las entregas del participante (propias o del equipo) ordenadas por intento y estado (recibida, en evaluación o finalizada). 3. Selecciona una entrega. 4. El sistema muestra veredicto global, casos superados y veredicto de cada caso público (REGN-033). 5. Opcionalmente descarga el código.}
+{No se modifica ninguna información.}
+{4a. Entrega no finalizada: muestra solo su estado. 4b. Fallo técnico: lo indica sin mostrar veredicto (RQNF-002).}
+
+\fichacu{CU-030 (Alta)}{Consultar entregas de los participantes}
+{RQF-031, RQF-032, RQF-040, REGN-001, RQNF-011}
+{Profesor}
+{El sistema deberá comportarse tal como se describe cuando un profesor quiera seguir las entregas y resultados de los participantes de una actividad.}
+{El profesor ha iniciado sesión con rol de profesor (RQF-002).}
+{1. Selecciona una actividad. 2. El sistema muestra cada participante con sus entregas, estado y último resultado. 3. Selecciona una entrega. 4. Muestra el participante, el veredicto de cada caso de prueba (incluidos privados), el veredicto global y el código fuente.}
+{No se modifica ninguna información.}
+{1a. El profesor no es responsable ni colaborador de la actividad: deniega el acceso (RQNF-011). 2a. Actividad sin entregas: lo indica.}
+
+\FloatBarrier
+\subsection{Requisitos funcionales del MVP}\label{sec:ers-rf}
+
+\subsubsection{Requisitos de información}\label{sec:ers-rqi}
+
+El cuadro~\ref{tab:ers-rqi} enumera los ocho requisitos de información del MVP (\texttt{RQI-001} a \texttt{RQI-008}), todos ellos con importancia \emph{Alta}, estado \emph{Propuesto} y estabilidad \emph{Alta}.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{2.9cm}|p{6.8cm}|p{2.9cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Origen (MVP)} \\
+    \hline
+    RQI-001 & Información sobre cuentas & Guardar la información relacionada con las cuentas de los usuarios, incluido su estado: pendiente de activación, activa o desactivada. & HU-01 a HU-09, HU-12 \\
+    \hline
+    RQI-002 & Información sobre asignaturas, grupos y equipos & Guardar la información relacionada con las asignaturas, los grupos y los equipos de estudiantes. & HU-10, HU-11, HU-13, HU-19, HU-39 \\
+    \hline
+    RQI-003 & Información sobre actividades & Guardar la información relacionada con las actividades de programación. & HU-14, HU-15, HU-18, HU-20, HU-23, HU-24, HU-38 \\
+    \hline
+    RQI-004 & Casos de prueba y solución de referencia & Guardar la información relacionada con los casos de prueba de cada actividad y con su solución de referencia. & HU-16, HU-17, HU-21, HU-22, HU-29, HU-31 \\
+    \hline
+    RQI-005 & Información sobre asignaciones & Guardar la información relacionada con las asignaciones de actividades. & HU-11, HU-19, HU-33, HU-39 \\
+    \hline
+    RQI-006 & Información sobre el periodo de examen & Guardar la información relacionada con el periodo de realización de los exámenes. & HU-25 a HU-27, HU-35 \\
+    \hline
+    RQI-007 & Información sobre entregas & Guardar la información relacionada con las entregas de soluciones. & HU-26, HU-28, HU-32, HU-36, HU-37, HU-40 \\
+    \hline
+    RQI-008 & Información sobre resultados & Guardar la información relacionada con la evaluación de cada entrega. & HU-29 a HU-32, HU-37, HU-41 \\
+    \hline
+  \end{tabular}
+  \caption{Requisitos de información del MVP}
+  \label{tab:ers-rqi}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Reglas de negocio del MVP}\label{sec:ers-regn}
+
+El cuadro~\ref{tab:ers-regn} recoge las veinticuatro reglas de negocio aplicables al MVP (importancia \emph{Alta}, estado \emph{Propuesto} y estabilidad \emph{Alta}). Se mantienen los identificadores originales de la especificación completa para preservar la trazabilidad directa con el código y las pruebas; REGN-034 y REGN-035 se incorporaron durante el sprint 2 (apartado~\ref{sec:sprint2-cambios}).
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|l|p{2.7cm}|p{7.1cm}|p{2.3cm}|}
+  \caption{Reglas de negocio del MVP}\label{tab:ers-regn} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Nombre} & \textbf{Regla de negocio} & \textbf{Origen (MVP)} \\
+  \hline
+  \endfirsthead
+  \multicolumn{4}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Nombre} & \textbf{Regla de negocio} & \textbf{Origen (MVP)} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{4}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  REGN-001 & Acceso según rol & Un estudiante no podrá ejecutar funciones de profesor ni consultar entregas ajenas, salvo las de su equipo. & HU-02, HU-13, HU-18, HU-19, HU-30, HU-32, HU-36, HU-40 \\
+  \hline
+  REGN-002 & Entrega solo por asignados & Solo podrán entregar los participantes asignados a la actividad, directamente o mediante su grupo. & HU-19, HU-28 \\
+  \hline
+  REGN-003 & Entregas de equipo & En un equipo, cualquier integrante podrá entregar, todos consultarán sus entregas y un estudiante solo pertenecerá a un equipo por actividad. & HU-11, HU-13, HU-32 \\
+  \hline
+  REGN-004 & Intentos ilimitados en estudio & Una actividad en modo estudio no limitará el número de intentos. & HU-23 \\
+  \hline
+  REGN-005 & Periodo de examen & Un examen solo admitirá entregas recibidas en el servidor desde la apertura y antes del cierre, que deberá ser posterior a la apertura. & HU-25 a HU-27 \\
+  \hline
+  REGN-006 & Intentos independientes & Cada intento se registrará como una entrega independiente y se conservarán los anteriores. & HU-26, HU-30, HU-32, HU-36 \\
+  \hline
+  REGN-007 & Criterio de evaluación & La salida se comparará de forma exacta, ignorando los espacios al final de línea y los saltos de línea finales, y el veredicto global será Aceptado si se superan todos los casos o, en otro caso, el del primer caso fallido. & HU-29, HU-31 \\
+  \hline
+  REGN-008 & Privacidad de las pruebas & La entrada y la salida esperada de los casos privados no se mostrarán al estudiante. & HU-17, HU-34 \\
+  \hline
+  REGN-009 & Permisos de colaboración & Solo el profesor responsable podrá retirar o eliminar la actividad y gestionar sus colaboradores. & HU-18 \\
+  \hline
+  REGN-010 & Archivo único por entrega & Cada entrega contendrá un único archivo en el MVP (RT-005). & HU-28 \\
+  \hline
+  REGN-014 & Rol único por cuenta & Cada cuenta tendrá un único rol y una persona con varias funciones dispondrá de cuentas independientes. & HU-02, HU-03 \\
+  \hline
+  REGN-015 & Alta previa de cuentas & El administrador dará de alta a los profesores y los profesores a los alumnos, sin autorregistro; el usuario activará su cuenta en el primer acceso. & HU-01, HU-03, HU-04, HU-08, HU-09 \\
+  \hline
+  REGN-016 & Vinculación institucional única & Una identidad institucional solo podrá vincularse a una cuenta (si se incorpora RINT-001). & HU-01 (opcional) \\
+  \hline
+  REGN-017 & Actividades con entregas & Una actividad con entregas no admitirá cambios en sus pruebas, lenguaje ni límites, y su eliminación equivaldrá a la retirada; la ampliación del cierre se regula en REGN-019. & HU-15, HU-16, HU-20, HU-21 \\
+  \hline
+  REGN-018 & Identificador único & Cada identificador institucional, nombre de usuario o correo electrónico identificará una única cuenta. & HU-01, HU-03, HU-08, HU-09 \\
+  \hline
+  REGN-019 & Ampliación del cierre & Un examen solo podrá ampliar su cierre antes de su finalización, y la nueva fecha deberá ser posterior a la vigente. & HU-27 \\
+  \hline
+  REGN-020 & Solución de referencia & La evaluación de la solución de referencia no constituirá una entrega ni será visible para los estudiantes. & HU-22 \\
+  \hline
+  REGN-021 & Reevaluación & Solo podrán reevaluarse las entregas cuya evaluación terminó en fallo técnico; se utilizará la configuración de su recepción y la reevaluación no contará como nuevo intento. & HU-41 \\
+  \hline
+  REGN-022 & Cuentas desactivadas & Una cuenta desactivada no podrá iniciar sesión y sus datos y las actividades asociadas se conservarán. & HU-07 \\
+  \hline
+  REGN-023 & Retirada de alumnos & Retirar a un alumno de un grupo no eliminará sus entregas ni sus resultados anteriores. & HU-12 \\
+  \hline
+  REGN-032 & Importación completa & Si algún registro de un archivo de importación de alumnos o de casos de prueba no es válido, se rechazará el archivo completo indicando cada error. & HU-09, HU-16 \\
+  \hline
+  REGN-033 & Detalle del resultado & En cada entrega, el estudiante verá el estado, el veredicto global y el número de casos superados y, en los casos públicos, el veredicto de cada caso. & HU-17, HU-30 \\
+  \hline
+  REGN-034 & Asignaturas y grupos & Un grupo pertenece a una asignatura y lo gestionan por igual todos los profesores de esta; un profesor no verá ni modificará los grupos de asignaturas que no gestiona. Una asignatura tendrá siempre al menos un profesor y su nombre será único; el nombre de un grupo será único dentro de su asignatura. & HU-10 \\
+  \hline
+  REGN-035 & Censo común de alumnos & Los alumnos registrados forman un censo común: cualquier profesor podrá consultarlos, editar sus datos, reenviar su invitación y añadirlos a los grupos de las asignaturas que gestiona. & HU-08, HU-09, HU-10, HU-12 \\
+\end{longtable}
+}
+
+\subsubsection{Requisitos de conducta del MVP}\label{sec:ers-rqf}
+
+El cuadro~\ref{tab:ers-rqf} cataloga los cuarenta y un requisitos de conducta del MVP (\texttt{RQF-001} a \texttt{RQF-041}), todos con estabilidad \emph{Alta} y correspondencia uno a uno con las historias de usuario \texttt{HU-01} a \texttt{HU-41}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|l|p{3.0cm}|p{6.9cm}|p{1.0cm}|p{1.1cm}|}
+  \caption{Requisitos de conducta del MVP}\label{tab:ers-rqf} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Imp.} & \textbf{Origen} \\
+  \hline
+  \endfirsthead
+  \multicolumn{5}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Imp.} & \textbf{Origen} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{5}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  \multicolumn{5}{|l|}{\cellcolor{gray!6}\textbf{Autenticación, usuarios y grupos}} \\
+  \hline
+  RQF-001 & Inicio de sesión & Permitir el inicio de sesión con identificador institucional, nombre de usuario o correo y contraseña propia (y con identidad institucional si se incorpora). & Alta & HU-01 \\
+  \hline
+  RQF-002 & Control por rol & Permitir a cada usuario acceder solo a las funciones de su rol. & Alta & HU-02 \\
+  \hline
+  RQF-003 & Alta de profesores & Permitir al administrador dar de alta profesores. & Alta & HU-03 \\
+  \hline
+  RQF-004 & Activación de cuentas & Permitir a los usuarios dados de alta activar su cuenta y establecer su contraseña en el primer acceso. & Alta & HU-04 \\
+  \hline
+  RQF-005 & Restablecimiento de contraseña & Permitir a los usuarios restablecer su contraseña. & Media & HU-05 \\
+  \hline
+  RQF-006 & Cierre de sesión & Permitir a los usuarios cerrar su sesión. & Media & HU-06 \\
+  \hline
+  RQF-007 & Gestión de cuentas de profesores & Permitir al administrador consultar, editar y desactivar las cuentas de profesores. & Media & HU-07 \\
+  \hline
+  RQF-008 & Alta de alumnos & Permitir a los profesores registrar alumnos individualmente. & Alta & HU-08 \\
+  \hline
+  RQF-009 & Importación de alumnos & Permitir a los profesores importar alumnos desde un archivo CSV. & Media & HU-09 \\
+  \hline
+  RQF-010 & Gestión de asignaturas y grupos & Permitir a los profesores crear asignaturas, compartirlas con otros profesores, crear grupos en ellas y modificar su composición. & Alta & HU-10 \\
+  \hline
+  RQF-011 & Gestión de participantes & Permitir a los profesores gestionar cada estudiante o equipo participante de forma independiente. & Alta & HU-11 \\
+  \hline
+  RQF-012 & Edición y retirada de alumnos & Permitir a los profesores editar los datos de un alumno y retirarlo de los grupos que gestiona. & Media & HU-12 \\
+  \hline
+  RQF-013 & Consulta del equipo & Permitir a los estudiantes consultar los integrantes de su equipo en una actividad. & Media & HU-13 \\
+  \hline
+  \multicolumn{5}{|l|}{\cellcolor{gray!6}\textbf{Actividades y modos de evaluación}} \\
+  \hline
+  RQF-014 & Creación de actividades & Permitir a los profesores crear y configurar actividades de programación. & Alta & HU-14 \\
+  \hline
+  RQF-015 & Edición y eliminación de actividades & Permitir a los profesores editar y eliminar sus actividades. & Alta & HU-15 \\
+  \hline
+  RQF-016 & Importación de casos de prueba & Permitir a los profesores importar los casos de prueba de una actividad. & Alta & HU-16 \\
+  \hline
+  RQF-017 & Pruebas públicas y privadas & Permitir a los profesores definir casos de prueba públicos y privados. & Media & HU-17 \\
+  \hline
+  RQF-018 & Colaboración docente & Permitir a los profesores colaborar en la gestión de una actividad. & Media & HU-18 \\
+  \hline
+  RQF-019 & Asignación de actividades & Permitir a los profesores asignar actividades a alumnos, grupos o equipos. & Alta & HU-19 \\
+  \hline
+  RQF-020 & Lenguaje y límites de ejecución & Permitir a los profesores configurar el lenguaje y los límites de tiempo y memoria de una actividad. & Alta & HU-20 \\
+  \hline
+  RQF-021 & Gestión individual de casos & Permitir a los profesores crear, editar y eliminar casos de prueba de forma individual. & Alta & HU-21 \\
+  \hline
+  RQF-022 & Validación con solución de referencia & Permitir a los profesores probar una solución de referencia con los casos de prueba antes de asignar la actividad. & Alta & HU-22 \\
+  \hline
+  RQF-023 & Modo estudio & Permitir a los profesores configurar actividades en modo estudio. & Media & HU-23 \\
+  \hline
+  RQF-024 & Modo examen & Permitir a los profesores configurar actividades en modo examen. & Alta & HU-24 \\
+  \hline
+  RQF-025 & Periodo de examen & Permitir a los profesores establecer la apertura y el cierre de un examen. & Alta & HU-25 \\
+  \hline
+  RQF-026 & Intentos en examen & Permitir a los estudiantes realizar varios intentos mientras el examen esté abierto. & Alta & HU-26 \\
+  \hline
+  RQF-027 & Ampliación del cierre de examen & Permitir a los profesores ampliar el cierre de un examen que sigue abierto. & Media & HU-27 \\
+  \hline
+  \multicolumn{5}{|l|}{\cellcolor{gray!6}\textbf{Entregas y evaluación}} \\
+  \hline
+  RQF-028 & Entrega de soluciones & Permitir a los estudiantes entregar una solución mediante un archivo. & Alta & HU-28 \\
+  \hline
+  RQF-029 & Evaluación automática & Evaluar automáticamente cada entrega con los casos de prueba de la actividad. & Alta & HU-29 \\
+  \hline
+  RQF-030 & Consulta de resultados propios & Permitir a los estudiantes consultar el resultado de sus entregas. & Alta & HU-30 \\
+  \hline
+  RQF-031 & Corrección automática & Poner a disposición de los profesores los resultados de la evaluación automática. & Alta & HU-31 \\
+  \hline
+  RQF-032 & Entregas y resultados por participante & Permitir a los profesores consultar los envíos realizados por cada estudiante o equipo y sus resultados. & Alta & HU-32 \\
+  \hline
+  \multicolumn{5}{|l|}{\cellcolor{gray!6}\textbf{Consulta del estudiante}} \\
+  \hline
+  RQF-033 & Actividades asignadas & Permitir a los estudiantes consultar sus actividades asignadas con su modo y su estado. & Alta & HU-33 \\
+  \hline
+  RQF-034 & Detalle de la actividad & Permitir a los estudiantes consultar el enunciado, el lenguaje, los límites, las fechas y los ejemplos públicos de una actividad. & Alta & HU-34 \\
+  \hline
+  RQF-035 & Tiempo restante de examen & Mostrar a los estudiantes el tiempo que queda de un examen abierto. & Media & HU-35 \\
+  \hline
+  RQF-036 & Descarga de entregas propias & Permitir a los estudiantes consultar y descargar el código de sus entregas anteriores. & Media & HU-36 \\
+  \hline
+  RQF-037 & Estado de las entregas & Mostrar a los estudiantes si su entrega está recibida, en evaluación o finalizada. & Media & HU-37 \\
+  \hline
+  \multicolumn{5}{|l|}{\cellcolor{gray!6}\textbf{Panel y seguimiento del profesor}} \\
+  \hline
+  RQF-038 & Panel del profesor & Permitir a los profesores gestionar sus actividades desde un panel. & Alta & HU-38 \\
+  \hline
+  RQF-039 & Participantes de una actividad & Permitir a los profesores consultar los alumnos y grupos asignados a una actividad. & Alta & HU-39 \\
+  \hline
+  RQF-040 & Código de las entregas & Permitir a los profesores consultar el código fuente de cualquier entrega de sus estudiantes. & Alta & HU-40 \\
+  \hline
+  RQF-041 & Reevaluación de entregas & Permitir a los profesores relanzar la evaluación de las entregas con fallo técnico. & Media & HU-41 \\
+\end{longtable}
+}
+
+\subsection{Requisitos no funcionales, restricciones e integraciones}\label{sec:ers-rnf-rt-rint}
+
+El cuadro~\ref{tab:ers-rqnf} especifica los catorce requisitos no funcionales que rigen el MVP, agrupados por categoría de calidad junto con su criterio de verificación prevista (se omite \texttt{RQNF-013}, relativo únicamente a los servicios externos de análisis y feedback de las ampliaciones).
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|l|p{2.4cm}|p{5.2cm}|p{4.5cm}|}
+  \caption{Requisitos no funcionales del MVP}\label{tab:ers-rqnf} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Verificación prevista} \\
+  \hline
+  \endfirsthead
+  \multicolumn{4}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Verificación prevista} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{4}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  \multicolumn{4}{|l|}{\cellcolor{gray!6}\textbf{Fiabilidad}} \\
+  \hline
+  RQNF-001 & Conservación de entregas & Conservar el archivo y los datos de una entrega confirmada aunque su evaluación falle. & Provocar un fallo del evaluador tras la confirmación y comprobar que la entrega sigue disponible. \\
+  \hline
+  RQNF-002 & Distinción de fallos técnicos & Distinguir un fallo técnico de la evaluación de un rechazo causado por la solución. & Simular indisponibilidad del evaluador y comprobar que no se registra como incorrecta. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{gray!6}\textbf{Usabilidad}} \\
+  \hline
+  RQNF-003 & Mensajes de validación & Indicar en cada error de validación el dato o archivo que debe corregirse. & Introducir datos inválidos y verificar que el mensaje identifica el problema y la acción. \\
+  \hline
+  RQNF-004 & Estado de las entregas & Mostrar de forma consistente si una entrega está recibida, en evaluación o finalizada. & Recorrer el ciclo de una entrega y contrastar el estado mostrado con el registrado. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{gray!6}\textbf{Mantenibilidad}} \\
+  \hline
+  RQNF-005 & Separación de responsabilidades & Separar la gestión académica, la evaluación y las integraciones externas mediante interfaces identificadas. & Contrastar la documentación técnica con la implementación de cada responsabilidad e interfaz. \\
+  \hline
+  RQNF-006 & Pruebas automatizadas & Contar con pruebas automatizadas de autorización, periodo de examen, registro de entregas y evaluación. & Ejecutar las pruebas documentadas con casos válidos y de rechazo. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{gray!6}\textbf{Eficiencia}} \\
+  \hline
+  RQNF-007 & Límites de ejecución & Detener cada ejecución que supere los límites de tiempo o memoria de la actividad. & Evaluar soluciones que excedan cada límite y comprobar su detención y motivo registrado. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{gray!6}\textbf{Portabilidad y compatibilidad}} \\
+  \hline
+  RQNF-008 & Instalación reproducible & Poder instalarse y configurarse en un entorno limpio siguiendo su documentación. & Desplegar en un entorno limpio y comprobar los flujos principales. \\
+  \hline
+  RQNF-009 & Compatibilidad de navegadores & Funcionar en las versiones actuales de los navegadores mayoritarios de escritorio y móviles. & Completar los flujos principales en cada navegador incluido en la verificación. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{gray!6}\textbf{Seguridad, privacidad y reproducibilidad}} \\
+  \hline
+  RQNF-010 & Ejecución aislada & Ejecutar el código entregado sin acceso a datos de otros usuarios, archivos del servidor ni recursos externos no autorizados. & Evaluar programas que intenten acceder a dichos recursos y verificar su bloqueo. \\
+  \hline
+  RQNF-011 & Autorización en servidor & Verificar en el servidor la autorización de cada operación y dato restringido. & Solicitar directamente operaciones o identificadores ajenos y comprobar la denegación. \\
+  \hline
+  RQNF-012 & Comunicaciones cifradas & Cifrar las comunicaciones que transporten credenciales, código o resultados. & Inspeccionar la configuración de acceso y las conexiones de las integraciones. \\
+  \hline
+  RQNF-014 & Evaluación reproducible & Producir el mismo veredicto al evaluar la misma solución con las mismas pruebas y configuración. & Repetir evaluaciones controladas y contrastar los resultados. \\
+  \hline
+  RQNF-015 & Protección de datos & Tratar los datos personales conforme al RGPD y la LOPDGDD y conservar las credenciales mediante una función de derivación irreversible. & Comprobar que las credenciales almacenadas no son recuperables y contrastar el tratamiento con la información al usuario. \\
+\end{longtable}
+}
+
+Por su parte, las restricciones técnicas aplicables al sistema y los requisitos de integración correspondientes al MVP se recogen en los cuadros~\ref{tab:ers-rt} y~\ref{tab:ers-rint}.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{3.2cm}|p{9.7cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Nombre} & \textbf{Descripción} \\
+    \hline
+    RT-001 & Interfaz web & El sistema deberá ser accesible mediante una interfaz web. \\
+    \hline
+    RT-002 & Ejecución separada & El sistema deberá ejecutar el código entregado fuera del proceso principal de la aplicación y en un entorno aislado. \\
+    \hline
+    RT-003 & Canal cifrado & El sistema deberá usar un canal cifrado para transmitir identidad, código o resultados en el despliegue operativo. \\
+    \hline
+    RT-004 & Control en servidor & El sistema deberá comprobar la autorización en el servidor, sin depender solo de los controles de la interfaz. \\
+    \hline
+    RT-005 & Entrega de un archivo & El sistema deberá aceptar en el MVP entregas de un único archivo. \\
+    \hline
+    RT-006 & Importación en CSV & El sistema deberá aceptar formato CSV en la importación masiva de alumnos. \\
+    \hline
+    RT-007 & Independencia tecnológica & El sistema deberá especificarse sin imponer lenguaje de implementación, \emph{framework}, gestor de persistencia, proveedor de ejecución ni herramienta concreta. \\
+    \hline
+  \end{tabular}
+  \caption{Restricciones técnicas del sistema}
+  \label{tab:ers-rt}
+\end{table}
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{2.9cm}|p{7.4cm}|p{2.2cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Nombre} & \textbf{Descripción (alcance MVP)} & \textbf{Fase} \\
+    \hline
+    RINT-001 & Identidad institucional & Integración con el inicio de sesión único de la Universidad de Sevilla para acceder con el UVUS, sin sustituir las credenciales propias. & Incorporación opcional \\
+    \hline
+    RINT-002 & Servicio de ejecución aislada & Integración con un servicio que compile y ejecute soluciones de forma aislada y devuelva estados y resultados técnicos. & MVP \\
+    \hline
+    RINT-005 & Servicio de correo electrónico & Integración con un servicio de correo electrónico para enviar las invitaciones de activación de cuentas y los enlaces de restablecimiento de contraseña. & MVP \\
+    \hline
+  \end{tabular}
+  \caption{Requisitos de integración del MVP}
+  \label{tab:ers-rint}
+\end{table}
+
+\FloatBarrier
+\subsection{Matrices de trazabilidad de requisitos (MVP)}\label{sec:ers-trazabilidad}
+
+El cuadro~\ref{tab:ers-traza-hu} traza cada historia de usuario del MVP (\texttt{HU-01} a \texttt{HU-41}) con sus requisitos generales, de conducta, de información, reglas de negocio, casos de uso y subsistemas. El cuadro~\ref{tab:ers-traza-rnf} vincula los requisitos no funcionales, restricciones técnicas e integraciones del MVP con los casos de uso en cuyas dependencias intervienen; los que no figuran asociados a un caso concreto aplican de forma transversal a todo el sistema.
+
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{|l|l|l|p{1.9cm}|p{3.9cm}|p{1.9cm}|p{1.7cm}|}
+  \caption{Matriz de trazabilidad de historias de usuario, requisitos y casos de uso del MVP}\label{tab:ers-traza-hu} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{HU} & \textbf{RQG} & \textbf{RQF} & \textbf{RQI} & \textbf{REGN} & \textbf{CU} & \textbf{Subsistema} \\
+  \hline
+  \endfirsthead
+  \multicolumn{7}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{HU} & \textbf{RQG} & \textbf{RQF} & \textbf{RQI} & \textbf{REGN} & \textbf{CU} & \textbf{Subsistema} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{7}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  HU-01 & RQG-001 & RQF-001 & RQI-001 & REGN-015, REGN-016, REGN-018 & CU-001 & SUB-001 \\
+  HU-02 & RQG-001 & RQF-002 & RQI-001 & REGN-001, REGN-014 & CU-001 & SUB-001 \\
+  HU-03 & RQG-001 & RQF-003 & RQI-001 & REGN-014, REGN-015, REGN-018 & CU-005 & SUB-001 \\
+  HU-04 & RQG-001 & RQF-004 & RQI-001 & REGN-015 & CU-002 & SUB-001 \\
+  HU-05 & RQG-001 & RQF-005 & RQI-001 & --- & CU-003 & SUB-001 \\
+  HU-06 & RQG-001 & RQF-006 & RQI-001 & --- & CU-004 & SUB-001 \\
+  HU-07 & RQG-001 & RQF-007 & RQI-001 & REGN-022 & CU-006 & SUB-001 \\
+  HU-08 & RQG-002 & RQF-008 & RQI-001 & REGN-015, REGN-018, REGN-035 & CU-007 & SUB-002 \\
+  HU-09 & RQG-002 & RQF-009 & RQI-001 & REGN-015, REGN-018, REGN-032, REGN-035 & CU-008 & SUB-002 \\
+  HU-10 & RQG-002 & RQF-010 & RQI-002 & REGN-034, REGN-035 & CU-010 & SUB-002 \\
+  HU-11 & RQG-002 & RQF-011 & RQI-002, RQI-005 & REGN-003 & CU-011 & SUB-002 \\
+  HU-12 & RQG-002 & RQF-012 & RQI-001 & REGN-023, REGN-035 & CU-009 & SUB-002 \\
+  HU-13 & RQG-002 & RQF-013 & RQI-002 & REGN-001, REGN-003 & CU-012 & SUB-002 \\
+  HU-14 & RQG-003 & RQF-014 & RQI-003 & --- & CU-014 & SUB-003 \\
+  HU-15 & RQG-003 & RQF-015 & RQI-003 & REGN-017 & CU-015, CU-016 & SUB-003 \\
+  HU-16 & RQG-003 & RQF-016 & RQI-004 & REGN-017, REGN-032 & CU-017 & SUB-003 \\
+  HU-17 & RQG-003 & RQF-017 & RQI-004 & REGN-008, REGN-033 & CU-017, CU-018 & SUB-003 \\
+  HU-18 & RQG-003 & RQF-018 & RQI-003 & REGN-001, REGN-009 & CU-020 & SUB-003 \\
+  HU-19 & RQG-003 & RQF-019 & RQI-002, RQI-005 & REGN-001, REGN-002 & CU-021 & SUB-003 \\
+  HU-20 & RQG-003 & RQF-020 & RQI-003 & REGN-017 & CU-014, CU-015 & SUB-003 \\
+  HU-21 & RQG-003 & RQF-021 & RQI-004 & REGN-017 & CU-018 & SUB-003 \\
+  HU-22 & RQG-003 & RQF-022 & RQI-004 & REGN-020 & CU-019 & SUB-003 \\
+  HU-23 & RQG-004 & RQF-023 & RQI-003 & REGN-004 & CU-014, CU-015 & SUB-003 \\
+  HU-24 & RQG-004 & RQF-024 & RQI-003 & --- & CU-014, CU-015 & SUB-003 \\
+  HU-25 & RQG-004 & RQF-025 & RQI-006 & REGN-005 & CU-014, CU-015 & SUB-003 \\
+  HU-26 & RQG-004 & RQF-026 & RQI-006, RQI-007 & REGN-005, REGN-006 & CU-024 & SUB-004 \\
+  HU-27 & RQG-004 & RQF-027 & RQI-006 & REGN-005, REGN-019 & CU-022 & SUB-003 \\
+  HU-28 & RQG-005 & RQF-028 & RQI-007 & REGN-002, REGN-010 & CU-024 & SUB-004 \\
+  HU-29 & RQG-005 & RQF-029 & RQI-004, RQI-008 & REGN-007 & CU-025 & SUB-004 \\
+  HU-30 & RQG-005 & RQF-030 & RQI-008 & REGN-001, REGN-006, REGN-033 & CU-029 & SUB-005 \\
+  HU-31 & RQG-005 & RQF-031 & RQI-004, RQI-008 & REGN-007 & CU-025, CU-030 & SUB-004, SUB-005 \\
+  HU-32 & RQG-005 & RQF-032 & RQI-007, RQI-008 & REGN-001, REGN-003, REGN-006 & CU-030 & SUB-005 \\
+  HU-33 & RQG-006 & RQF-033 & RQI-005 & --- & CU-027 & SUB-005 \\
+  HU-34 & RQG-006 & RQF-034 & --- & REGN-008 & CU-028 & SUB-005 \\
+  HU-35 & RQG-006 & RQF-035 & RQI-006 & --- & CU-028 & SUB-005 \\
+  HU-36 & RQG-006 & RQF-036 & RQI-007 & REGN-001, REGN-006 & CU-029 & SUB-005 \\
+  HU-37 & RQG-006 & RQF-037 & RQI-007, RQI-008 & --- & CU-029 & SUB-005 \\
+  HU-38 & RQG-003 & RQF-038 & RQI-003 & --- & CU-023 & SUB-003 \\
+  HU-39 & RQG-002 & RQF-039 & RQI-002, RQI-005 & --- & CU-013 & SUB-002 \\
+  HU-40 & RQG-005 & RQF-040 & RQI-007 & REGN-001 & CU-030 & SUB-005 \\
+  HU-41 & RQG-005 & RQF-041 & RQI-008 & REGN-021 & CU-026 & SUB-004 \\
+\end{longtable}
+}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|l|p{4.3cm}|p{7.4cm}|}
+  \caption{Trazabilidad de requisitos no funcionales, restricciones e integraciones del MVP}\label{tab:ers-traza-rnf} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{Requisito} & \textbf{Nombre} & \textbf{Casos de uso (MVP)} \\
+  \hline
+  \endfirsthead
+  \multicolumn{3}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{Requisito} & \textbf{Nombre} & \textbf{Casos de uso (MVP)} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{3}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  RQNF-001 & Conservación de entregas & CU-024 \\
+  RQNF-002 & Distinción de fallos técnicos & CU-019, CU-025, CU-026, CU-029 \\
+  RQNF-003 & Mensajes de validación & CU-002, CU-003, CU-005 a CU-010, CU-014, CU-015, CU-017, CU-018, CU-021, CU-024 \\
+  RQNF-004 & Estado de las entregas & CU-024, CU-025, CU-029 \\
+  RQNF-005 & Separación de responsabilidades & Transversal a todo el sistema \\
+  RQNF-006 & Pruebas automatizadas & Transversal a todo el sistema \\
+  RQNF-007 & Límites de ejecución & CU-025 \\
+  RQNF-008 & Instalación reproducible & Transversal a todo el sistema \\
+  RQNF-009 & Compatibilidad de navegadores & Transversal a todo el sistema \\
+  RQNF-010 & Ejecución aislada & CU-025 \\
+  RQNF-011 & Autorización en servidor & CU-028, CU-030 (y transversal) \\
+  RQNF-012 & Comunicaciones cifradas & Transversal a todo el sistema \\
+  RQNF-014 & Evaluación reproducible & CU-025 \\
+  RQNF-015 & Protección de datos & CU-002, CU-003 \\
+  \hline
+  RT-001 a RT-005 & Interfaz web, ejecución separada, canal cifrado, control en servidor y archivo único & Transversales al MVP \\
+  RT-006 & Importación en CSV & CU-008 \\
+  RT-007 & Independencia tecnológica & Transversal al MVP \\
+  \hline
+  RINT-001 & Identidad institucional (opcional) & CU-001 \\
+  RINT-002 & Servicio de ejecución aislada & CU-025 \\
+  RINT-005 & Servicio de correo electrónico & CU-003, CU-005, CU-006, CU-007, CU-008, CU-009 \\
+\end{longtable}
+}

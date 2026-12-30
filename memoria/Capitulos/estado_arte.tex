@@ -1,0 +1,125 @@
+% !TEX root = ../proyect.tex
+
+\chapter{Estado del arte}\label{estado-arte}
+
+Antes de abordar el análisis y el diseño del sistema resulta imprescindible contextualizar los fundamentos de la evaluación automática de programas y examinar las soluciones existentes. En un dominio maduro como el de los jueces virtuales, este estudio permite responder a una cuestión central de ingeniería: qué necesidades cubren las herramientas consolidadas, dónde presentan carencias para la docencia universitaria y en qué medida conviene construir una plataforma propia frente a reutilizar componentes ya probados.
+
+\section{Fundamentos de la evaluaci\'on autom\'atica de c\'odigo}\label{sec:ea-fundamentos}
+
+La evaluación automática de ejercicios de programación constituye una línea consolidada dentro de la educación en ingeniería informática desde hace más de dos décadas. \citeA{AlaMutka2005Survey} clasifican las técnicas de evaluación automática en dos grandes familias complementarias:
+
+\begin{itemize}
+  \item \textbf{Evaluación dinámica:} consiste en compilar y ejecutar el programa entregado por el estudiante frente a un conjunto de pruebas para verificar su comportamiento funcional y su eficiencia. En su modalidad más habitual —pruebas de caja negra por entrada y salida estándar (\emph{stdio})—, el sistema suministra una entrada controlada y contrasta la salida producida con una salida esperada; de forma complementaria, algunos entornos ejecutan baterías de pruebas unitarias (como \texttt{pytest} o \texttt{JUnit}) que importan directamente el código del alumnado.
+  \item \textbf{Evaluación estática:} inspecciona el código fuente sin ejecutarlo con el fin de detectar defectos de estilo, malas prácticas, complejidad excesiva o similitudes sospechosas entre entregas de distintos participantes.
+\end{itemize}
+
+Sobre estas bases, \citeA{Wasik2018Survey} definen un \emph{juez virtual} (\emph{Online Judge}) como un sistema diseñado para compilar, ejecutar y evaluar código fuente enviado por usuarios dentro de un entorno controlado, homogéneo y seguro. El ciclo típico de evaluación de una entrega comprende cinco etapas consecutivas: (1) recepción y almacenamiento persistente del código fuente; (2) encolado asíncrono del trabajo de evaluación para no bloquear la interfaz ni perder entregas ante picos de carga; (3) compilación o verificación sintáctica en un entorno reproducible; (4) ejecución aislada de la solución sobre cada caso de prueba bajo límites estrictos de tiempo de CPU, tiempo real, memoria, número de procesos y acceso a red o disco; y (5) comparación de resultados y asignación de un veredicto estándar (\texttt{AC}, \texttt{WA}, \texttt{TLE}, \texttt{MLE}, \texttt{RE} o \texttt{CE}).
+
+En su revisión sistemática de sistemas de evaluación automática, \citeA{Ihantola2010Review} señalan que el mayor reto técnico de estas plataformas reside en el \emph{sandboxing} —ejecutar código arbitrario y potencialmente malicioso o defectuoso sin comprometer la integridad, la disponibilidad ni la confidencialidad del servidor anfitrión— junto con la reproducibilidad determinista de los resultados. Al trasladar este paradigma desde las competiciones algorítmicas (como el ICPC) hacia la enseñanza universitaria, surgen además requisitos pedagógicos y organizativos que los jueces competitivos rara vez contemplan:
+
+\begin{itemize}
+  \item \textbf{Diferenciación entre práctica y evaluación sumativa:} en clase conviven actividades en modo estudio, donde prima la iteración libre y la retroalimentación frecuente, con actividades en modo examen sujetas a ventanas de disponibilidad, control de intentos y posibles ampliaciones de tiempo.
+  \item \textbf{Organización académica y trabajo colaborativo:} las asignaturas universitarias requieren agrupar estudiantes por clases o grupos, admitir prácticas en equipos evaluables como unidad conjunta y permitir que varios profesores colaboren en una misma actividad con distintos niveles de responsabilidad.
+  \item \textbf{Protección de pruebas y trazabilidad:} los casos de prueba privados deben permanecer inaccesibles para el alumnado en cualquier vista o respuesta de la API, mientras que el historial de entregas debe permanecer inmutable para respaldar revisiones de calificaciones y auditorías docentes.
+\end{itemize}
+
+\section{Criterios de comparaci\'on}\label{sec:ea-criterios}
+
+Para comparar de forma objetiva las plataformas existentes con la propuesta de este proyecto, se han definido ocho criterios de evaluación derivados directamente de los requisitos del contexto universitario:
+
+\begin{enumerate}
+  \item \textbf{Enfoque principal:} distingue si la herramienta ha sido concebida para docencia universitaria, para competiciones de programación o como motor genérico de ejecución de código.
+  \item \textbf{Modos de evaluación (estudio y examen):} valora si la plataforma soporta de manera nativa tanto la práctica continua sin límite de intentos como exámenes con ventanas temporales de apertura y cierre y control de intentos.
+  \item \textbf{Gestión académica y colaboración:} analiza el soporte para roles diferenciados, organización del alumnado en grupos, entregas por equipos evaluables y colaboración entre profesor responsable y colaboradores en una actividad.
+  \item \textbf{Aislamiento y seguridad (\emph{sandbox}):} examina los mecanismos técnicos empleados para aislar el código del estudiante (espacios de nombres Linux, \emph{cgroups}, \emph{chroot}, filtrado de llamadas al sistema o máquinas dedicadas) y aplicar límites de CPU y memoria.
+  \item \textbf{Independencia de LMS y facilidad de despliegue:} mide si la solución funciona de forma autónoma o depende de un sistema de gestión del aprendizaje externo (como Moodle), así como la complejidad operativa e infraestructura requerida para desplegarla.
+  \item \textbf{Seguimiento y validación docente:} contempla la distinción entre casos públicos y privados, la validación previa mediante solución de referencia, la conservación inmutable del historial de entregas y la reevaluación explícita ante fallos técnicos.
+  \item \textbf{Licencia y control institucional:} verifica si se trata de software libre autohospedable —garantizando el control institucional sobre los datos personales conforme al RGPD— o de un servicio cerrado administrado por terceros.
+  \item \textbf{Extensibilidad:} evalúa la facilidad para acoplar capacidades futuras como análisis estático, detección de similitud, pruebas unitarias o integración con identidad institucional.
+\end{enumerate}
+
+\section{An\'alisis de soluciones existentes}\label{sec:ea-soluciones}
+
+A continuación se analizan las seis soluciones más representativas del ecosistema actual, seleccionadas por cubrir los cuatro grandes paradigmas existentes: jueces de competición (DOMjudge y DMOJ), motores de ejecución como servicio (Judge0), complementos integrados en Moodle (Moodle VPL y CodeRunner) y plataformas docentes universitarias consolidadas (Jutge.org).
+
+\subsection{DOMjudge}\label{sec:ea-domjudge}
+
+DOMjudge \cite{DOMjudge} es una de las plataformas de código abierto más utilizadas en el mundo para organizar competiciones de programación algorítmica, incluido el campeonato internacional ICPC. Está desarrollada principalmente en PHP (Symfony) para su interfaz web y combina demonios de evaluación (\emph{judgehosts}) que aíslan las ejecuciones en Linux mediante \emph{cgroups} y entornos \emph{chroot} dedicados. Se distribuye bajo licencia GNU GPL v2 o posterior.
+
+Su principal fortaleza es la madurez y robustez de su arquitectura de evaluación bajo alta concurrencia, así como la precisión en el control de límites y veredictos. Sin embargo, su modelo de dominio está estrictamente diseñado en torno a concursos (\emph{contests}), clasificaciones y equipos de competición: no contempla de forma natural asignaturas, grupos docentes, roles de profesor colaborador por actividad ni la coexistencia fluida entre actividades de práctica continua (modo estudio) y pruebas académicas regladas (modo examen) con seguimiento individualizado por curso. Además, su despliegue requiere administrar servidores \emph{judgehost} con permisos privilegiados y configuración específica de \emph{cgroups}, lo que eleva la carga de mantenimiento en entornos docentes modestos.
+
+\subsection{Judge0}\label{sec:ea-judge0}
+
+Judge0 \cite{Judge0} es un motor de ejecución de código abierto (licencia GNU GPL v3 en su edición comunitaria, con planes comerciales adicionales) que expone una API REST para compilar y ejecutar programas en decenas de lenguajes. Internamente se apoya en \emph{isolate}, el \emph{sandbox} desarrollado para la Olimpiada Internacional de Informática (IOI), ejecutado junto con colas de trabajos basadas en Redis y PostgreSQL.
+
+Judge0 destaca por ofrecer una API limpia, bien documentada y lista para recibir código fuente, entrada estándar y límites de ejecución. No obstante, \textbf{no es una plataforma académica ni un juez virtual completo}: carece por completo de interfaz de usuario, gestión de cuentas y roles, actividades, casos de prueba públicos y privados, modos de evaluación, grupos o equipos. Su papel equivale al de un componente de infraestructura de ejecución; emplearlo como base obligaría igualmente a construir toda la aplicación académica encima, además de asumir las implicaciones de su licencia \emph{copyleft} (GPL v3) y el mayor peso operativo de desplegar su propia pila completa (API, trabajadores, Redis y PostgreSQL adicional) frente a un microservicio ligero como \emph{go-judge}.
+
+\subsection{Moodle VPL (Virtual Programming Lab)}\label{sec:ea-vpl}
+
+\emph{Virtual Programming Lab} (VPL) \cite{Rodriguez2012VPL} es un complemento de código abierto (GNU GPL v3) para Moodle desarrollado originalmente en la Universidad de Las Palmas de Gran Canaria y ampliamente extendido en universidades españolas. Permite al profesorado definir actividades de programación dentro de cursos de Moodle, proporciona un editor integrado en el navegador, ejecuta pruebas automáticas e incorpora herramientas de análisis de similitud.
+
+Para aislar el código, VPL delega la ejecución en uno o varios servidores externos que ejecutan el demonio \texttt{vpl-jail-system} sobre entornos \emph{chroot} en Linux. Aunque responde con claridad a un enfoque docente, presenta tres limitaciones relevantes en el contexto de este proyecto: en primer lugar, depende por completo de una instalación de Moodle y de permisos administrativos en la plataforma institucional para instalar y mantener el complemento; en segundo lugar, la configuración de scripts personalizados de evaluación y servidores \emph{jail} dedicados resulta compleja y rígida; por último, su experiencia de usuario y su arquitectura monolítica vinculada a Moodle dificultan la evolución independiente hacia flujos modernos de colaboración docente o interfaces accesibles optimizadas.
+
+\subsection{CodeRunner}\label{sec:ea-coderunner}
+
+CodeRunner \cite{Lobb2016CodeRunner} es un tipo de pregunta de código abierto (GNU GPL v3) para el módulo de cuestionarios de Moodle, creado en la Universidad de Canterbury. Permite evaluar respuestas breves de código —frecuentemente funciones aisladas o fragmentos— ejecutándolas en un servidor de aislamiento separado denominado \emph{Jobe}.
+
+Su gran virtud es la flexibilidad pedagógica dentro de cuestionarios autocorregibles y exámenes cortos, con soporte para plantillas de prueba altamente personalizables y excelente rendimiento en cursos introductorios masivos. Sin embargo, al estar concebido como un tipo de pregunta dentro de Moodle Quiz, hereda todas las restricciones de ese contexto: depende de Moodle, está menos adaptado a la gestión de prácticas con entregas de archivos completos, no ofrece un modelo propio de equipos evaluables con historial inmutable independiente ni un flujo dedicado de colaboración entre profesores responsables y colaboradores fuera del esquema rígido de permisos de un curso Moodle.
+
+\subsection{Jutge.org}\label{sec:ea-jutge}
+
+Jutge.org \cite{Gimenez2012Jutgeorg} es un referente europeo de juez virtual con vocación expresamente educativa, desarrollado y mantenido por la Universitat Politècnica de Catalunya (UPC). Ofrece un extenso repositorio público de problemas docentes organizados por cursos, soporte para numerosos lenguajes, retroalimentación pedagógica cuidada y funcionalidades específicas para gestionar exámenes y cursos universitarios.
+
+Pese a su indudable calidad didáctica, Jutge.org opera como un servicio web centralizado administrado por terceros: no está concebido para que otra institución lo despliegue de forma libre y autónoma. Esto implica falta de control sobre el ciclo de vida de los datos personales del estudiantado (aspecto sensible bajo el RGPD), imposibilidad de personalizar el modelo de roles, reglas de negocio o integraciones institucionales (como UVUS o servicios propios de análisis), y dependencia total de la disponibilidad y políticas de una plataforma externa.
+
+\subsection{DMOJ (Don Mills Online Judge)}\label{sec:ea-dmoj}
+
+DMOJ \cite{DMOJ} es un juez virtual moderno de código abierto desarrollado en Python y Django, distribuido bajo licencia GNU AGPL v3. Cuenta con soporte para más de sesenta lenguajes y entornos de ejecución, una interfaz web cuidada, evaluación mediante ejecutores desacoplados con aislamiento basado en \emph{ptrace}/\emph{seccomp} y \emph{cgroups}, y un ecosistema activo.
+
+Al igual que DOMjudge, su orientación principal es la programación competitiva y las comunidades abiertas de resolución de problemas. Aunque admite organizaciones privadas y concursos cerrados, carece de soporte nativo para el modelo docente universitario completo (distinción estructurada entre modo estudio y modo examen con ampliación de cierre, gestión de grupos de clase frente a equipos evaluables por actividad, validación previa de pruebas mediante solución de referencia o reevaluación diferenciada de fallos técnicos). Asimismo, su despliegue completo exige coordinar múltiples servicios (aplicación Django, servidor puente \emph{bridged}, clientes \emph{judge}, Celery, Redis, base de datos y almacenamiento estático), resultando sobredimensionado para una implantación ligera y sin coste de infraestructura.
+
+\section{Comparativa y justificaci\'on de la propuesta}\label{sec:ea-comparativa}
+
+El cuadro~\ref{tab:ea-comparativa} sintetiza la comparación entre las seis soluciones analizadas y el sistema propuesto en este Trabajo Fin de Grado atendiendo a los criterios establecidos en el apartado~\ref{sec:ea-criterios}.
+
+\begin{table}[hbtp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{1.7cm}|}
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Criterio} & \textbf{DOMjudge} & \textbf{Judge0} & \textbf{Moodle VPL} & \textbf{CodeRunner} & \textbf{Jutge.org} & \textbf{DMOJ} & \textbf{Propuesta (TFG)} \\
+    \hline
+    \textbf{Enfoque} & Competición (ICPC) & Motor API genérico & Docente (en Moodle) & Docente (quizzes Moodle) & Docente universitario & Competición / comunidad & Docente universitario \\
+    \hline
+    \textbf{Modos estudio / examen} & Solo concursos & No aplica & Parcial (tareas Moodle) & Sí (vía Moodle Quiz) & Sí & Concursos y práctica libre & Sí, nativos con reglas propias \\
+    \hline
+    \textbf{Grupos, equipos y colab. docente} & Equipos de concurso; sin colab. fina & No incluye gestión académica & Grupos Moodle; permisos del LMS & Limitado a cuestionarios individuales & Cursos cerrados; foco individual & Entornos privados; sin rol colab. fino & Sí: roles, grupos, equipos y colab. \\
+    \hline
+    \textbf{Aislamiento (\emph{sandbox})} & \emph{cgroups} + \emph{chroot} & \emph{isolate} (Linux) & \texttt{vpl-jail} (\emph{chroot}) & Servidor Jobe & Propietario (servidor UPC) & \emph{seccomp} / \emph{ptrace} + \emph{cgroups} & \emph{go-judge} (\emph{namespaces}, \emph{cgroups}, \emph{seccomp}) \\
+    \hline
+    \textbf{Indep. de LMS y despliegue} & Autónomo; despliegue complejo & Autónomo; requiere app propia & Acoplado a Moodle + \emph{jail} & Acoplado a Moodle + Jobe & SaaS externo (sin despliegue) & Autónomo; pila pesada & Autónomo; despliegue ligero sin coste \\
+    \hline
+    \textbf{Seguimiento y validación} & Historial de concurso & Solo resultado de ejecución & Historial y similitud en Moodle & Intentos de cuestionario & Historial pedagógico completo & Historial y ranking & Casos púb./priv., sol. ref., historial y reeval. \\
+    \hline
+    \textbf{Licencia y control} & GPL v2+ (propio) & GPL v3 / comercial & GPL v3 (propio) & GPL v3 (propio) & Servicio de terceros & AGPL v3 (propio) & Código propio + \emph{go-judge} (MIT) \\
+    \hline
+    \textbf{Extensibilidad} & Media & Alta (vía API) & Media (plugins Moodle) & Media (plantillas) & Nula (servicio de terceros) & Media-alta & Alta (módulos e interfaces desacopladas) \\
+    \hline
+  \end{tabular}
+  \caption{Comparativa de plataformas de evaluación automática de código frente a la propuesta del proyecto}
+  \label{tab:ea-comparativa}
+\end{table}
+
+\FloatBarrier
+
+Del análisis comparativo del cuadro~\ref{tab:ea-comparativa} se desprenden tres conclusiones que justifican la construcción del sistema planteado en este Trabajo Fin de Grado:
+
+\begin{enumerate}
+  \item \textbf{Desajuste de los jueces de competición:} sistemas consolidados como DOMjudge o DMOJ resuelven con solvencia la ejecución segura, pero obligan a forzar conceptos de concursos y clasificaciones para cubrir necesidades académicas habituales como el modo estudio frente al modo examen, la gestión independiente de grupos y equipos evaluables o la colaboración entre profesor responsable y colaboradores.
+  \item \textbf{Dependencia institucional o pérdida de control:} Moodle VPL y CodeRunner exigen integrarse en una instancia institucional de Moodle y administrar servidores de ejecución adicionales, lo que restringe la autonomía de diseño y el despliegue fuera del LMS; por su parte, Jutge.org ofrece un gran enfoque pedagógico, pero al ser un servicio administrado por terceros impide el autohospedaje, la personalización de reglas académicas y el control completo de los datos del estudiantado.
+  \item \textbf{Separación entre valor diferencial y base reutilizable:} reinventar desde cero componentes de bajo nivel ya resueltos suele conducir a sistemas frágiles o incompletos (el denominado síndrome \emph{Not Invented Here}). Por ello, la propuesta de este proyecto \textbf{no} construye un nuevo \emph{sandbox} Linux desde cero, sino que delega la compilación y ejecución aislada en un motor especializado, ligero y de licencia permisiva —\emph{go-judge} \cite{GoJudge}, bajo licencia MIT— y concentra el esfuerzo de ingeniería en construir una aplicación web docente moderna, accesible, independiente de LMS y diseñada específicamente alrededor de los flujos universitarios reales.
+\end{enumerate}
+
+En el capítulo~\ref{analisis-diseno} se detalla cómo estas conclusiones se traducen en la especificación formal de requisitos, la pila tecnológica seleccionada y la arquitectura del sistema.

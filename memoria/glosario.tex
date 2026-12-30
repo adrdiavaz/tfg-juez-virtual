@@ -1,0 +1,40 @@
+% !TEX root = proyect.tex
+
+\phantomsection
+\cdpchapter{Glosario}
+\addcontentsline{toc}{chapter}{Glosario}
+\markboth{Glosario}{Glosario}
+
+Con el fin de facilitar la lectura de esta memoria, a continuación se definen los principales términos técnicos y del dominio académico empleados a lo largo del documento.
+
+\begin{description}
+  \item[Actividad] Ejercicio o práctica de programación configurado por un profesor, que incluye enunciado, lenguaje permitido, modalidad de evaluación, límites de recursos, participantes asignados y conjunto de casos de prueba.
+
+  \item[Asignatura] Agrupación académica creada por un profesor que reúne a los profesores que la gestionan y a sus grupos. Todos sus profesores tienen los mismos permisos sobre ella y siempre tiene al menos uno.
+
+  \item[Caso de prueba] Par formado por una entrada y una salida esperada o una batería de pruebas unitarias utilizado para comprobar automáticamente la corrección de una solución. Los casos pueden ser \emph{públicos}, visibles para el estudiantado como ejemplo o verificación orientativa, o \emph{privados}, ocultos para evitar soluciones adaptadas a salidas concretas.
+
+  \item[Entrega e intento] Registro persistente e inmutable del código fuente enviado por un participante para una actividad concreta. Cada entrega recibe un número secuencial de \emph{intento} dentro de la actividad, conservando siempre el historial completo de envíos previos.
+
+  \item[Equipo y grupo] Un \emph{grupo} es una agrupación organizativa de alumnos dentro de una asignatura, gestionada por los profesores de esta, para administrar alumnos y realizar asignaciones colectivas; un \emph{equipo} es un subconjunto de estudiantes formado dentro de una actividad que actúa como unidad evaluable conjunta.
+
+  \item[Fallo técnico] Incidencia atribuible a la infraestructura o al servicio de ejecución aislada (y no al código del estudiante) que impide concluir una evaluación. Las entregas con fallo técnico se distinguen explícitamente de los errores de la solución y admiten \emph{reevaluación} sin consumir un nuevo intento.
+
+  \item[Juez virtual (\emph{Online Judge})] Sistema informático que compila y ejecuta de forma automática y aislada soluciones de programación enviadas por los usuarios, comprobando su comportamiento frente a un conjunto de pruebas bajo restricciones de tiempo y memoria para emitir un veredicto objetivo.
+
+  \item[Modo estudio y modo examen] Modalidades de realización de una actividad. El \emph{modo estudio} permite practicar sin límite de intentos y obtener retroalimentación continuada; el \emph{modo examen} restringe el acceso a una ventana temporal definida por fecha de apertura y cierre, con control de intentos y reglas específicas de disponibilidad.
+
+  \item[MVP (Producto Mínimo Viable)] Primera versión funcional y autocontenida del sistema que cubre los requisitos esenciales acordados con el cliente (historias HU-01 a HU-41) y sirve de base para las ampliaciones posteriores.
+
+  \item[Participante] Unidad evaluable asignada a una actividad, que puede corresponder a un estudiante individual o a un equipo de estudiantes.
+
+  \item[Profesor responsable y colaborador] El \emph{responsable} es el profesor que crea la actividad y el único que puede retirarla o eliminarla y gestionar a sus colaboradores. Un \emph{colaborador} es un profesor asociado a la actividad que participa en su gestión sin esas facultades reservadas.
+
+  \item[\emph{Sandbox} (entorno de ejecución aislada)] Entorno controlado a nivel de sistema operativo (mediante espacios de nombres, \emph{cgroups} y filtrado de llamadas al sistema) donde se ejecuta código no confiable sin acceso a la red, a datos de otros usuarios ni al sistema de archivos del servidor.
+
+  \item[Solución de referencia] Programa válido aportado por el profesorado para verificar la coherencia de los casos de prueba y los límites de tiempo y memoria de una actividad antes de publicarla al alumnado. No constituye una entrega académica ni es visible para los estudiantes.
+
+  \item[UVUS] Usuario Virtual de la Universidad de Sevilla, identificador de acceso de la comunidad universitaria. El sistema lo contempla como incorporación opcional de inicio de sesión institucional, sin sustituir a las credenciales propias (\texttt{RINT-001}).
+
+  \item[Veredicto] Calificación técnica emitida al finalizar la evaluación de una entrega o de un caso de prueba. Sigue la nomenclatura estándar de los jueces virtuales: \emph{Aceptado} (AC), \emph{Respuesta incorrecta} (WA), \emph{Error de compilación} (CE), \emph{Error de ejecución} (RE), \emph{Tiempo excedido} (TLE) y \emph{Memoria excedida} (MLE). El veredicto global es Aceptado si se superan todos los casos o, en otro caso, el del primer caso fallido. Un fallo técnico no constituye un veredicto.
+\end{description}

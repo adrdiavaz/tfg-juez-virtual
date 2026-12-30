@@ -1,0 +1,892 @@
+% !TEX root = ../proyect.tex
+
+\section{Dise\~no del sistema (MVP)}\label{sec:diseno-mvp}
+
+El diseño lógico del sistema concreta la realización de la especificación de requisitos del MVP (apartado~\ref{sec:ers-mvp}) en términos de arquitectura, modelo de clases, interacciones, navegación de interfaz y contratos de servicios. Siguiendo la restricción de independencia tecnológica (\texttt{RT-007}), este diseño fija responsabilidades, invariantes y decisiones de diseño (\texttt{DD-01} a \texttt{DD-11}) sin acoplarlas a herramientas concretas, dejando la selección tecnológica en el apartado~\ref{sec:estudio-tecnologico} y su materialización en el capítulo~\ref{ejecucion}.
+
+\subsection{Arquitectura l\'ogica del sistema}\label{sec:dis-arquitectura}
+
+La figura~\ref{fig:dis-arquitectura} muestra la arquitectura lógica del MVP. La separación es lógica y no prescribe despliegues independientes (\texttt{RQNF-005}); no obstante, la autorización se verifica siempre en la lógica de aplicación, en el servidor (\texttt{RQNF-011}, \texttt{RT-004}).
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=2pt, draw=black!80, fill=gray!6, font=\footnotesize, align=center, minimum width=2.9cm, minimum height=0.85cm, inner sep=4pt},
+    opt/.style={rectangle, rounded corners=2pt, draw=black!55, dashed, fill=white, font=\footnotesize, align=center, minimum width=2.9cm, minimum height=0.85cm, inner sep=4pt},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+  ]
+    \node[box, minimum width=1.8cm] (u) at (0,0) {Usuario};
+    \node[box, minimum width=2.4cm] (p) at (2.8,0) {Presentación};
+    \node[box, minimum width=2.9cm, fill=gray!14] (a) at (6.3,0) {\textbf{Lógica de}\\\textbf{aplicación}};
+
+    \node[box] (d)  at (10.7, 2.0) {Persistencia};
+    \node[box] (e)  at (10.7, 0.9) {Evaluación aislada};
+    \node[box] (i)  at (10.7,-0.2) {Identidad propia};
+    \node[box] (c)  at (10.7,-1.3) {Correo electrónico};
+    \node[opt] (ii) at (10.7,-2.4) {Identidad institucional\\(opcional)};
+
+    \draw[arr] (u) -- (p);
+    \draw[arr] (p) -- (a);
+    \draw[arr] (a.east) -- ++(0.6,0) |- (d.west);
+    \draw[arr] (a.east) -- ++(0.6,0) |- (e.west);
+    \draw[arr] (a.east) -- ++(0.6,0) |- (i.west);
+    \draw[arr] (a.east) -- ++(0.6,0) |- (c.west);
+    \draw[arr, dashed] (a.east) -- ++(0.6,0) |- (ii.west);
+  \end{tikzpicture}
+  \caption{Arquitectura lógica del sistema en el MVP}
+  \label{fig:dis-arquitectura}
+\end{figure}
+
+El cuadro~\ref{tab:dis-bloques} detalla la responsabilidad de cada bloque arquitectónico, y a continuación se enumeran las decisiones arquitectónicas fundamentales del núcleo:
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|p{3.1cm}|p{11.1cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{Bloque} & \textbf{Responsabilidad (alcance MVP)} \\
+    \hline
+    Presentación & Recoger entradas y mostrar estados, resultados y acciones autorizadas según el rol. \\
+    \hline
+    Lógica de aplicación & Coordinar casos de uso, verificar permisos y reglas de negocio en servidor y registrar resultados. \\
+    \hline
+    Persistencia & Conservar información académica, archivos de entregas, configuración e historial de evaluación. \\
+    \hline
+    Evaluación aislada & Compilar y ejecutar soluciones con las pruebas y límites establecidos y devolver resultados técnicos (\texttt{RINT-002}, \texttt{RT-002}). \\
+    \hline
+    Integraciones & Acreditar identidad mediante credenciales propias (y opcionalmente identidad institucional, \texttt{RINT-001}) y enviar invitaciones de activación y enlaces de restablecimiento por correo (\texttt{RINT-005}). \\
+    \hline
+  \end{tabular}
+  \caption{Responsabilidades de los bloques arquitectónicos del MVP}
+  \label{tab:dis-bloques}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{DD-01 (Evaluación asíncrona):} confirmar la recepción tras conservar la entrega y evaluar después; un fallo del evaluador no elimina una entrega confirmada (\texttt{RQNF-001}).
+  \item \textbf{DD-02 (Ejecución desacoplada):} la lógica académica utiliza una interfaz propia de evaluación aislada, común a las entregas y a la solución de referencia (\texttt{CU-025}).
+  \item \textbf{DD-03 (Evaluadores extensibles):} mantener desacoplado el mecanismo de comprobación funcional para permitir incorporar futuras ampliaciones sin alterar el núcleo del MVP.
+  \item \textbf{DD-04 (Protección de pruebas privadas):} la entrada y la salida esperada de los casos privados no se devuelven al estudiante en ninguna consulta, ni en el detalle de la actividad ni en el resultado de una entrega (\texttt{REGN-008}, \texttt{REGN-033}).
+\end{itemize}
+
+Internamente, la lógica del MVP se estructura en siete módulos lógicos (\texttt{M-01} a \texttt{M-06} y \texttt{M-09}), resumidos en el cuadro~\ref{tab:dis-modulos}.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{3.2cm}|p{9.7cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Módulo} & \textbf{Responsabilidad (alcance MVP)} \\
+    \hline
+    M-01 & Acceso y cuentas & Identidad, activación y restablecimiento, cuentas de profesores, roles y autorización. \\
+    \hline
+    M-02 & Participantes & Alumnos, asignaturas, grupos organizativos, equipos por actividad y unidad evaluable. \\
+    \hline
+    M-03 & Actividades & Configuración, modos de evaluación, asignaciones y colaboración docente. \\
+    \hline
+    M-04 & Pruebas y evaluación & Casos de prueba, solución de referencia y coordinación de la ejecución aislada. \\
+    \hline
+    M-05 & Entregas & Registro de intentos, archivo de solución, autor, participante y reevaluación. \\
+    \hline
+    M-06 & Resultados & Estados de entrega, veredictos por caso y global y consultas autorizadas. \\
+    \hline
+    M-09 & Integraciones & Adaptación de las interfaces de servicios externos (ejecución aislada, correo e identidad opcional). \\
+    \hline
+  \end{tabular}
+  \caption{Módulos lógicos del MVP}
+  \label{tab:dis-modulos}
+\end{table}
+
+\FloatBarrier
+\subsection{Modelo de clases y estados del MVP}\label{sec:dis-modelo-clases}
+
+La figura~\ref{fig:dis-clases-mvp} presenta el diagrama conceptual de clases del MVP, incluyendo sus atributos clave, enumeraciones y restricciones de integridad. Los cuadros~\ref{tab:dis-clases} y~\ref{tab:dis-asociaciones} resumen las catorce clases (\texttt{ENT-001} a \texttt{ENT-013} y \texttt{ENT-016}) y trece asociaciones (\texttt{ASSO-001} a \texttt{ASSO-011}, \texttt{ASSO-014} y \texttt{ASSO-015}) que conforman el núcleo del modelo de dominio.
+
+\begin{figure}[hbtp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{img/diagrama-de-clases-mvp}
+  \caption{Diagrama de clases conceptual del MVP (la clase \texttt{Asignatura} figura como \texttt{Subject})}
+  \label{fig:dis-clases-mvp}
+\end{figure}
+
+\FloatBarrier
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|l|p{2.9cm}|p{9.8cm}|}
+  \caption{Clases del modelo de dominio del MVP}\label{tab:dis-clases} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Clase} & \textbf{Responsabilidad y datos principales (alcance MVP)} \\
+  \hline
+  \endfirsthead
+  \multicolumn{3}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Clase} & \textbf{Responsabilidad y datos principales (alcance MVP)} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{3}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  ENT-001 & Usuario & Cuenta con identificador institucional o nombre de usuario y correo únicos (\texttt{REGN-018}), nombre, apellidos, credencial protegida (\texttt{RQNF-015}), estado (pendiente, activa o desactivada) e identidad institucional opcional (\texttt{REGN-016}). \\
+  \hline
+  ENT-002 & Rol & Rol único de la cuenta: administrador, profesor o estudiante (\texttt{REGN-014}). La colaboración docente se modela por actividad. \\
+  \hline
+  ENT-003 & Grupo & Identificador, nombre (único dentro de su asignatura), asignatura a la que pertenece y estudiantes organizados para gestión y asignaciones colectivas. \\
+  \hline
+  ENT-004 & Equipo & Identificador, nombre, actividad e integrantes de una unidad evaluable conjunta. Cada estudiante pertenece como máximo a un equipo por actividad y con entregas no se retiran integrantes (\texttt{REGN-003}). \\
+  \hline
+  ENT-005 & Actividad & Identificador, título, enunciado, modo (estudio o examen), lenguaje, modalidad (individual o por equipos), límites de tiempo y memoria, estado de retirada, apertura y cierre en examen, profesor responsable y colaboradores. \\
+  \hline
+  ENT-006 & Evaluador & Identificador, tipo y orden del mecanismo de evaluación configurado para la actividad. \\
+  \hline
+  ENT-007 & CasoPrueba & Identificador, entrada, salida esperada y visibilidad pública o privada (\texttt{RQF-017}, \texttt{REGN-008}). \\
+  \hline
+  ENT-008 & SolucionReferencia & Identificador, archivo y resultado de su evaluación con los casos y límites de la actividad. No es entrega ni visible para estudiantes (\texttt{REGN-020}). \\
+  \hline
+  ENT-009 & AsignacionActividad & Identificador, actividad, referencia al participante individual o equipo y grupo de origen cuando proceda. \\
+  \hline
+  ENT-010 & Entrega & Identificador, actividad, asignación, autor material, integrantes del equipo en la recepción cuando corresponda, número de intento, instante de recepción en servidor, estado y veredicto global. \\
+  \hline
+  ENT-011 & ArchivoEntrega & Identificador, nombre y referencia al contenido. En el MVP cada entrega contiene un único archivo (\texttt{REGN-010}, \texttt{RT-005}). \\
+  \hline
+  ENT-012 & TrabajoEvaluacion & Identificador, estado, configuración aplicada y referencia externa opcional de la solicitud de evaluación de una entrega o de la solución de referencia. \\
+  \hline
+  ENT-013 & Ejecucion & Identificador, veredicto del caso (Aceptado, Respuesta incorrecta, Error de compilación, Error de ejecución, Tiempo excedido o Memoria excedida), salida, tiempo y memoria, y caso de prueba asociado. \\
+  \hline
+  ENT-016 & Asignatura & Identificador, nombre único y profesores que la gestionan (al menos uno). Reúne los grupos de sus profesores y todos ellos la gestionan por igual (\texttt{REGN-034}).
+\end{longtable}
+}
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{4.3cm}|p{8.4cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{ID} & \textbf{Asociación} & \textbf{Significado} \\
+    \hline
+    ASSO-001 & Usuario -- Rol & Determina las funciones globales de la cuenta (rol único). \\
+    \hline
+    ASSO-002 & Usuario -- Grupo & Pertenencia de estudiantes a grupos; los gestionan los profesores de la asignatura del grupo (ASSO-015). \\
+    \hline
+    ASSO-003 & Usuario -- Equipo & Pertenencia a una unidad evaluable conjunta dentro de una actividad. \\
+    \hline
+    ASSO-004 & Actividad -- Evaluador & Configuración de los mecanismos de evaluación de la actividad. \\
+    \hline
+    ASSO-005 & Evaluador -- CasoPrueba & Pruebas empleadas por el evaluador. \\
+    \hline
+    ASSO-006 & Actividad -- SolucionReferencia & Validación opcional de casos y límites antes de asignar (\texttt{CU-019}). \\
+    \hline
+    ASSO-007 & Actividad -- AsignacionActividad & Participantes autorizados para realizar la actividad. \\
+    \hline
+    ASSO-008 & Actividad -- Entrega & Intentos recibidos para la actividad. \\
+    \hline
+    ASSO-009 & Entrega -- ArchivoEntrega & Archivo de código fuente entregado (uno por entrega en el MVP). \\
+    \hline
+    ASSO-010 & Entrega -- TrabajoEvaluacion & Solicitudes de evaluación, separadas del intento académico. \\
+    \hline
+    ASSO-011 & TrabajoEvaluacion -- Ejecucion & Resultados técnicos por caso de prueba, incluidos fallos técnicos. \\
+    \hline
+    ASSO-014 & Asignatura -- Usuario & Profesores que gestionan la asignatura; siempre hay al menos uno.  \\
+    \hline
+    ASSO-015 & Asignatura -- Grupo & Grupos de la asignatura; el grupo pertenece a una única asignatura. \\
+    \hline
+  \end{tabular}
+  \caption{Asociaciones del modelo de dominio del MVP}
+  \label{tab:dis-asociaciones}
+\end{table}
+
+El modelo de dominio consolida cuatro decisiones de diseño sobre integridad e historial:
+\begin{itemize}
+  \item \textbf{DD-05 (Asignatura, grupo y equipo):} la asignatura agrupa a los profesores que la gestionan y a sus grupos, y el grupo organiza estudiantes dentro de ella; el equipo se forma dentro de una actividad y actúa como unidad evaluable conjunta.
+  \item \textbf{DD-06 (Intentos independientes):} cada envío genera una entrega independiente y conserva las anteriores (\texttt{REGN-006}).
+  \item \textbf{DD-07 (Autor y participante):} el usuario que envía y la unidad evaluada se identifican por separado; una entrega de equipo conserva instantánea de sus integrantes en el momento de la recepción.
+  \item \textbf{DD-08 (Inmutabilidad del historial):} al existir entregas, las pruebas, el lenguaje, los límites, el modo y la modalidad de la actividad quedan bloqueados y su eliminación equivale a una retirada (\texttt{REGN-017}, \texttt{CU-015}, \texttt{CU-016}); retirar a un alumno de un grupo o retirar una asignación tampoco borra entregas ni resultados (\texttt{REGN-023}, \texttt{CU-021}).
+\end{itemize}
+
+\FloatBarrier
+\subsubsection{Ciclo de estados de una entrega}\label{sec:dis-estados-entrega}
+
+La figura~\ref{fig:dis-estados-entrega} modela el ciclo de vida de una entrega, cuyos estados coinciden con los mostrados al usuario (\texttt{RQF-037}, \texttt{RQNF-004}) e incorporan el estado \emph{Fallo técnico} para aislar las incidencias de infraestructura de los errores del código (\texttt{RQNF-002}). La salida se compara exactamente ignorando espacios al final de línea y saltos de línea finales; en \emph{Finalizada}, el veredicto global es \emph{Aceptado} si se superan todos los casos o el del primer caso fallido (\texttt{REGN-007}). En \emph{Fallo técnico} no se registra veredicto, la entrega se conserva y solo un profesor autorizado puede reevaluarla con la configuración de su recepción sin generar un intento nuevo (\texttt{REGN-021}).
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    st/.style={rectangle, rounded corners=6pt, draw=black!80, fill=gray!6, font=\footnotesize\bfseries, minimum width=2.7cm, minimum height=0.85cm, align=center},
+    init/.style={circle, fill=black, inner sep=2.5pt},
+    fin/.style={circle, draw=black, double, double distance=1.5pt, fill=black, inner sep=2pt},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+  ]
+    \node[init] (start) at (0,0) {};
+    \node[st] (rec) at (2.4,0) {Recibida};
+    \node[st] (eva) at (6.6,0) {En evaluación};
+    \node[st] (fin) at (11.0,0) {Finalizada};
+    \node[fin] (end) at (13.3,0) {};
+    \node[st, dashed, fill=white] (ft) at (6.6,-2.2) {Fallo técnico};
+
+    \draw[arr] (start) -- (rec);
+    \draw[arr] (rec) -- (eva);
+    \draw[arr] (eva) -- (fin);
+    \draw[arr] (fin) -- (end);
+    \draw[arr] (rec.south) |- node[pos=0.72,below,font=\scriptsize]{servicio no disponible} (ft.west);
+    \draw[arr] ($(eva.south)+(-0.35,0)$) -- node[left,font=\scriptsize,align=right]{fallo\\técnico} ($(ft.north)+(-0.35,0)$);
+    \draw[arr] ($(ft.north)+(0.35,0)$) -- node[right,font=\scriptsize,align=left]{reevaluación\\(CU-026)} ($(eva.south)+(0.35,0)$);
+  \end{tikzpicture}
+  \caption{Diagrama de estados de una entrega en el MVP}
+  \label{fig:dis-estados-entrega}
+\end{figure}
+
+\FloatBarrier
+\subsection{Interacciones de los casos de uso del MVP}\label{sec:dis-interacciones}
+
+Las figuras~\ref{fig:seq-cu001} a~\ref{fig:seq-cu030} describen mediante diagramas de secuencia cinco procesos representativos del MVP. Sus precondiciones y excepciones completas se detallan en el apartado~\ref{sec:ers-fichas-cu}.
+
+\paragraph{Iniciar sesión (CU-001).}
+La figura~\ref{fig:seq-cu001} recoge la acreditación por credenciales propias o mediante la identidad institucional opcional. Durante el acceso nunca se crean cuentas (\texttt{REGN-015}): las altas proceden del administrador (\texttt{SYSOP-005}) o de un profesor (\texttt{SYSOP-008}, \texttt{SYSOP-009}), dejan la cuenta pendiente y envían invitación por correo (\texttt{RINT-005}). El restablecimiento de contraseña (\texttt{CU-003}) devuelve siempre la misma respuesta exista o no la cuenta.
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    p/.style={rectangle, draw=black!80, fill=gray!8, font=\scriptsize\bfseries, align=center, minimum width=2.2cm, minimum height=0.65cm},
+    msg/.style={-{Stealth[length=1.8mm]}, font=\scriptsize},
+    ret/.style={-{Stealth[length=1.8mm]}, dashed, font=\scriptsize},
+    blk/.style={draw=black!55, rectangle, inner sep=0pt}
+  ]
+    \node[p] (u) at (0,0) {Usuario};
+    \node[p] (v) at (3.1,0) {Vista acceso};
+    \node[p] (a) at (6.4,0) {Servicio aplic.};
+    \node[p] (i) at (9.7,0) {Id. instit. (opc.)};
+    \node[p] (r) at (12.8,0) {Persistencia};
+
+    \foreach \x in {0,3.1,6.4,9.7,12.8} {
+      \draw[dashed, black!55] (\x,-0.35) -- (\x,-8.8);
+    }
+
+    \draw[msg] (0,-0.8) -- node[above]{Solicita acceso} (3.1,-0.8);
+
+    \draw[blk] (-0.3,-1.1) rectangle (13.3,-4.55);
+    \node[fill=gray!12, draw=black!55, anchor=north west, font=\tiny\bfseries] at (-0.3,-1.1) {alt [Credenciales propias]};
+    \draw[msg] (0,-2.05) -- node[above]{Identificador/correo y contraseña} (3.1,-2.05);
+    \draw[msg] (3.1,-2.5) -- node[above]{Presenta credenciales} (6.4,-2.5);
+    \draw[msg] (6.4,-2.9) -- node[above]{Recupera cuenta} (12.8,-2.9);
+    \draw[ret] (12.8,-3.25) -- node[above]{Cuenta, estado y rol} (6.4,-3.25);
+    \draw[dashed, black!55] (-0.3,-3.45) -- (13.3,-3.45);
+    \node[anchor=north west, font=\tiny\bfseries] at (-0.25,-3.48) {[Identidad institucional (opcional)]};
+    \draw[msg] (3.1,-4.0) -- node[above]{Acreditación UVUS} (9.7,-4.0);
+    \draw[ret] (9.7,-4.35) -- node[above]{Identidad acreditada $\rightarrow$ cuenta vinculada} (6.4,-4.35);
+
+    \draw[blk] (-0.3,-4.8) rectangle (13.3,-8.55);
+    \node[fill=gray!12, draw=black!55, anchor=north west, font=\tiny\bfseries] at (-0.3,-4.8) {alt [Cuenta activa y credenciales válidas]};
+    \draw[ret] (6.4,-5.55) -- node[above]{Sesión iniciada con funciones del rol} (3.1,-5.55);
+    \draw[dashed, black!55] (-0.3,-5.8) -- (13.3,-5.8);
+    \node[anchor=north west, font=\tiny\bfseries] at (-0.25,-5.83) {[Pendiente de activación]};
+    \draw[ret] (6.4,-6.45) -- node[above]{Indica activar cuenta (CU-002)} (3.1,-6.45);
+    \draw[dashed, black!55] (-0.3,-6.7) -- (13.3,-6.7);
+    \node[anchor=north west, font=\tiny\bfseries] at (-0.25,-6.73) {[Desactivada]};
+    \draw[ret] (6.4,-7.35) -- node[above]{Acceso denegado (REGN-022)} (3.1,-7.35);
+    \draw[dashed, black!55] (-0.3,-7.6) -- (13.3,-7.6);
+    \node[anchor=north west, font=\tiny\bfseries] at (-0.25,-7.63) {[Credenciales no válidas o sin cuenta vinculada]};
+    \draw[ret] (6.4,-8.35) -- node[above]{No es posible iniciar sesión} (3.1,-8.35);
+  \end{tikzpicture}
+  \caption{Secuencia de inicio de sesión (\texttt{CU-001})}
+  \label{fig:seq-cu001}
+\end{figure}
+
+\paragraph{Crear y configurar una actividad (CU-014, CU-015).}
+La figura~\ref{fig:seq-cu014} ilustra la validación de permisos, reglas de modo y periodo, y bloqueos por entregas o examen abierto antes de persistir la configuración.
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    p/.style={rectangle, draw=black!80, fill=gray!8, font=\scriptsize\bfseries, align=center, minimum width=2.2cm, minimum height=0.65cm},
+    msg/.style={-{Stealth[length=1.8mm]}, font=\scriptsize},
+    ret/.style={-{Stealth[length=1.8mm]}, dashed, font=\scriptsize},
+    blk/.style={draw=black!55, rectangle, inner sep=0pt}
+  ]
+    \node[p] (pr) at (0,0) {Profesor};
+    \node[p] (v)  at (3.1,0) {Vista actividad};
+    \node[p] (a)  at (6.4,0) {Servicio aplic.};
+    \node[p] (d)  at (9.7,0) {Dominio};
+    \node[p] (r)  at (12.8,0) {Persistencia};
+
+    \foreach \x in {0,3.1,6.4,9.7,12.8} {
+      \draw[dashed, black!55] (\x,-0.35) -- (\x,-6.25);
+    }
+
+    \draw[msg] (0,-0.8) -- node[above]{Introduce configuración} (3.1,-0.8);
+    \draw[msg] (3.1,-1.3) -- node[above]{Solicita guardar} (6.4,-1.3);
+    \draw[msg] (6.4,-1.8) -- node[above]{Comprueba permiso y obligatorios} (9.7,-1.8);
+    \draw[msg] (9.7,-2.2) -- (10.5,-2.2) -- (10.5,-2.65) -- node[below,pos=0.1,xshift=1.4cm]{Valida modo, periodo y bloqueos} (9.7,-2.65);
+
+    \draw[blk] (2.6,-3.05) rectangle (13.3,-6.0);
+    \node[fill=gray!12, draw=black!55, anchor=north west, font=\tiny\bfseries] at (2.6,-3.05) {alt [Datos válidos]};
+    \draw[msg] (6.4,-3.75) -- node[above]{Guarda configuración} (12.8,-3.75);
+    \draw[ret] (12.8,-4.2) -- node[above]{Confirmación} (6.4,-4.2);
+    \draw[ret] (6.4,-4.6) -- node[above]{Actividad guardada} (3.1,-4.6);
+    \draw[dashed, black!55] (2.6,-4.85) -- (13.3,-4.85);
+    \node[anchor=north west, font=\tiny\bfseries] at (2.65,-4.88) {[Dato no válido o modificación bloqueada]};
+    \draw[ret] (6.4,-5.75) -- node[above]{Indica dato a corregir (RQNF-003, REGN-005/017/019)} (3.1,-5.75);
+  \end{tikzpicture}
+  \caption{Secuencia de creación y configuración de actividad (\texttt{CU-014}, \texttt{CU-015})}
+  \label{fig:seq-cu014}
+\end{figure}
+
+\paragraph{Importar casos de prueba (CU-017).}
+La figura~\ref{fig:seq-cu017} detalla la validación atómica de casos importados (\texttt{REGN-032}). La importación masiva de alumnos desde CSV (\texttt{CU-008}) aplica la misma regla de rechazo completo ante cualquier registro inválido o perteneciente a una cuenta con otro rol.
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    p/.style={rectangle, draw=black!80, fill=gray!8, font=\scriptsize\bfseries, align=center, minimum width=2.4cm, minimum height=0.65cm},
+    msg/.style={-{Stealth[length=1.8mm]}, font=\scriptsize},
+    ret/.style={-{Stealth[length=1.8mm]}, dashed, font=\scriptsize},
+    blk/.style={draw=black!55, rectangle, inner sep=0pt}
+  ]
+    \node[p] (pr) at (0,0) {Profesor};
+    \node[p] (v)  at (3.8,0) {Vista pruebas};
+    \node[p] (a)  at (8.0,0) {Servicio aplic.};
+    \node[p] (r)  at (12.2,0) {Persistencia};
+
+    \foreach \x in {0,3.8,8.0,12.2} {
+      \draw[dashed, black!55] (\x,-0.35) -- (\x,-6.4);
+    }
+
+    \draw[msg] (0,-0.8) -- node[above]{Selecciona archivo} (3.8,-0.8);
+    \draw[msg] (3.8,-1.3) -- node[above]{Envía recurso} (8.0,-1.3);
+    \draw[msg] (8.0,-1.7) -- (8.9,-1.7) -- (8.9,-2.2) -- node[right,pos=0,yshift=-0.25cm,align=left]{Valida permisos, sin entregas\\(REGN-017) y cada caso} (8.0,-2.2);
+
+    \draw[blk] (-0.3,-2.6) rectangle (12.8,-6.2);
+    \node[fill=gray!12, draw=black!55, anchor=north west, font=\tiny\bfseries] at (-0.3,-2.6) {alt [Algún caso no es válido]};
+    \draw[ret] (8.0,-3.25) -- node[above]{Rechaza archivo completo con errores (REGN-032)} (3.8,-3.25);
+    \draw[dashed, black!55] (-0.3,-3.55) -- (12.8,-3.55);
+    \node[anchor=north west, font=\tiny\bfseries] at (-0.25,-3.58) {[Todos los casos son válidos]};
+    \draw[ret] (8.0,-4.15) -- node[above]{Muestra casos validados} (3.8,-4.15);
+    \draw[msg] (0,-4.65) -- node[above]{Fija visibilidad y confirma} (3.8,-4.65);
+    \draw[msg] (3.8,-5.1) -- node[above]{Confirma importación} (8.0,-5.1);
+    \draw[msg] (8.0,-5.55) -- node[above]{Añade casos a los existentes} (12.2,-5.55);
+    \draw[ret] (8.0,-6.0) -- node[above]{Importación completada} (3.8,-6.0);
+  \end{tikzpicture}
+  \caption{Secuencia de importación de casos de prueba (\texttt{CU-017})}
+  \label{fig:seq-cu017}
+\end{figure}
+
+\paragraph{Entregar y evaluar una solución (CU-024, CU-025).}
+La figura~\ref{fig:seq-cu024} ilustra el desacople entre la confirmación persistente del envío y su evaluación asíncrona en el servicio de ejecución aislada (\texttt{DD-01}, \texttt{DD-02}), garantizando la conservación del intento incluso ante fallo técnico.
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    p/.style={rectangle, draw=black!80, fill=gray!8, font=\scriptsize\bfseries, align=center, minimum width=2.2cm, minimum height=0.65cm},
+    msg/.style={-{Stealth[length=1.8mm]}, font=\scriptsize},
+    ret/.style={-{Stealth[length=1.8mm]}, dashed, font=\scriptsize},
+    blk/.style={draw=black!55, rectangle, inner sep=0pt}
+  ]
+    \node[p] (e) at (0,0) {Estudiante};
+    \node[p] (v) at (3.0,0) {Vista actividad};
+    \node[p] (a) at (6.2,0) {Servicio aplic.};
+    \node[p] (r) at (9.5,0) {Persistencia};
+    \node[p] (m) at (12.7,0) {Ejec. aislada};
+
+    \foreach \x in {0,3.0,6.2,9.5,12.7} {
+      \draw[dashed, black!55] (\x,-0.35) -- (\x,-9.65);
+    }
+
+    \draw[msg] (0,-0.8) -- node[above]{Aporta archivo} (3.0,-0.8);
+    \draw[msg] (3.0,-1.25) -- node[above]{Solicita registrar} (6.2,-1.25);
+
+    \draw[blk] (-0.3,-1.6) rectangle (13.3,-9.4);
+    \node[fill=gray!12, draw=black!55, anchor=north west, font=\tiny\bfseries] at (-0.3,-1.6) {alt [No autorizada o inválida]};
+    \draw[ret] (6.2,-2.25) -- node[above]{Rechazo con motivo} (3.0,-2.25);
+    \draw[dashed, black!55] (-0.3,-2.5) -- (13.3,-2.5);
+    \node[anchor=north west, font=\tiny\bfseries] at (-0.25,-2.53) {[Entrega válida]};
+    \draw[msg] (6.2,-3.05) -- node[above]{Guarda entrega (\emph{recibida})} (9.5,-3.05);
+    \draw[ret] (9.5,-3.45) -- node[above]{Confirma registro} (6.2,-3.45);
+    \draw[ret] (6.2,-3.85) -- node[above]{Confirma recepción e ID} (3.0,-3.85);
+
+    \draw[blk] (0.1,-4.15) rectangle (13.1,-9.2);
+    \node[fill=gray!12, draw=black!55, anchor=north west, font=\tiny\bfseries] at (0.1,-4.15) {par [Evaluación asíncrona]};
+    \draw[msg] (6.2,-4.75) -- node[above]{Marca \emph{en evaluación}} (9.5,-4.75);
+    \draw[msg] (6.2,-5.2) -- node[above]{Evalúa con pruebas y límites} (12.7,-5.2);
+    \draw[ret] (12.7,-5.65) -- node[above]{Resultados técnicos (o fallo técnico)} (6.2,-5.65);
+    \draw[msg] (6.2,-6.15) -- node[above]{Guarda \emph{finalizada} + veredicto / \emph{fallo técnico}} (9.5,-6.15);
+    \draw[dashed, black!55] (0.1,-6.5) -- (13.1,-6.5);
+    \node[anchor=north west, font=\tiny\bfseries] at (0.15,-6.53) {[Consulta de estado o resultado]};
+    \draw[msg] (0,-7.35) -- node[above]{Consulta entrega} (3.0,-7.35);
+    \draw[msg] (3.0,-7.75) -- node[above]{Solicita resultado} (6.2,-7.75);
+    \draw[msg] (6.2,-8.15) -- node[above]{Recupera estado} (9.5,-8.15);
+    \draw[ret] (9.5,-8.55) -- node[above]{Datos autorizados} (6.2,-8.55);
+    \draw[ret] (6.2,-8.95) -- node[above]{Estado o resultado (REGN-033)} (3.0,-8.95);
+  \end{tikzpicture}
+  \caption{Secuencia de entrega y evaluación automática (\texttt{CU-024}, \texttt{CU-025})}
+  \label{fig:seq-cu024}
+\end{figure}
+
+\paragraph{Consultar y reevaluar entregas (CU-030, CU-026).}
+La figura~\ref{fig:seq-cu030} muestra el seguimiento docente por participante y el relanzamiento selectivo de entregas en estado de fallo técnico con la configuración de su recepción (\texttt{REGN-021}).
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    p/.style={rectangle, draw=black!80, fill=gray!8, font=\scriptsize\bfseries, align=center, minimum width=2.2cm, minimum height=0.65cm},
+    msg/.style={-{Stealth[length=1.8mm]}, font=\scriptsize},
+    ret/.style={-{Stealth[length=1.8mm]}, dashed, font=\scriptsize},
+    blk/.style={draw=black!55, rectangle, inner sep=0pt}
+  ]
+    \node[p] (pr) at (0,0) {Profesor};
+    \node[p] (v)  at (3.0,0) {Vista entregas};
+    \node[p] (a)  at (6.2,0) {Servicio aplic.};
+    \node[p] (r)  at (9.5,0) {Persistencia};
+    \node[p] (m)  at (12.7,0) {Ejec. aislada};
+
+    \foreach \x in {0,3.0,6.2,9.5,12.7} {
+      \draw[dashed, black!55] (\x,-0.35) -- (\x,-7.9);
+    }
+
+    \draw[msg] (0,-0.8) -- node[above]{Selecciona actividad} (3.0,-0.8);
+    \draw[msg] (3.0,-1.25) -- node[above]{Solicita entregas} (6.2,-1.25);
+    \draw[msg] (6.2,-1.7) -- node[above]{Valida rol y consulta} (9.5,-1.7);
+    \draw[ret] (9.5,-2.1) -- node[above]{Entregas y resultados} (6.2,-2.1);
+    \draw[ret] (6.2,-2.5) -- node[above]{Listado por participante} (3.0,-2.5);
+    \draw[msg] (0,-3.0) -- node[above]{Abre detalle} (3.0,-3.0);
+    \draw[msg] (3.0,-3.4) -- node[above]{Solicita detalle} (6.2,-3.4);
+    \draw[ret] (6.2,-3.85) -- node[above]{Veredictos (incl. privados) y código} (3.0,-3.85);
+
+    \draw[blk] (-0.3,-4.2) rectangle (13.3,-7.65);
+    \node[fill=gray!12, draw=black!55, anchor=north west, font=\tiny\bfseries] at (-0.3,-4.2) {opt [Entregas con fallo técnico]};
+    \draw[msg] (0,-5.1) -- node[above]{Solicita reevaluación} (3.0,-5.1);
+    \draw[msg] (3.0,-5.55) -- node[above]{Relanza (REGN-021)} (6.2,-5.55);
+    \draw[msg] (6.2,-6.0) -- node[above]{Evalúa con config. de recepción} (12.7,-6.0);
+    \draw[ret] (12.7,-6.45) -- node[above]{Resultados técnicos} (6.2,-6.45);
+    \draw[msg] (6.2,-6.9) -- node[above]{Guarda sin nuevo intento} (9.5,-6.9);
+    \draw[ret] (6.2,-7.35) -- node[above]{Nuevo estado de entregas} (3.0,-7.35);
+  \end{tikzpicture}
+  \caption{Secuencia de consulta docente y reevaluación de fallos técnicos (\texttt{CU-030}, \texttt{CU-026})}
+  \label{fig:seq-cu030}
+\end{figure}
+
+\FloatBarrier
+\subsection{Interfaz de usuario del sistema (MVP)}\label{sec:dis-interfaz}
+
+La interfaz adopta la decisión \textbf{DD-09 (Interfaz por rol)}: compartir patrones visuales comunes y diferenciar la navegación y las acciones disponibles según el rol de la cuenta y sus autorizaciones (\texttt{RQF-002}).
+
+\subsubsection{Navegación por rol}\label{sec:dis-navegacion}
+
+Las figuras~\ref{fig:nav-estudiante} y~\ref{fig:nav-profesor-admin} representan los mapas de navegación del MVP para los tres roles. Expresan relaciones de acceso entre vistas y no una secuencia obligatoria de configuración. En una actividad por equipos, \texttt{IU-004} se organiza en las pestañas \emph{Enunciado}, \emph{Entregas del equipo} y \emph{Equipo} (\texttt{IU-007}); en actividades individuales no existe pestaña de equipo. La vista \texttt{IU-002} (\emph{Inicio del estudiante}) se incluye en el mapa como vista de apoyo al MVP sin requisitos propios; durante los sprints del MVP (sprints 1 a 6) la vista de entrada del estudiante es \texttt{IU-003} (\emph{Actividades}), incorporándose \texttt{IU-002} en el sprint 7 según la planificación del capítulo~\ref{planificacion}.
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    v/.style={rectangle, rounded corners=2pt, draw=black!80, fill=gray!6, font=\scriptsize, align=center, minimum width=2.9cm, minimum height=0.72cm, inner sep=3pt},
+    apoyo/.style={rectangle, rounded corners=2pt, draw=black!65, fill=white, font=\scriptsize, align=center, minimum width=3.1cm, minimum height=0.72cm, inner sep=3pt},
+    arr/.style={-{Stealth[length=1.8mm]}, thick}
+  ]
+    \node[v]     (l) at (4.8, 4.0) {\textbf{IU-001}\\Acceso};
+    \node[apoyo] (h) at (4.8, 2.8) {\textbf{IU-002}\\Inicio del estudiante\\{\tiny(apoyo al MVP)}};
+    \node[v]     (a) at (1.0, 1.4) {\textbf{IU-003}\\Actividades};
+    \node[v]     (g) at (4.8, 1.4) {\textbf{IU-024}\\Grupos};
+    \node[v]     (e) at (8.6, 1.4) {\textbf{IU-005}\\Historial de entregas};
+    \node[v]     (d) at (2.8, 0.0) {\textbf{IU-004}\\Detalle y entrega};
+    \node[v]     (t) at (2.8,-1.4) {\textbf{IU-007}\\Equipo de la actividad};
+    \node[v]     (r) at (8.6,-1.4) {\textbf{IU-006}\\Resultado de entrega};
+
+    \draw[arr] (l) -- (h);
+    \draw[arr] (h) -- (a);
+    \draw[arr] (h) -- (g);
+    \draw[arr] (h) -- (e);
+    \draw[arr] (g) -- node[above,font=\tiny]{actividades} (a);
+    \draw[arr] (a) -- (d);
+    \draw[arr] (g) -- (d);
+    \draw[arr] (d) -- (e);
+    \draw[arr] (d) -- node[right,font=\tiny]{si es por equipos} (t);
+    \draw[arr] (e) -- (r);
+    \draw[arr] (t) -- (r);
+  \end{tikzpicture}
+  \caption{Mapa de navegación del rol Estudiante en el MVP}
+  \label{fig:nav-estudiante}
+\end{figure}
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    v/.style={rectangle, rounded corners=2pt, draw=black!80, fill=gray!6, font=\scriptsize, align=center, minimum width=2.5cm, minimum height=0.7cm, inner sep=3pt},
+    arr/.style={-{Stealth[length=1.8mm]}, thick}
+  ]
+    \node[font=\footnotesize\bfseries] at (4.6, 4.7) {Rol Profesor};
+    \node[v] (l)  at (4.6, 4.0) {\textbf{IU-001}\\Acceso};
+    \node[v] (h)  at (4.6, 2.9) {\textbf{IU-008}\\Panel del profesor};
+    \node[v] (g)  at (1.0, 1.7) {\textbf{IU-009}\\Alumnos y asignaturas};
+    \node[v] (a)  at (4.6, 1.7) {\textbf{IU-011}\\Actividades};
+    \node[v] (e)  at (8.4, 1.7) {\textbf{IU-018}\\Entregas};
+    \node[v] (c)  at (1.0, 0.5) {\textbf{IU-010}\\Importar CSV};
+    \node[v] (ad) at (4.6, 0.5) {\textbf{IU-012}\\Crear / editar actividad};
+    \node[v] (ed) at (8.4, 0.5) {\textbf{IU-019}\\Detalle de entrega};
+
+    \node[v, minimum width=2.0cm] (md) at (0.3,-1.0) {\textbf{IU-016}\\Modo y disp.};
+    \node[v, minimum width=2.0cm] (ev) at (2.5,-1.0) {\textbf{IU-013}\\Evaluación};
+    \node[v, minimum width=2.0cm] (t)  at (4.7,-1.0) {\textbf{IU-014}\\Casos y ref.};
+    \node[v, minimum width=2.0cm] (as) at (6.9,-1.0) {\textbf{IU-015}\\Participantes};
+    \node[v, minimum width=2.0cm] (co) at (9.1,-1.0) {\textbf{IU-017}\\Colaboradores};
+
+    \draw[arr] (l) -- (h);
+    \draw[arr] (h) -- (g);
+    \draw[arr] (h) -- (a);
+    \draw[arr] (h) -- (e);
+    \draw[arr] (g) -- (c);
+    \draw[arr] (a) -- (ad);
+    \draw[arr] (ad) -- (e);
+    \draw[arr] (e) -- (ed);
+    \draw[arr] (ad.south) -- ++(0,-0.25) -| (md.north);
+    \draw[arr] (ad.south) -- ++(0,-0.25) -| (ev.north);
+    \draw[arr] (ad.south) -- ++(0,-0.25) -| (t.north);
+    \draw[arr] (ad.south) -- ++(0,-0.25) -| (as.north);
+    \draw[arr] (ad.south) -- ++(0,-0.25) -| (co.north);
+
+    \draw[dashed, black!40] (10.5, 4.7) -- (10.5,-1.5);
+    \node[font=\footnotesize\bfseries] at (12.3, 4.7) {Administrador};
+    \node[v, minimum width=2.6cm] (la) at (12.3, 3.6) {\textbf{IU-001}\\Acceso};
+    \node[v, minimum width=2.6cm] (pr) at (12.3, 2.2) {\textbf{IU-023}\\Gestión de\\profesores};
+    \draw[arr] (la) -- (pr);
+  \end{tikzpicture}
+  \caption{Mapas de navegación de los roles Profesor y Administrador en el MVP}
+  \label{fig:nav-profesor-admin}
+\end{figure}
+
+\FloatBarrier
+\subsubsection{Catálogo de vistas del MVP}\label{sec:dis-catalogo-vistas}
+
+El cuadro~\ref{tab:dis-vistas} cataloga las veintiuna vistas del MVP (incluyendo \texttt{IU-002} como vista de apoyo que organiza el acceso a información ya autorizada sin introducir requisitos nuevos). Las vistas no añaden funcionalidades al alcance definido por la especificación de requisitos.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|l|p{2.9cm}|p{9.9cm}|}
+  \caption{Catálogo de vistas de la interfaz de usuario del MVP}\label{tab:dis-vistas} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Vista} & \textbf{Objetivo y alcance en el MVP} \\
+  \hline
+  \endfirsthead
+  \multicolumn{3}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Vista} & \textbf{Objetivo y alcance en el MVP} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{3}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  IU-001 & Acceso & Inicio de sesión con identificador, usuario o correo (e identidad institucional opcional); avisos de cuenta pendiente o desactivada (\texttt{CU-001}); activación por enlace (\texttt{CU-002}) y restablecimiento de contraseña sin revelar existencia de cuenta (\texttt{CU-003}). El cierre de sesión está en la navegación global (\texttt{CU-004}). \\
+  \hline
+  IU-002 & Inicio del estudiante \emph{(apoyo)} & Accesos directos a actividades asignadas, entregas y resultados, junto con aviso de exámenes próximos o abiertos. \\
+  \hline
+  IU-003 & Listado de actividades & Actividades asignadas directa o colectivamente con modo, estado (próxima, abierta, cerrada o retirada) y grupo de origen; filtros por grupo, modo y estado; incluye actividades con asignación retirada si tienen entregas (\texttt{CU-027}). \\
+  \hline
+  IU-004 & Detalle de actividad & Enunciado, lenguaje, límites, fechas, casos públicos (\texttt{REGN-008}), cuenta atrás en examen abierto (\texttt{CU-028}) y zona de entrega de un único archivo (\texttt{CU-024}, \texttt{REGN-010}). En actividades por equipos muestra pestañas Enunciado, Entregas del equipo y Equipo (\texttt{IU-007}). \\
+  \hline
+  IU-005 & Historial de entregas & Entregas del estudiante o equipo ordenadas por intento con estado (recibida, en evaluación, finalizada o fallo técnico) y descarga del código (\texttt{CU-029}). \\
+  \hline
+  IU-006 & Resultado de entrega & Estado, veredicto global, casos superados, veredicto de cada caso público (\texttt{REGN-033}), intento, fecha y descarga. Sin finalizar muestra solo estado; en fallo técnico lo indica sin veredicto (\texttt{RQNF-002}). \\
+  \hline
+  IU-007 & Equipo de la actividad & Pestaña de \texttt{IU-004} en actividades por equipos: integrantes del equipo y entregas compartidas con autor material (\texttt{CU-012}, \texttt{REGN-003}). Si el estudiante no tiene equipo, lo indica e impide entregar. \\
+  \hline
+  IU-008 & Panel del profesor & Actividades de las que es responsable o colaborador con modo y estado, accesos a alumnos, asignaturas y entregas y creación rápida si no hay actividades (\texttt{CU-023}). \\
+  \hline
+  IU-009 & Alumnos y asignaturas & Listado de alumnos (censo común, \texttt{REGN-035}) con acceso a importación (\texttt{IU-010}) y listado de asignaturas con el detalle de cada una (profesores, grupos y sus integrantes). Alta de alumno con invitación y asignación a grupos (\texttt{CU-007}), edición, retirada conservando historial (\texttt{CU-009}, \texttt{REGN-023}), reenvío de invitación y gestión de asignaturas y grupos (\texttt{CU-010}, \texttt{REGN-034}). \\
+  \hline
+  IU-010 & Importación CSV & Selección y validación atómica del archivo: ante cualquier error rechaza todo indicando fila y motivo (\texttt{REGN-032}); si es válido, muestra resumen de cuentas nuevas, existentes e invitaciones no enviadas (\texttt{CU-008}). \\
+  \hline
+  IU-011 & Gestión de actividades & Listado y búsqueda de actividades, acceso a crear o editar y eliminación confirmada (o retirada con entregas), restringida al profesor responsable (\texttt{CU-016}, \texttt{REGN-009}). \\
+  \hline
+  IU-012 & Creación / edición de actividad & Asistente por pasos (\texttt{DD-10}). Al editar señala qué bloques son modificables y bloquea modo, modalidad, lenguaje, límites y pruebas si hay entregas (\texttt{CU-015}, \texttt{REGN-017}). \\
+  \hline
+  IU-013 & Configuración de evaluación & Lenguaje y límites de tiempo y memoria con valores por defecto; en solo lectura si existen entregas (\texttt{RQF-020}, \texttt{REGN-017}). \\
+  \hline
+  IU-014 & Casos de prueba & Importación atómica con asignación de visibilidad (\texttt{CU-017}, \texttt{REGN-032}); alta, edición y borrado individual (\texttt{CU-018}); solo consulta con entregas (\texttt{REGN-017}); validación opcional con solución de referencia (\texttt{CU-019}, \texttt{REGN-020}). \\
+  \hline
+  IU-015 & Participantes y equipos & Asignación y retirada de alumnos o grupos (requiere casos de prueba, \texttt{CU-021}), consulta de participantes (\texttt{CU-013}) y formación/edición de equipos sin retirar integrantes si ya tienen entregas (\texttt{CU-011}, \texttt{REGN-003}). \\
+  \hline
+  IU-016 & Modo y disponibilidad & Modo estudio o examen y modalidad individual o por equipos; fechas de apertura y cierre (\texttt{REGN-005}). Con examen abierto, solo permite ampliar el cierre a una fecha posterior (\texttt{CU-022}, \texttt{REGN-019}). \\
+  \hline
+  IU-017 & Colaboradores docentes & Profesores asociados a la actividad; solo el responsable añade o retira colaboradores activos (\texttt{CU-020}, \texttt{REGN-009}). \\
+  \hline
+  IU-018 & Entregas del profesor & Participantes de una actividad con sus entregas, estado y último resultado, filtros y selección de entregas con fallo técnico para reevaluar (\texttt{CU-030}, \texttt{CU-026}, \texttt{REGN-021}). \\
+  \hline
+  IU-019 & Detalle de entrega del profesor & Participante, autor, integrantes en la recepción, archivo y código fuente, estado, veredictos globales y por caso (incluidos privados), datos técnicos y reevaluación si hubo fallo técnico (\texttt{CU-030}, \texttt{CU-026}). \\
+  \hline
+  IU-023 & Gestión de profesores & Alta de profesores con invitación (\texttt{CU-005}), consulta, edición, desactivación, reactivación y reenvío de invitación (\texttt{CU-006}). \\
+  \hline
+  IU-024 & Grupos del estudiante & Pestaña \emph{Mis grupos} con los profesores de su asignatura, número de alumnos y actividades abiertas; detalle del grupo con compañeros (solo nombre, \texttt{REGN-001}) y actividades asignadas por el grupo en solo lectura (\texttt{CU-010}, \texttt{CU-027}). \\
+\end{longtable}
+}
+
+\subsubsection{Criterios de interacción y sistema visual}\label{sec:dis-criterios-iu}
+
+Todas las vistas comparten una barra de navegación superior con las secciones autorizadas para el rol (cuadro~\ref{tab:dis-nav-rol}), la cuenta en sesión y el cierre de sesión (\texttt{CU-004}). Los formularios y listados incorporan estados reutilizables de carga, vacío, error y confirmación, señalan en cada error de validación el campo o archivo a corregir (\texttt{RQNF-003}) y admiten manejo completo por teclado.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|p{11.0cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{Rol} & \textbf{Elementos de navegación principal} \\
+    \hline
+    Estudiante & Inicio (\texttt{IU-002}, apoyo), Actividades (\texttt{IU-003}), Entregas (\texttt{IU-005}) y Grupos (\texttt{IU-024}). \\
+    \hline
+    Profesor & Panel (\texttt{IU-008}), Alumnos (\texttt{IU-009}), Asignaturas (\texttt{IU-009}), Actividades (\texttt{IU-011}) y Entregas (\texttt{IU-018}). \\
+    \hline
+    Administrador & Profesores (\texttt{IU-023}). \\
+    \hline
+  \end{tabular}
+  \caption{Navegación principal por rol en el MVP}
+  \label{tab:dis-nav-rol}
+\end{table}
+
+El diseño de interacción y visual se completa con dos decisiones transversales y la codificación de estados del cuadro~\ref{tab:dis-colores}:
+\begin{itemize}
+  \item \textbf{DD-10 (Configuración por pasos):} la creación de actividades sigue los pasos \emph{información general}, \emph{modo y disponibilidad}, \emph{evaluación}, \emph{pruebas}, \emph{participantes} y \emph{revisión}. Al editar, cada bloque es accesible directamente sin recorrer el resto, y los colaboradores se gestionan fuera de la secuencia.
+  \item \textbf{DD-11 (Sistema visual):} esquema cromático «Académico» basado en tokens semánticos para modo claro y oscuro (primario azul \texttt{\#1D4E89} / \texttt{\#5B9BE0}; acento ámbar \texttt{\#9A6700} / \texttt{\#F2B92B}) y tipografías \emph{Atkinson Hyperlegible Next} (interfaz) y \emph{Atkinson Hyperlegible Mono} (código, entradas y salidas) para distinguir caracteres ambiguos (\texttt{1}, \texttt{l}, \texttt{I}; \texttt{0}, \texttt{O}). Cada veredicto y estado combina siempre color, icono y texto (\texttt{RQNF-004}); el fallo técnico emplea borde punteado sin veredicto (\texttt{RQNF-002}). Los prototipos de escritorio se conservan en Penpot organizados por rol. En pantallas pequeñas se mantienen los mismos flujos mediante navegación compacta, formularios de una columna y desplazamiento interno de código (\texttt{RQNF-009}).
+\end{itemize}
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{|l|l|l|l|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{Veredicto o estado} & \textbf{Color} & \textbf{Veredicto o estado} & \textbf{Color} \\
+    \hline
+    Aceptado & Verde & Tiempo excedido & Violeta \\
+    Respuesta incorrecta & Rojo & Memoria excedida & Azul \\
+    Error de compilación & Ámbar & Recibida / En evaluación & Gris \\
+    Error de ejecución & Magenta & Fallo técnico & Borde punteado (sin veredicto) \\
+    \hline
+  \end{tabular}
+  \caption{Codificación visual de veredictos y estados de evaluación}
+  \label{tab:dis-colores}
+\end{table}
+
+\FloatBarrier
+\subsection{Interfaz de servicios y trazabilidad del dise\~no (MVP)}\label{sec:dis-servicios}
+
+Las operaciones lógicas definen contratos de entrada y resultado independientes del protocolo de transporte (\texttt{RT-007}). En cada operación restringida se verifica en el servidor la identidad del solicitante y su autorización sobre el recurso (\texttt{RQNF-011}).
+
+\subsubsection{Interfaces y servicios consumidos}\label{sec:dis-interfaces-srv}
+
+La figura~\ref{fig:dis-servicios} y el cuadro~\ref{tab:dis-interfaces} estructuran las cuatro interfaces lógicas del MVP y los servicios externos que consumen.
+
+\begin{figure}[hbtp]
+  \centering
+  \begin{tikzpicture}[
+    v/.style={rectangle, rounded corners=2pt, draw=black!80, fill=gray!12, font=\footnotesize\bfseries, minimum width=3.2cm, minimum height=0.75cm},
+    s/.style={rectangle, rounded corners=2pt, draw=black!80, fill=gray!5, font=\scriptsize\bfseries, align=center, minimum width=2.8cm, minimum height=0.75cm},
+    e/.style={rectangle, rounded corners=2pt, draw=black!75, fill=white, font=\scriptsize, align=center, minimum width=3.3cm, minimum height=0.75cm},
+    eo/.style={rectangle, rounded corners=2pt, draw=black!55, dashed, fill=white, font=\scriptsize, align=center, minimum width=3.3cm, minimum height=0.75cm},
+    arr/.style={-{Stealth[length=1.8mm]}, thick}
+  ]
+    \node[v] (pres) at (5.4, 3.2) {Presentación};
+
+    \node[s] (sa)  at (0.9, 1.6) {Acceso y cuentas};
+    \node[s] (sp)  at (3.9, 1.6) {Participantes};
+    \node[s] (sac) at (6.9, 1.6) {Actividades y pruebas};
+    \node[s] (se)  at (9.9, 1.6) {Entregas y resultados};
+
+    \node[eo] (id) at (1.3, 0.0) {Identidad institucional\\(opcional, RINT-001)};
+    \node[e]  (co) at (5.4, 0.0) {Correo electrónico\\(RINT-005)};
+    \node[e]  (ex) at (9.5, 0.0) {Ejecución aislada\\(RINT-002)};
+
+    \draw[arr] (pres) -- (sa.north);
+    \draw[arr] (pres) -- (sp.north);
+    \draw[arr] (pres) -- (sac.north);
+    \draw[arr] (pres) -- (se.north);
+    \draw[arr, dashed] (sa.south) -- (id.north);
+    \draw[arr] (sa.south) -- (co.north west);
+    \draw[arr] (sp.south) -- (co.north);
+    \draw[arr] (sac.south) -- (ex.north west);
+    \draw[arr] (se.south) -- (ex.north);
+  \end{tikzpicture}
+  \caption{Interfaces lógicas y servicios externos consumidos en el MVP}
+  \label{fig:dis-servicios}
+\end{figure}
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|p{2.9cm}|p{5.5cm}|p{5.4cm}|}
+    \hline
+    \rowcolor{gray!12}
+    \textbf{Interfaz} & \textbf{Responsabilidad (MVP)} & \textbf{Servicio externo consumido} \\
+    \hline
+    Acceso y cuentas & Iniciar y cerrar sesión, activar cuentas, restablecer contraseñas, vincular identidad institucional opcional y gestionar profesores. & Identidad institucional (opcional, \texttt{RINT-001}); correo electrónico (\texttt{RINT-005}): invitaciones y restablecimientos. \\
+    \hline
+    Participantes & Registrar, importar y editar alumnos y gestionar asignaturas, grupos y equipos. & Correo electrónico (\texttt{RINT-005}): invitaciones de activación. \\
+    \hline
+    Actividades y pruebas & Configurar actividades, colaboración, participantes, modos, casos de prueba y solución de referencia. & Ejecución aislada (\texttt{RINT-002}): validación con solución de referencia. \\
+    \hline
+    Entregas y resultados & Conservar intentos, coordinar evaluación y reevaluación y consultar resultados autorizados. & Ejecución aislada (\texttt{RINT-002}): compilación, ejecución aislada y resultados técnicos. \\
+    \hline
+  \end{tabular}
+  \caption{Interfaces de servicio y servicios externos consumidos en el MVP}
+  \label{tab:dis-interfaces}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Operaciones lógicas del MVP}\label{sec:dis-sysop}
+
+El cuadro~\ref{tab:dis-sysop} enumera las treinta y tres operaciones lógicas que realizan todos los casos de uso del MVP (\texttt{SYSOP-001} a \texttt{SYSOP-032} y \texttt{SYSOP-045}).
+
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{|l|>{\raggedright\arraybackslash}p{3.1cm}|p{2.8cm}|p{4.6cm}|p{1.4cm}|}
+  \caption{Catálogo de operaciones lógicas del MVP}\label{tab:dis-sysop} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Operación} & \textbf{Entrada lógica} & \textbf{Resultado} & \textbf{CU} \\
+  \hline
+  \endfirsthead
+  \multicolumn{5}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{ID} & \textbf{Operación} & \textbf{Entrada lógica} & \textbf{Resultado} & \textbf{CU} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{5}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  SYSOP-001 & \texttt{iniciarSesion} & Credenciales propias o acreditación institucional & Sesión con funciones del rol; rechazo si pendiente o desactivada (\texttt{REGN-022}). & CU-001 \\
+  \hline
+  SYSOP-002 & \texttt{activarCuenta} & Enlace de activación y contraseña & Cuenta activa con credencial protegida (\texttt{RQNF-015}). & CU-002 \\
+  \hline
+  SYSOP-003 & \texttt{restablecer\-Contrasena} & Identificador/correo; enlace y nueva contraseña & Enlace enviado si cuenta activa con respuesta idéntica en otro caso; contraseña sustituida. & CU-003 \\
+  \hline
+  SYSOP-004 & \texttt{cerrarSesion} & Sesión & Sesión invalidada en el servidor. & CU-004 \\
+  \hline
+  SYSOP-005 & \texttt{registrar\-Profesor} & Datos del profesor & Cuenta de profesor pendiente e invitación enviada (\texttt{REGN-014}, \texttt{REGN-018}). & CU-005 \\
+  \hline
+  SYSOP-006 & \texttt{gestionar\-CuentaProfesor} & Cuenta y edición, desactivación o reactivación & Cuenta actualizada; desactivada no inicia sesión (\texttt{REGN-022}). & CU-006 \\
+  \hline
+  SYSOP-007 & \texttt{reenviar\-Invitacion} & Cuenta pendiente de activación & Nueva invitación enviada e invalidación del enlace previo. & CU-006, CU-009 \\
+  \hline
+  SYSOP-008 & \texttt{registrarAlumno} & Datos del alumno y grupos opcionales & Cuenta de estudiante pendiente o reutilización de existente; rechaza otro rol (\texttt{REGN-014}, \texttt{REGN-018}). & CU-007 \\
+  \hline
+  SYSOP-009 & \texttt{importarAlumnos} & Archivo CSV & Resumen de cuentas nuevas, existentes e invitaciones fallidas, o rechazo completo (\texttt{REGN-032}, \texttt{RT-006}). & CU-008 \\
+  \hline
+  SYSOP-010 & \texttt{editarAlumno} & Alumno, cambios y retiradas de grupos & Alumno actualizado conservando entregas y resultados (\texttt{REGN-023}). & CU-009 \\
+  \hline
+  SYSOP-011 & \texttt{gestionarGrupo} & Asignatura, nombre o grupo y cambios de composición & Grupo creado o actualizado; solo en asignaturas que gestiona el profesor (\texttt{REGN-034}). & CU-010 \\
+  \hline
+  SYSOP-012 & \texttt{gestionarEquipos} & Actividad por equipos y composición & Equipos guardados como participantes (\texttt{REGN-003}). & CU-011 \\
+  \hline
+  SYSOP-013 & \texttt{consultar\-EquipoPropio} & Actividad & Integrantes del equipo del estudiante. & CU-012 \\
+  \hline
+  SYSOP-014 & \texttt{consultar\-Participantes} & Actividad & Alumnos, grupos y equipos asignados. & CU-013 \\
+  \hline
+  SYSOP-015 & \texttt{crearActividad} & Configuración de la actividad & Actividad creada con el profesor como responsable. & CU-014 \\
+  \hline
+  SYSOP-016 & \texttt{editarActividad} & Actividad y cambios & Actividad actualizada respetando bloqueos por entregas y apertura (\texttt{REGN-017}, \texttt{REGN-019}). & CU-015 \\
+  \hline
+  SYSOP-017 & \texttt{eliminar\-Actividad} & Actividad & Eliminación o retirada conservando historial si hay entregas; solo responsable (\texttt{REGN-009}, \texttt{REGN-017}). & CU-016 \\
+  \hline
+  SYSOP-018 & \texttt{importarPruebas} & Actividad, archivo y visibilidad por caso & Casos añadidos o rechazo completo con cada error (\texttt{REGN-032}). & CU-017 \\
+  \hline
+  SYSOP-019 & \texttt{gestionar\-CasoPrueba} & Actividad y alta, edición o borrado de caso & Casos de prueba actualizados. & CU-018 \\
+  \hline
+  SYSOP-020 & \texttt{validarSolucion\-Referencia} & Actividad y archivo de solución & Veredicto por caso y global solo para profesores (\texttt{REGN-020}). & CU-019 \\
+  \hline
+  SYSOP-021 & \texttt{gestionar\-Colaboradores} & Actividad y profesores & Colaboradores actualizados; solo responsable (\texttt{REGN-009}). & CU-020 \\
+  \hline
+  SYSOP-022 & \texttt{asignarActividad} & Actividad y alumnos/grupos asignados o retirados & Asignaciones guardadas; requiere casos de prueba (\texttt{REGN-002}). & CU-021 \\
+  \hline
+  SYSOP-023 & \texttt{ampliarCierre\-Examen} & Examen abierto y nuevo cierre & Cierre ampliado (\texttt{REGN-019}). & CU-022 \\
+  \hline
+  SYSOP-024 & \texttt{consultarPanel} & Profesor & Actividades de las que es responsable o colaborador con modo y estado. & CU-023 \\
+  \hline
+  SYSOP-025 & \texttt{registrarEntrega} & Actividad, participante y un archivo & Entrega recibida como nuevo intento (\texttt{REGN-005}, \texttt{REGN-006}, \texttt{REGN-010}). & CU-024 \\
+  \hline
+  SYSOP-026 & \texttt{evaluarSolucion} & Entrega o solución de referencia (interna) & Resultado por caso y global o fallo técnico sin veredicto (\texttt{REGN-007}, \texttt{RQNF-002}). & CU-025 \\
+  \hline
+  SYSOP-027 & \texttt{reevaluar\-Entregas} & Entregas con fallo técnico & Nuevo resultado sin crear intento (\texttt{REGN-021}). & CU-026 \\
+  \hline
+  SYSOP-028 & \texttt{consultar\-Actividades\-Asignadas} & Estudiante y filtros & Actividades asignadas con modo, estado y grupo de origen. & CU-027 \\
+  \hline
+  SYSOP-029 & \texttt{consultarDetalle\-Actividad} & Actividad & Detalle autorizado sin casos privados (\texttt{REGN-008}). & CU-028 \\
+  \hline
+  SYSOP-030 & \texttt{consultar\-EntregasPropias} & Actividad/filtros y entrega & Entregas del participante, resultado autorizado y código (\texttt{REGN-033}). & CU-029 \\
+  \hline
+  SYSOP-031 & \texttt{consultar\-Entregas\-Actividad} & Actividad, filtros y entrega & Entregas por participante y detalle completo con código. & CU-030 \\
+  \hline
+  SYSOP-032 & \texttt{consultarGrupos\-Propios} & Estudiante y grupo & Grupos del estudiante con los profesores de su asignatura, actividades y compañeros solo por nombre (\texttt{REGN-001}). & CU-010, CU-027 \\
+  \hline
+  SYSOP-045 & \texttt{gestionar\-Asignatura} & Nombre de la asignatura y cambios en sus profesores & Asignatura creada, renombrada, eliminada o con otros profesores (\texttt{REGN-034}). & CU-010 \\
+\end{longtable}
+}
+
+\subsubsection{Matriz de trazabilidad del diseño (MVP)}\label{sec:dis-trazabilidad}
+
+El cuadro~\ref{tab:dis-traza} prolonga la trazabilidad de la especificación de requisitos (cuadro~\ref{tab:ers-traza-hu}) enlazando los treinta casos de uso del MVP con sus requisitos de conducta, operaciones lógicas, vistas de interfaz y diagramas de secuencia correspondientes.
+
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{|l|p{3.0cm}|p{2.6cm}|p{3.4cm}|p{2.5cm}|}
+  \caption{Matriz de trazabilidad del diseño del MVP}\label{tab:dis-traza} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{CU} & \textbf{Requisitos} & \textbf{Operaciones} & \textbf{Vistas} & \textbf{Secuencia} \\
+  \hline
+  \endfirsthead
+  \multicolumn{5}{r}{\scriptsize\emph{Continúa de la página anterior}} \\
+  \hline
+  \rowcolor{gray!12}
+  \textbf{CU} & \textbf{Requisitos} & \textbf{Operaciones} & \textbf{Vistas} & \textbf{Secuencia} \\
+  \hline
+  \endhead
+  \hline
+  \multicolumn{5}{r}{\scriptsize\emph{Continúa en la página siguiente}} \\
+  \endfoot
+  \hline
+  \endlastfoot
+  CU-001 & RQF-001, RQF-002 & SYSOP-001 & IU-001 & Fig.~\ref{fig:seq-cu001} \\
+  CU-002 & RQF-004 & SYSOP-002 & IU-001 & Fig.~\ref{fig:seq-cu001} (nota) \\
+  CU-003 & RQF-005 & SYSOP-003 & IU-001 & --- \\
+  CU-004 & RQF-006 & SYSOP-004 & Navegación global & --- \\
+  CU-005 & RQF-003 & SYSOP-005 & IU-023 & --- \\
+  CU-006 & RQF-007 & SYSOP-006, SYSOP-007 & IU-023 & --- \\
+  CU-007 & RQF-008 & SYSOP-008 & IU-009 & --- \\
+  CU-008 & RQF-009 & SYSOP-009 & IU-010 & Fig.~\ref{fig:seq-cu017} (misma regla) \\
+  CU-009 & RQF-012 & SYSOP-007, SYSOP-010 & IU-009 & --- \\
+  CU-010 & RQF-010 & SYSOP-011, SYSOP-032, SYSOP-045 & IU-009, IU-024 & --- \\
+  CU-011 & RQF-011 & SYSOP-012 & IU-015 & --- \\
+  CU-012 & RQF-013 & SYSOP-013 & IU-007 (en IU-004) & --- \\
+  CU-013 & RQF-039 & SYSOP-014 & IU-015 & --- \\
+  CU-014 & RQF-014, RQF-020, RQF-023 a RQF-025 & SYSOP-015 & IU-011, IU-012, IU-013, IU-016 & Fig.~\ref{fig:seq-cu014} \\
+  CU-015 & RQF-015, RQF-020, RQF-023 a RQF-025 & SYSOP-016 & IU-012, IU-013, IU-016 & Fig.~\ref{fig:seq-cu014} \\
+  CU-016 & RQF-015 & SYSOP-017 & IU-011 & --- \\
+  CU-017 & RQF-016, RQF-017 & SYSOP-018 & IU-014 & Fig.~\ref{fig:seq-cu017} \\
+  CU-018 & RQF-017, RQF-021 & SYSOP-019 & IU-014 & --- \\
+  CU-019 & RQF-022 & SYSOP-020, SYSOP-026 & IU-014 & --- \\
+  CU-020 & RQF-018 & SYSOP-021 & IU-017 & --- \\
+  CU-021 & RQF-019 & SYSOP-022 & IU-015 & --- \\
+  CU-022 & RQF-027 & SYSOP-023 & IU-016 & --- \\
+  CU-023 & RQF-038 & SYSOP-024 & IU-008 & --- \\
+  CU-024 & RQF-026, RQF-028 & SYSOP-025 & IU-004 & Fig.~\ref{fig:seq-cu024} \\
+  CU-025 & RQF-029, RQF-031 & SYSOP-026 & IU-006, IU-019 & Fig.~\ref{fig:seq-cu024} \\
+  CU-026 & RQF-041 & SYSOP-027 & IU-018, IU-019 & Fig.~\ref{fig:seq-cu030} \\
+  CU-027 & RQF-033 & SYSOP-028, SYSOP-032 & IU-002, IU-003, IU-024 & --- \\
+  CU-028 & RQF-034, RQF-035 & SYSOP-029 & IU-004 & --- \\
+  CU-029 & RQF-030, RQF-036, RQF-037 & SYSOP-030 & IU-002, IU-005, IU-006, IU-007 & Fig.~\ref{fig:seq-cu024} \\
+  CU-030 & RQF-031, RQF-032, RQF-040 & SYSOP-031 & IU-018, IU-019 & Fig.~\ref{fig:seq-cu030} \\
+\end{longtable}
+}

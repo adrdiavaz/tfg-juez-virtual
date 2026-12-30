@@ -1,0 +1,239 @@
+% !TEX root = ../proyect.tex
+
+\subsection{Sprint 2: cuentas y gestión académica}\label{sec:sprint2}
+
+El segundo sprint fue del 23 de noviembre al 13 de diciembre de 2026. Su objetivo era completar la gestión
+de las cuentas y de la organización académica que necesita el resto del MVP: los profesores, los alumnos y
+sus grupos. Además, debía reducir el principal riesgo técnico del proyecto, la ejecución aislada del
+código, antes de construir el motor de evaluación en el sprint 4. El cuadro~\ref{tab:sprint2-issues} recoge
+las issues del sprint.
+
+\begin{table}[hbtp]
+  \centering
+  \begin{tabular}{|l|p{7.5cm}|c|}
+    \hline
+    \textbf{Origen} & \textbf{Issue} & \textbf{Puntos} \\
+    \hline
+    T-03 & Prueba de concepto de la ejecución aislada & 3 \\
+    F-03, F-07 & Gestión de profesores & 8 \\
+    F-08, F-09, F-12 & Gestión de alumnos & 11 \\
+    F-10 & Grupos del profesor & 5 \\
+    MEM-02 & Apartado de la memoria del sprint & 2 \\
+    \hline
+  \end{tabular}
+  \caption{Trabajo realizado en el sprint 2}
+  \label{tab:sprint2-issues}
+\end{table}
+
+\subsubsection{Prueba de concepto de la ejecución aislada}\label{sec:sprint2-poc}
+
+La prueba de concepto comprueba que el servicio de ejecución elegido, \emph{go-judge}, hace lo que el
+sistema necesita de él (RINT-002, RT-002). Se levanta con Docker Compose junto al resto del entorno local
+y el backend lo usa mediante un cliente HTTP propio, de modo que el resto del código no depende de su
+formato. Para cada lenguaje (C, C++, Python y Java) se define cómo se compila y cómo se ejecuta.
+
+Los criterios de aceptación se comprueban con pruebas automáticas que se ejecutan contra un \emph{go-judge}
+real y se omiten si este no responde. Cubren seis casos: un programa que compila y lee su entrada, un error
+de compilación que no llega a ejecutarse, un bucle infinito que se detiene por tiempo, un programa que
+supera la memoria permitida, un intento de acceso a la red y un intento de leer archivos del servidor. Los
+dos últimos quedan bloqueados (RQNF-007, RQNF-010).
+
+Además, se probó el otro modo de evaluación previsto para el futuro, el de pruebas unitarias del profesor:
+la imagen de \emph{go-judge} incluye \texttt{pytest}, el backend ejecuta una suite sobre el código de
+un estudiante y lee su informe, y una página de prueba permite lanzarlo desde el navegador.
+
+La decisión es mantener \emph{go-judge}. El criterio de aceptación pedía probar al menos dos alternativas,
+pero solo se probó esta: las demás se descartaron por análisis y sus motivos están en el estudio
+tecnológico (apartado~\ref{sec:tec-sandbox}). La prueba de concepto vive en una rama aparte y no forma
+parte de la rama principal, por lo que el cuadro de pruebas de este sprint no la cuenta.
+
+\subsubsection{Gestión de profesores}\label{sec:sprint2-profesores}
+
+Solo el administrador gestiona las cuentas de los profesores. Como no hay autorregistro (REGN-015), la
+cuenta de administrador se crea con un script (\texttt{create\_admin}) que lee su usuario, correo y
+contraseña de variables de entorno. El script es idempotente: si el usuario o el correo ya existen, no toca
+nada.
+
+El alta, la edición, la desactivación, la reactivación y el reenvío de la invitación son operaciones del
+módulo \texttt{teacher}, que reutiliza la lógica común de cuentas (\texttt{AccountService}) que más tarde
+comparten los alumnos. Las reglas que cumplen son:
+
+\begin{itemize}
+  \item El identificador y el correo no pueden pertenecer a otra cuenta, sea cual sea el rol y estén o no
+    escritos con mayúsculas (REGN-018).
+  \item Una cuenta nueva queda pendiente de activación y recibe la invitación. Si el envío falla, la cuenta
+    se crea igualmente y la respuesta lo indica, para que el administrador pueda reenviarla.
+  \item Reenviar la invitación solo es posible mientras la cuenta está pendiente e invalida el enlace
+    anterior. Cambiar el correo de una cuenta pendiente hace lo mismo con el enlace antiguo.
+  \item Desactivar una cuenta cierra sus sesiones abiertas y conserva sus datos (REGN-022). Al reactivarla,
+    vuelve al estado que tenía.
+\end{itemize}
+
+El listado es paginado, ordenado por usuario y se puede filtrar por estado y buscar por nombre,
+identificador o correo, sin distinguir mayúsculas y tratando los comodines como texto literal. En el
+frontend es la vista del administrador (IU-023): una tabla con búsqueda, filtro de estado y un menú de
+acciones en cada fila, con diálogos para el alta y la edición.
+
+\subsubsection{Gestión de alumnos}\label{sec:sprint2-alumnos}
+
+El profesor registra a un alumno de forma individual o importando un archivo CSV. Las dos vías comparten las
+mismas reglas:
+
+\begin{itemize}
+  \item La cuenta queda pendiente de activación y recibe la invitación, igual que la de un profesor.
+  \item Si ya existe una cuenta de estudiante con esos datos, no se crea ni se modifica y se puede añadir
+    a los grupos. Si solo coincide uno de los dos datos, o pertenecen a una cuenta con otro rol, se rechaza
+    sin revelar datos de esa cuenta (REGN-014, REGN-018).
+  \item Los alumnos forman un censo común: cualquier profesor puede consultarlos, editarlos y reenviarles la
+    invitación (REGN-035). Cada cuenta conserva el profesor que la registró.
+\end{itemize}
+
+El CSV debe tener la cabecera \texttt{identificador}, \texttt{nombre}, \texttt{apellidos} y \texttt{correo}.
+Se admiten la coma y el punto y coma como separador, y UTF-8 con o sin marca de orden de bytes. El archivo no
+puede pasar de 1~MiB ni de 500 filas. La importación es atómica (REGN-032): primero se validan todas las
+filas, también contra las cuentas existentes, y si alguna falla se rechaza el archivo completo, indicando
+cada error con su fila. Si es válido, se crean las cuentas nuevas y el resumen distingue las cuentas nuevas,
+las que ya existían y las invitaciones no enviadas. La vista de importación (IU-010) ofrece una plantilla
+descargable y muestra el resumen o la lista de errores.
+
+La edición de un alumno cambia sus datos con las mismas comprobaciones que el alta. La retirada de un alumno
+es la de sus grupos y no elimina su cuenta, sus entregas ni sus resultados (REGN-023). El listado se puede
+filtrar por estado, por búsqueda y por grupo, y muestra de cada alumno solo los grupos de las asignaturas
+que gestiona el profesor que lo consulta.
+
+\subsubsection{Asignaturas y grupos}\label{sec:sprint2-grupos}
+
+Los grupos se organizan por asignatura. Una \emph{asignatura} reúne a los profesores que la gestionan y a
+sus grupos, y un \emph{grupo} reúne a los alumnos que el profesorado quiere tratar juntos (REGN-034). Las
+reglas son:
+
+\begin{itemize}
+  \item Quien crea una asignatura queda como profesor de ella y puede añadir a otros profesores activos o
+    pendientes, buscándolos por identificador o correo. Todos los profesores de una asignatura la gestionan
+    por igual. Siempre tiene al menos uno, de modo que el último no puede salir.
+  \item El nombre de una asignatura es único en todo el sistema y el de un grupo, único dentro de su
+    asignatura.
+  \item Un profesor solo ve y modifica las asignaturas que gestiona y los grupos de estas; el resto se
+    comportan como si no existieran.
+  \item Un grupo admite a cualquier alumno registrado. Añadirlo varias veces no cambia nada y quitarlo solo
+    elimina su pertenencia al grupo (REGN-023).
+  \item Eliminar una asignatura elimina sus grupos y sus pertenencias, pero no las cuentas de los alumnos.
+\end{itemize}
+
+El cuadro~\ref{tab:sprint2-endpoints} resume las operaciones de la API de los tres módulos de este sprint.
+En el frontend, el profesor dispone de las vistas de alumnos (con la importación), de asignaturas y del
+detalle de una asignatura, donde gestiona sus profesores, sus grupos y los integrantes de cada grupo
+(IU-009).
+
+\begin{table}[hbtp]
+  \centering
+  \small
+  \begin{tabular}{|l|p{5.6cm}|p{4.8cm}|}
+    \hline
+    \textbf{Método} & \textbf{Ruta} & \textbf{Descripción} \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Profesores (solo administrador)}} \\
+    \hline
+    GET, POST & \texttt{/teachers} & Lista con filtros y crea \\
+    PATCH & \texttt{/teachers/\{id\}} & Edita los datos \\
+    POST & \texttt{/teachers/\{id\}/deactivate} & Desactiva la cuenta \\
+    POST & \texttt{/teachers/\{id\}/reactivate} & Reactiva la cuenta \\
+    POST & \texttt{/teachers/\{id\}/invitation} & Reenvía la invitación \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Alumnos (solo profesores)}} \\
+    \hline
+    GET, POST & \texttt{/students} & Lista con filtros y registra \\
+    POST & \texttt{/students/import} & Importa un CSV \\
+    PATCH & \texttt{/students/\{id\}} & Edita los datos \\
+    POST & \texttt{/students/\{id\}/invitation} & Reenvía la invitación \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Asignaturas y grupos (solo profesores)}} \\
+    \hline
+    GET, POST & \texttt{/subjects} & Lista las que gestiona y crea \\
+    PATCH, DELETE & \texttt{/subjects/\{id\}} & Cambia el nombre y elimina \\
+    POST, DELETE & \texttt{/subjects/\{id\}/teachers} & Añade y retira profesores \\
+    GET, POST & \texttt{/groups} & Lista y crea grupos \\
+    GET & \texttt{/groups/\{id\}} & Detalle con integrantes \\
+    POST, DELETE & \texttt{/groups/\{id\}/members} & Añade y quita alumnos \\
+    \hline
+  \end{tabular}
+  \caption{Operaciones de la API añadidas en el sprint 2}
+  \label{tab:sprint2-endpoints}
+\end{table}
+
+\FloatBarrier
+\subsubsection{Ajustes del sistema de diseño}\label{sec:sprint2-diseno}
+
+Durante el sprint se revisó el trabajo del sistema de diseño del sprint anterior para acercarlo al prototipo
+de Penpot. El cambio más visible es que la barra lateral se sustituyó por una barra de navegación superior
+con el menú de la cuenta, como en el prototipo. También se adoptó la tipografía Atkinson Hyperlegible, se
+ajustaron los radios de las esquinas, se simplificaron los avisos, las etiquetas, las tablas y los diálogos,
+las pantallas de acceso pasaron a no usar tarjeta y los listados incorporaron un menú de acciones en cada
+fila.
+
+\subsubsection{Cambios respecto a lo especificado}\label{sec:sprint2-cambios}
+
+El sprint introdujo dos cambios en la especificación y el diseño del MVP, recogidos en el
+cuadro~\ref{tab:sprint2-cambios}. El tutor, que hace de cliente y de comité de control de cambios
+(apartado~\ref{sec:plan-cambios}), aprobó ambos, y ya se incorporaron al
+capítulo~\ref{analisis-diseno}.
+
+\begin{table}[hbtp]
+  \centering
+  \footnotesize
+  \begin{tabular}{|p{3.2cm}|p{6.1cm}|p{3.8cm}|}
+    \hline
+    \textbf{Cambio} & \textbf{Qué dice ahora la especificación} & \textbf{Elementos afectados} \\
+    \hline
+    Asignaturas como agrupación de los grupos & Un grupo pertenece a una asignatura que gestionan varios profesores. Antes lo gestionaba un solo profesor, y las asignaturas eran una ampliación (HU-65). &
+    ENT-003, ENT-016, ASSO-002, ASSO-014, ASSO-015, DD-05, CU-010, RQF-010, REGN-034, SYSOP-045, IU-009 \\
+    \hline
+    Censo común de alumnos & Todos los profesores ven y editan a los alumnos registrados. Antes se limitaban a los de sus grupos o a los registrados por ellos. &
+    CU-007, CU-009, REGN-035, IU-009 \\
+    \hline
+  \end{tabular}
+  \caption{Cambios respecto a la especificación introducidos en el sprint 2}
+  \label{tab:sprint2-cambios}
+\end{table}
+
+El prototipo de Penpot se actualizó con estos cambios: la barra superior ofrece ahora «Alumnos» y «Asignaturas»
+como secciones distintas, y se añadió la pantalla de asignaturas, que muestra los profesores y los grupos de cada una, junto a
+la de composición de un grupo. También se regeneró el diagrama de clases del MVP (figura~\ref{fig:dis-clases-mvp}), que incluye
+ya la clase \texttt{Asignatura} y su restricción de integridad. En la aplicación, las secciones de actividades
+y entregas aparecerán con los sprints siguientes.
+
+\FloatBarrier
+\subsubsection{Pruebas del sprint}\label{sec:sprint2-pruebas}
+
+Cada funcionalidad tiene pruebas del caso válido y del rechazado, también para los permisos. El sprint
+añadió 86 pruebas al backend y 55 al frontend, de modo que el proyecto suma 131 y 68
+(cuadro~\ref{tab:sprint2-pruebas}). Todas se ejecutan en la integración continua.
+
+\begin{table}[hbtp]
+  \centering
+  \begin{tabular}{|l|c|p{6.4cm}|}
+    \hline
+    \textbf{Fichero} & \textbf{Pruebas} & \textbf{Qué comprueba} \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Backend, unitarias}} \\
+    \hline
+    \texttt{test\_student\_csv.py} & 10 & Cabecera, separadores, límites de tamaño y errores por fila \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Backend, integración}} \\
+    \hline
+    \texttt{test\_teachers.py} & 23 & Alta, edición, estados, invitaciones, listado y permisos \\
+    \texttt{test\_create\_admin.py} & 3 & Creación idempotente del administrador \\
+    \texttt{test\_students.py} & 28 & Registro, listado, edición, invitaciones e importación \\
+    \texttt{test\_subjects.py} & 10 & Asignaturas, profesores y permisos \\
+    \texttt{test\_groups.py} & 12 & Grupos, integrantes y aislamiento entre asignaturas \\
+    \hline
+    \multicolumn{3}{|l|}{\textit{Frontend}} \\
+    \hline
+    \texttt{teachers.test.tsx} & 17 & Vista del administrador \\
+    \texttt{students.test.tsx} & 20 & Listado, formularios e importación \\
+    \texttt{subjects.test.tsx} & 18 & Asignaturas, grupos e integrantes \\
+    \hline
+  \end{tabular}
+  \caption{Pruebas automatizadas añadidas en el sprint 2}
+  \label{tab:sprint2-pruebas}
+\end{table}
